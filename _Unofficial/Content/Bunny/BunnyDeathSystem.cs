@@ -284,16 +284,16 @@ namespace AAModClassic._Unofficial.Content.Bunny
             if (NPC.downedMoonlord && !NPCExtensions.BeenKilled<RajahRabbitA>())
             {
                 //Natural Champion Rajah (maybe mourning rajah based on rabbits killed)
-                NPC.NewNPC(NPC.GetSource_NaturalSpawn(), (int)spawnPos.X, (int)spawnPos.Y, ModContent.NPCType<AmbientRajahRabbit>(), ai0: (float)data.DeathType);
+                NPC.NewNPC(NPC.GetSource_NaturalSpawn(), (int)spawnPos.X, (int)spawnPos.Y, ModContent.NPCType<AmbientRajahRabbit>(), ai0: (float)data.DeathType, ai2: (float)AmbientRajahState.AtGrave);
             }
             else if (Main.hardMode && !NPCExtensions.BeenKilled<RajahRabbit>())
             {
                 //Natural Base Rajah (maybe mourning rajah based on rabbits killed)
-                NPC.NewNPC(NPC.GetSource_NaturalSpawn(), (int)spawnPos.X, (int)spawnPos.Y, ModContent.NPCType<AmbientRajahRabbit>(), ai0: (float)data.DeathType);
+                NPC.NewNPC(NPC.GetSource_NaturalSpawn(), (int)spawnPos.X, (int)spawnPos.Y, ModContent.NPCType<AmbientRajahRabbit>(), ai0: (float)data.DeathType, ai2: (float)AmbientRajahState.AtGrave);
             }
             else if (!Main.hardMode)
             {
-                NPC.NewNPC(NPC.GetSource_NaturalSpawn(), (int)spawnPos.X, (int)spawnPos.Y, ModContent.NPCType<AmbientRajahRabbit>(), ai0: (float)data.DeathType);
+                NPC.NewNPC(NPC.GetSource_NaturalSpawn(), (int)spawnPos.X, (int)spawnPos.Y, ModContent.NPCType<AmbientRajahRabbit>(), ai0: (float)data.DeathType, ai2: (float)AmbientRajahState.AtGrave);
             }
         }
     }

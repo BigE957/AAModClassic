@@ -3,7 +3,7 @@ using Terraria.ModLoader;
 
 namespace AAModClassic.Utilities
 {
-    public class ColorUtils
+    public static class ColorUtils
     {
         public static Color COLOR_GLOWPULSE => Color.White * (Main.mouseTextColor / 255f);
 
@@ -32,5 +32,9 @@ namespace AAModClassic.Utilities
             Color nextColor = colors[(currentColorIndex + 1) % colors.Length];
             return Color.Lerp(currentColor, nextColor, increment * colors.Length % 1f);
         }
+
+        public static Color Darken(this Color color, float amount) => Color.Lerp(color, Color.Black, amount);
+        
+        public static Color Brighten(this Color color, float amount) => Color.Lerp(color, Color.White, amount);
     }
 }

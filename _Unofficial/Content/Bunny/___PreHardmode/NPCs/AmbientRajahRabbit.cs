@@ -5,6 +5,7 @@ using AAModClassic.Utilities.AbstractsLikeDigitalCircus.NPCs;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria.Audio;
+using Terraria.DataStructures;
 using Terraria.GameContent;
 using Terraria.ID;
 using Terraria.Localization;
@@ -12,6 +13,12 @@ using Terraria.ModLoader;
 
 namespace AAModClassic._Unofficial.Content.Bunny.___PreHardmode.NPCs
 {
+    public enum AmbientRajahState : byte
+    {
+        Stalking,
+        AtGrave,
+    }
+
     public class AmbientRajahRabbit : ModNPC
     {
         public override string Texture => "AAModClassic/_Content/Bunny/__Hardmode/NPCs/__BossRajahRabbit/RajahRabbit";
@@ -114,12 +121,15 @@ namespace AAModClassic._Unofficial.Content.Bunny.___PreHardmode.NPCs
             //Nothing to see here.
         }
 
-        public enum AmbientRajahState : byte
-        {
-            AtGrave,
-        }
         public AmbientRajahState MyState { get => (AmbientRajahState)NPC.ai[2]; set => NPC.ai[2] = (float)value; }
         public ref float Uptime => ref NPC.ai[3];
+        private enum StalkingState
+        {
+            Watching,
+            Leaving,
+            Pouncing
+        }
+        private float darkening = 0f;
 
         public override void SetDefaults()
         {
@@ -138,16 +148,81 @@ namespace AAModClassic._Unofficial.Content.Bunny.___PreHardmode.NPCs
             NPC.friendly = true;
         }
 
+        public override float SpawnChance(NPCSpawnInfo spawnInfo)
+        {
+            RajahReputationPlayer rep = spawnInfo.Player.GetModPlayer<RajahReputationPlayer>();
+            if (!rep.Evil && !rep.GettingEvil)
+                return 0f;
+
+            return 0.5f;
+        }
+
+        public override void OnSpawn(IEntitySource source)
+        {
+            if(MyState == AmbientRajahState.Stalking)
+            {
+                NPC.hide = true;
+                NPC.noTileCollide = true;
+                NPC.noGravity = true;
+                NPC.Center = CollisionUtils.FindSurfaceBelow(NPC.Center.ToTileCoordinates(), true).ToWorldCoordinates(8, 36);
+                NPC.netUpdate = true;
+            }
+        }
+
         public override void AI()
         {
-            foreach(Player p in Main.ActivePlayers)
+            switch (MyState)
             {
-                if (p.dead)
-                    continue;
+                case AmbientRajahState.AtGrave:
+                    foreach (Player p in Main.ActivePlayers)
+                    {
+                        if (p.dead)
+                            continue;
 
-                RajahReputationPlayer repPlayer = p.GetModPlayer<RajahReputationPlayer>();
-                if (repPlayer.Evil && p.DistanceSQ(NPC.Center) < 102400)
-                    RajahEnrage();
+                        RajahReputationPlayer repPlayer = p.GetModPlayer<RajahReputationPlayer>();
+                        if (repPlayer.Evil && p.DistanceSQ(NPC.Center) < 102400)
+                            RajahEnrage();
+                    }
+                    break;
+                case AmbientRajahState.Stalking:
+                    switch ((StalkingState)NPC.ai[1])
+                    {
+                        case StalkingState.Watching:
+                            darkening = 0.5f;
+                            foreach (Player p in Main.ActivePlayers)
+                            {
+                                RajahReputationPlayer repPlayer = p.GetModPlayer<RajahReputationPlayer>();
+                                if (p.dead || (!repPlayer.Evil && !repPlayer.GettingEvil))
+                                    continue;
+
+                                if (p.DistanceSQ(NPC.Center) < 102400) //320^2
+                                {
+                                    NPC.ai[1] = (float)(repPlayer.Evil ? StalkingState.Pouncing : StalkingState.Leaving);
+                                    Uptime = 0;
+                                    return;
+                                }
+                            }
+                            break;
+                        case StalkingState.Leaving:
+                            NPC.velocity.Y += 0.05f + Uptime / 40f;
+                            darkening += 0.01f;
+                            if (Uptime > 120)
+                                NPC.active = false;
+                            break;
+                        case StalkingState.Pouncing:
+                            if (Uptime == 0)
+                                NPC.velocity.Y = -12f;
+                            NPC.velocity.Y += 0.3f;
+                            if (darkening > 0f)
+                                darkening -= 0.02f;
+                            else
+                                darkening = 0f;
+
+                            if (NPC.velocity.Y >= 0)
+                                RajahEnrage();
+                            break;
+                    }
+                    break;
             }
 
             Uptime++;
@@ -185,11 +260,33 @@ namespace AAModClassic._Unofficial.Content.Bunny.___PreHardmode.NPCs
             }
         }
 
+        public override void DrawBehind(int index)
+        {
+            if(NPC.hide)
+                Main.instance.DrawCacheNPCsBehindNonSolidTiles.Add(index);
+        }
+
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
             Texture2D tex = TextureAssets.Npc[NPC.type].Value;
             Vector2 drawPos = NPC.Center - Vector2.UnitY * 31 - screenPos;
-            spriteBatch.Draw(tex, drawPos, NPC.frame, drawColor, NPC.rotation, NPC.frame.Size() * 0.5f, NPC.scale, NPC.SpriteEffectDirection(true), 0);
+            Rectangle frame = NPC.frame;
+            Vector2 origin = frame.Size() * 0.5f;
+            if (MyState == AmbientRajahState.Stalking)
+            {
+                if (drawColor == Color.Black)
+                    drawColor = Lighting.GetColor(NPC.Top.ToTileCoordinates());
+                if ((StalkingState)NPC.ai[1] != StalkingState.Pouncing)
+                {
+                    frame.Y = 0;
+                    int trim = 108;
+                    frame.X += trim;
+                    frame.Width -= trim * 2;
+                    origin = frame.Size() * 0.5f;
+                    frame.Height /= 2;
+                }
+            }
+            spriteBatch.Draw(tex, drawPos, frame, drawColor.Darken(darkening), NPC.rotation, origin, NPC.scale, NPC.SpriteEffectDirection(true), 0);
             return false;
         }
     }
