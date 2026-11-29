@@ -29,14 +29,41 @@ namespace AAModClassic._Unofficial.Content.Bunny
         }
     }
 
+    public enum RajahReputation : int
+    {
+        Irredeemable = -3,
+        Evil,
+        Dubious,
+        Neutral = 0,
+        Kind,
+        Good,
+        Paragon = 3
+    }
+
     public class RajahReputationPlayer : ModPlayer
     {
         public bool HasMetRajah = false;
         public float MyRajahReputation = 0f;
         public bool BeyondSaving = false;
-        public bool Good => !BeyondSaving && MyRajahReputation > 0.5f;
-        public bool Evil => BeyondSaving || MyRajahReputation < -0.5f;
-        public bool GettingEvil = false;
+        public RajahReputation Reputation 
+        { 
+            get  
+            {
+                if (BeyondSaving)
+                    return RajahReputation.Irredeemable;
+
+                return MyRajahReputation switch
+                {
+                    <= -1f => RajahReputation.Irredeemable,
+                    <= -0.5f => RajahReputation.Evil,
+                    <= -0.25f => RajahReputation.Dubious,
+                    >= 1f => RajahReputation.Paragon,
+                    >= 0.5f => RajahReputation.Good,
+                    >= 0.25f => RajahReputation.Kind,
+                    _ => RajahReputation.Neutral
+                };
+            } 
+        }
 
         public void ModifyReputation(float change)
         {
@@ -46,13 +73,8 @@ namespace AAModClassic._Unofficial.Content.Bunny
             if (!HasMetRajah)
                 change /= 10f;
 
-            if (!GettingEvil && MyRajahReputation > -0.25f && MyRajahReputation + change <= -0.25f)
-            {
+            if (MyRajahReputation > -0.25f && MyRajahReputation + change <= -0.25f)
                 BaseUtility.Chat(Language.GetTextValue("Mods.AAModClassic.Common.RajahGlobalInfo3"), 107, 137, 179);
-                GettingEvil = true;
-            }
-            else if (GettingEvil && MyRajahReputation <= -0.25f && MyRajahReputation + change > -0.25f)
-                GettingEvil = false;
 
             MyRajahReputation += change;
             if (MyRajahReputation <= -1)

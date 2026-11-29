@@ -56,7 +56,7 @@ namespace AAModClassic._Unofficial.Content.Bunny
             Player killer = FindClosestPlayerInRange(npc.Center, npc.width, npc.height, 1800f);
             RajahReputationPlayer repPlayer = killer.GetModPlayer<RajahReputationPlayer>();
 
-            if (!repPlayer.Evil)
+            if (repPlayer.Reputation > RajahReputation.Evil)
                 return;
 
             if (!Main.hardMode && !repPlayer.BeyondSaving)

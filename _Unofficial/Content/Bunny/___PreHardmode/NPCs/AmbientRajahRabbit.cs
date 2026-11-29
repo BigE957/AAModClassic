@@ -151,7 +151,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.___PreHardmode.NPCs
         public override float SpawnChance(NPCSpawnInfo spawnInfo)
         {
             RajahReputationPlayer rep = spawnInfo.Player.GetModPlayer<RajahReputationPlayer>();
-            if (!rep.Evil && !rep.GettingEvil)
+            if (rep.Reputation > RajahReputation.Dubious)
                 return 0f;
 
             return 0.5f;
@@ -180,7 +180,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.___PreHardmode.NPCs
                             continue;
 
                         RajahReputationPlayer repPlayer = p.GetModPlayer<RajahReputationPlayer>();
-                        if (repPlayer.Evil && p.DistanceSQ(NPC.Center) < 102400)
+                        if (repPlayer.Reputation <= RajahReputation.Evil && p.DistanceSQ(NPC.Center) < 102400)
                             RajahEnrage();
                     }
                     break;
@@ -192,12 +192,12 @@ namespace AAModClassic._Unofficial.Content.Bunny.___PreHardmode.NPCs
                             foreach (Player p in Main.ActivePlayers)
                             {
                                 RajahReputationPlayer repPlayer = p.GetModPlayer<RajahReputationPlayer>();
-                                if (p.dead || (!repPlayer.Evil && !repPlayer.GettingEvil))
+                                if (p.dead || repPlayer.Reputation > RajahReputation.Dubious)
                                     continue;
 
                                 if (p.DistanceSQ(NPC.Center) < 102400) //320^2
                                 {
-                                    NPC.ai[1] = (float)(repPlayer.Evil ? StalkingState.Pouncing : StalkingState.Leaving);
+                                    NPC.ai[1] = (float)(repPlayer.Reputation <= RajahReputation.Evil ? StalkingState.Pouncing : StalkingState.Leaving);
                                     Uptime = 0;
                                     return;
                                 }
@@ -211,8 +211,8 @@ namespace AAModClassic._Unofficial.Content.Bunny.___PreHardmode.NPCs
                             break;
                         case StalkingState.Pouncing:
                             if (Uptime == 0)
-                                NPC.velocity.Y = -12f;
-                            NPC.velocity.Y += 0.3f;
+                                NPC.velocity.Y = -18f;
+                            NPC.velocity.Y += 0.6f;
                             if (darkening > 0f)
                                 darkening -= 0.02f;
                             else
