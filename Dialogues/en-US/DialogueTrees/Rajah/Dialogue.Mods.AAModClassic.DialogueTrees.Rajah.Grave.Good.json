@@ -1,0 +1,111 @@
+{
+  "Revision": 1,
+  "DefaultSpeaker": "Rajah",
+  "AlignType": 0,
+  "TextDelay": 2,
+  "BasePunctuationDelay": {
+    "Delay": 10,
+    "ForceSet": false,
+    "Locks": false
+  },
+  "PunctuationDelayCap": 30,
+  "PunctuationDelays": {
+    "!": {
+      "Delay": 20,
+      "ForceSet": true,
+      "Locks": true
+    },
+    "?": {
+      "Delay": 20,
+      "ForceSet": true,
+      "Locks": true
+    }
+  },
+  "Dialogues": [
+    {
+      "IndexComment": "Index 0!",
+
+      "DialogueInfo": {
+        "BorderDarkening": 0,
+        "Lines": [
+          "... Oh, hello again."
+        ]
+      }
+    },
+    {
+      "IndexComment": "Index 1!",
+
+      "DialogueInfo": {
+        "BorderDarkening": 0,
+        "Lines": [
+          "It is good to see you. Though I wish we were meeting under... better circumstances.",
+          "These lands grow more dangerous with each passing day... It pains me that I cannot do more protect lives such as theirs."
+        ]
+      }
+    },
+    {
+      "IndexComment": "Index 2!",
+
+      "DialogueInfo": {
+        "BorderDarkening": 0,
+        "Lines": [
+          "I am so very thankful there are people like you who care and watch out for them in my stead."
+        ]
+      },
+
+      "Responses": [
+        {
+          "Title": "I do what I can.",
+          "Heading": 2
+        },
+        {
+          "Title": "No need to thank me.",
+          "Heading": 3
+        }
+      ]
+    },
+    {
+      "IndexComment": "Index 3!",
+
+      "DialogueInfo": {
+        "BorderDarkening": 0,
+        "Lines": [
+          "Let us both continue to be vigilant. Perhaps together we'll be able to ensure their safety."
+        ]
+      },
+
+      "Responses": [
+        {
+          "Title": "Of course!",
+          "Heading": 4
+        },
+        {
+          "Title": "I'm happy to help.",
+          "Heading": 4
+        }
+      ]
+    },
+    {
+      "IndexComment": "Index 4!",
+
+      "DialogueInfo": {
+        "BorderDarkening": 0,
+        "Lines": [
+          "Wonderful. Well then, I must be off. There are many places that need to be watched over.",
+          "I'll leave these parts in your capable hands. I hope we can meet again under less tragic circumstances."
+        ]
+      },
+
+      "Responses": [
+        {
+          "Title": "Farewell.",
+          "Heading": -1
+        },
+        {
+          "Title": "Best of luck.",
+          "Heading": -1
+        }
+      ]
+    }
+  ]
+}

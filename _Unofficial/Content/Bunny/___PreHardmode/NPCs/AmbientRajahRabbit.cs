@@ -23,6 +23,19 @@ namespace AAModClassic._Unofficial.Content.Bunny.___PreHardmode.NPCs
     {
         public override string Texture => "AAModClassic/_Content/Bunny/__Hardmode/NPCs/__BossRajahRabbit/RajahRabbit";
 
+        private const string DialoguePath = "Mods.AAModClassic.DialogueTrees.Rajah.";
+
+        public static readonly DialoguePool<(Player player, AmbientRajahRabbit self)> pool = new(
+            // Graves
+            (DialoguePath + "Graves.First", (ctx) => ctx.self.MyState == AmbientRajahState.AtGrave, 200, false),
+            (DialoguePath + "Graves.Good", (ctx) => ctx.self.MyState == AmbientRajahState.AtGrave && Reputation(ctx.player) >= RajahReputation.Good, 199, true),
+            (DialoguePath + "Graves.Kind", (ctx) => ctx.self.MyState == AmbientRajahState.AtGrave && Reputation(ctx.player) == RajahReputation.Kind, 199, true),
+            (DialoguePath + "Graves.Neutral", (ctx) => ctx.self.MyState == AmbientRajahState.AtGrave && Reputation(ctx.player) == RajahReputation.Neutral, 199, true),
+            (DialoguePath + "Graves.Dubious", (ctx) => ctx.self.MyState == AmbientRajahState.AtGrave && Reputation(ctx.player) <= RajahReputation.Dubious, 199, true)
+        );
+
+        private static RajahReputation Reputation(Player p) => p.GetModPlayer<RajahReputationPlayer>().Reputation;
+
         public override void SetStaticDefaults()
         {
             // DisplayName.SetDefault("Rajah Rabbit");
@@ -44,10 +57,10 @@ namespace AAModClassic._Unofficial.Content.Bunny.___PreHardmode.NPCs
             if (!npc.active || npc.ModNPC is not AmbientRajahRabbit)
                 return;
 
-            string name = treeKey.Replace("Mods.AAModClassic.DialogueTrees.Rajah.", "");
+            string name = treeKey.Replace(DialoguePath, "");
             switch (name)
             {
-                case "FirstGrave":
+                case "Grave.First":
                     RabbitDeathType t = (RabbitDeathType)npc.ai[0];
                     switch (t)
                     {
@@ -80,7 +93,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.___PreHardmode.NPCs
             if (!npc.active || npc.ModNPC is not AmbientRajahRabbit me)
                 return;
 
-            string name = treeKey.Replace("Mods.AAModClassic.DialogueTrees.Rajah.", "");
+            string name = treeKey.Replace(DialoguePath, "");
             switch (name)
             {
                 case "FirstGrave":
@@ -230,15 +243,17 @@ namespace AAModClassic._Unofficial.Content.Bunny.___PreHardmode.NPCs
 
         public override bool CheckActive() => Uptime < 3600;
 
-        public override bool CanChat() => !Main.LocalPlayer.GetModPlayer<RajahReputationPlayer>().BeyondSaving;
+        public override bool CanChat() => MyState == AmbientRajahState.AtGrave && !Main.LocalPlayer.GetModPlayer<RajahReputationPlayer>().BeyondSaving;
 
         public override string GetChat()
         {
-            Main.BestiaryTracker.Chats.RegisterChatStartWith(ContentSamples.NpcsByNetId[ModContent.NPCType<RajahRabbit>()]);
+            int rajahType = ModContent.NPCType<RajahRabbit>();
+            Main.BestiaryTracker.Chats.RegisterChatStartWith(ContentSamples.NpcsByNetId[rajahType]);
+            Main.BestiaryTracker.Sights.RegisterWasNearby(ContentSamples.NpcsByNetId[rajahType]);
 
             Main.LocalPlayer.GetModPlayer<RajahReputationPlayer>().HasMetRajah = true;
 
-            Main.LocalPlayer.GetModPlayer<DialoguePlayer>().StartDialogue(NPC, "Mods.AAModClassic.DialogueTrees.Rajah.FirstGrave");
+            Main.LocalPlayer.GetModPlayer<DialoguePlayer>().StartDialogue(NPC, pool.GetTree((Main.LocalPlayer, this)));
 
             return "";
         }

@@ -1,0 +1,111 @@
+{
+  "Revision": 1,
+  "DefaultSpeaker": "Rajah",
+  "AlignType": 0,
+  "TextDelay": 2,
+  "BasePunctuationDelay": {
+    "Delay": 10,
+    "ForceSet": false,
+    "Locks": false
+  },
+  "PunctuationDelayCap": 30,
+  "PunctuationDelays": {
+    "!": {
+      "Delay": 20,
+      "ForceSet": true,
+      "Locks": true
+    },
+    "?": {
+      "Delay": 20,
+      "ForceSet": true,
+      "Locks": true
+    }
+  },
+  "Dialogues": [
+    {
+      "IndexComment": "Index 0!",
+
+      "DialogueInfo": {
+        "BorderDarkening": 0,
+        "Lines": [
+          "... huh?"
+        ]
+      }
+    },
+    {
+      "IndexComment": "Index 1!",
+
+      "DialogueInfo": {
+        "BorderDarkening": 0,
+        "Lines": [
+          "Oh, its you... What are you doing here?"
+        ]
+      },
+
+      "Responses": [
+        {
+          "Title": "Was just passing by.",
+          "Heading": 2
+        },
+        {
+          "Title": "Nothing for you to worry about.",
+          "Heading": 2
+        }
+      ]
+    },
+    {
+      "IndexComment": "Index 2!",
+
+      "DialogueInfo": {
+        "BorderDarkening": 0,
+        "Lines": [
+          "I find that hard to believe... I keep finding you near where there poor little ones have fallen.",
+          "Was it you who did this?"
+        ]
+      },
+
+      "Responses": [
+        {
+          "Title": "No.",
+          "Heading": 3
+        },
+        {
+          "Title": "Yes.",
+          "Heading": -1
+        }
+      ]
+    },
+    {
+      "IndexComment": "Index 3!",
+
+      "DialogueInfo": {
+        "BorderDarkening": 0,
+        "Lines": [
+          "... hmm...",
+          "You don't seem to be lying. Though I know you have been acting against the innocent."
+        ]
+      }
+    },
+    {
+      "IndexComment": "Index 4!",
+
+      "DialogueInfo": {
+        "BorderDarkening": 0,
+        "Lines": [
+          "REPENT!",
+          "... Or you shall be faced with the full wrath of their Champion."
+        ]
+      },
+      "Responses": [
+        {
+          "Title": "I will.",
+          "Heading": -1
+        },
+        {
+          "Title": "Try me.",
+          "Heading": -1
+        }
+      ]
+    }
+  ]
+}

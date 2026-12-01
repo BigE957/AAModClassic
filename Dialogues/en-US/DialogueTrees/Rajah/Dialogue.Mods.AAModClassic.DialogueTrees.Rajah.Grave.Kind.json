@@ -1,0 +1,90 @@
+{
+  "Revision": 1,
+  "DefaultSpeaker": "Rajah",
+  "AlignType": 0,
+  "TextDelay": 2,
+  "BasePunctuationDelay": {
+    "Delay": 10,
+    "ForceSet": false,
+    "Locks": false
+  },
+  "PunctuationDelayCap": 30,
+  "PunctuationDelays": {
+    "!": {
+      "Delay": 20,
+      "ForceSet": true,
+      "Locks": true
+    },
+    "?": {
+      "Delay": 20,
+      "ForceSet": true,
+      "Locks": true
+    }
+  },
+  "Dialogues": [
+    {
+      "IndexComment": "Index 0!",
+
+      "DialogueInfo": {
+        "BorderDarkening": 0,
+        "Lines": [
+          "... Oh, hello again."
+        ]
+      }
+    },
+    {
+      "IndexComment": "Index 1!",
+
+      "DialogueInfo": {
+        "BorderDarkening": 0,
+        "Lines": [
+          "I am sorry we once again meet under such tragic circumstances...",
+          "These lands grow more dangerous with each passing day... It pains me that I cannot do more to protect lives such as theirs."
+        ]
+      }
+    },
+    {
+      "IndexComment": "Index 2!",
+
+      "DialogueInfo": {
+        "BorderDarkening": 0,
+        "Lines": [
+          "I am at least relieved to know there are still some kind people out there, such as yourself."
+        ]
+      },
+
+      "Responses": [
+        {
+          "Title": "I do what I can.",
+          "Heading": 3
+        },
+        {
+          "Title": "No need to thank me.",
+          "Heading": 3
+        }
+      ]
+    },
+    {
+      "IndexComment": "Index 3!",
+
+      "DialogueInfo": {
+        "BorderDarkening": 0,
+        "Lines": [
+          "Though I'm afraid must be off. I cannot remain idle, lest something like this happen elsewhere.",
+          "Perhaps we can meet again another time, under... better circumstances."
+        ]
+      },
+
+      "Responses": [
+        {
+          "Title": "Farewell.",
+          "Heading": -1
+        },
+        {
+          "Title": "Best of luck.",
+          "Heading": -1
+        }
+      ]
+    }
+  ]
+}

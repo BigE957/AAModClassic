@@ -1,0 +1,203 @@
+{
+  "Revision": 1,
+  "DefaultSpeaker": "Rajah",
+  "AlignType": 0,
+  "TextDelay": 2,
+  "BasePunctuationDelay": {
+    "Delay": 10,
+    "ForceSet": false,
+    "Locks": false
+  },
+  "PunctuationDelayCap": 30,
+  "PunctuationDelays": {
+    "!": {
+      "Delay": 20,
+      "ForceSet": true,
+      "Locks": true
+    },
+    "?": {
+      "Delay": 20,
+      "ForceSet": true,
+      "Locks": true
+    }
+  },
+  "Dialogues": [
+    {
+      "IndexComment": "Index 0!",
+
+      "DialogueInfo": {
+        "BorderDarkening": 0,
+        "Lines": [
+          "... huh?"
+        ]
+      }
+    },
+    {
+      "IndexComment": "Index 1!",
+
+      "DialogueInfo": {
+        "BorderDarkening": 0,
+        "Lines": [
+          "Oh, its you again. What a coincidence for us to meet again like this.",
+          "What brings you here?"
+        ]
+      },
+
+      "Responses": [
+        {
+          "Title": "Was just passing by.",
+          "Heading": 5
+        },
+        {
+          "Title": "I saw what happened.",
+          "Heading": 7
+        }
+      ]
+    },
+    {
+      "IndexComment": "Index 2!",
+
+      "DialogueInfo": {
+        "BorderDarkening": 0,
+        "Lines": [
+          "I'm afraid I simply don't believe that. I know you were involved in this..."
+        ]
+      }
+    },
+    {
+      "IndexComment": "Index 3!",
+
+      "DialogueInfo": {
+        "BorderDarkening": 0,
+        "Lines": [
+          "REPENT! Or face my wrath..."
+        ]
+      },
+
+      "Responses": [
+        {
+          "Title": "I'm sorry.",
+          "Heading": 4
+        },
+        {
+          "Title": "I don't think I will.",
+          "Heading": -1
+        }
+      ]
+    },
+    {
+      "IndexComment": "Index 4!",
+
+      "DialogueInfo": {
+        "BorderDarkening": 0,
+        "Lines": [
+          "... Very well. You may leave this time, but should this happen again...",
+          "I will ensure you are punished for your sins."
+        ]
+      },
+
+      "Responses": [
+        {
+          "Title": "Understood.",
+          "Heading": -1
+        }
+      ]
+    },
+    {
+      "IndexComment": "Index 5!",
+
+      "DialogueInfo": {
+        "BorderDarkening": 0,
+        "Lines": [
+          "Hmm... I'll have to take your word on that. I hope you can understand where my suspicion comes from."
+        ]
+      }
+    },
+    {
+      "IndexComment": "Index 6!",
+
+      "DialogueInfo": {
+        "BorderDarkening": 0,
+        "Lines": [
+          "Now then, I must be off. The innocent need their champion, and I can't allow myself to be dragged down by sorrow."
+        ]
+      },
+
+      "Responses": [
+        {
+          "Title": "Farewell.",
+          "Heading": -1
+        },
+        {
+          "Title": "Good luck.",
+          "Heading": -1
+        }
+      ]
+    },
+    {
+      "IndexComment": "Index 7!",
+
+      "DialogueInfo": {
+        "BorderDarkening": 0,
+        "Lines": [
+          "Did you now... Who, or what, did this?",
+          "[Shaking(1):...or was it you...?]"
+        ]
+      },
+
+      "Responses": [
+        {
+          "Title": "It was a monster.",
+          "Heading": 8
+        },
+        {
+          "Title": "They got into an accident.",
+          "Heading": 9
+        },
+        {
+          "Title": "It was me.",
+          "Heading": 3
+        }
+      ]
+    },
+    {
+      "IndexComment": "Index 8!",
+
+      "DialogueInfo": {
+        "BorderDarkening": 0,
+        "Lines": [
+          "Hmm, I suppose I should have expected it be as such. There are far too many out there who prey upon the innocent."
+        ]
+      },
+
+      "Responses": [
+        {
+          "Title": "Indeed.",
+          "Heading": 6
+        }
+      ]
+    },
+    {
+      "IndexComment": "Index 9!",
+
+      "DialogueInfo": {
+        "BorderDarkening": 0,
+        "Lines": [
+          "Hmm, an accident you say? I suppose I can believe that given the circumstances.",
+          "Might I request that you try and make things a little safer around these parts? You have a talent for building, do you not?"
+        ]
+      },
+
+      "Responses": [
+        {
+          "Title": "I do.",
+          "Heading": 6
+        },
+        {
+          "Title": "I can do that.",
+          "Heading": 6
+        }
+      ]
+    }
+  ]
+}
