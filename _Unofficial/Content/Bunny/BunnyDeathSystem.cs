@@ -173,7 +173,6 @@ namespace AAModClassic._Unofficial.Content.Bunny
 
         private static bool TryFindTombstoneLocation(Point deathTile, out Point tilePos)
         {
-            //bool deathTileWasSolid = CollisionUtils.SurfaceTile(deathTile);
             Point groundPoint = ToAirTile(CollisionUtils.FindSurfaceBelow(deathTile));
             bool groundValid = IsValidTombstoneLocation(groundPoint);
 
@@ -258,23 +257,19 @@ namespace AAModClassic._Unofficial.Content.Bunny
             return $"{introduction}\n{quote}\n{date}";
         }
 
+        private static int TimesRajahSpawned = 0;
+
+        internal static bool RollRajahSpawnChance() => TimesRajahSpawned == 0 || Main.rand.NextBool(TimesRajahSpawned + 1);
+
         internal static void SpawnRajahAtTombstone(Point p, RabbitGraveData data)
         {
             Vector2 spawnPos = p.ToWorldCoordinates(16, 16);
             spawnPos += Vector2.UnitX * (Main.rand.NextBool() ? -180 : 180);
-            if (NPC.downedMoonlord && !NPCExtensions.BeenKilled<RajahRabbitA>())
-            {
-                //Natural Champion Rajah (maybe mourning rajah based on rabbits killed)
-                NPC.NewNPC(NPC.GetSource_NaturalSpawn(), (int)spawnPos.X, (int)spawnPos.Y, ModContent.NPCType<AmbientRajahRabbit>(), ai0: (float)data.DeathType, ai2: (float)AmbientRajahState.AtGrave);
-            }
-            else if (Main.hardMode && !NPCExtensions.BeenKilled<RajahRabbit>())
-            {
-                //Natural Base Rajah (maybe mourning rajah based on rabbits killed)
-                NPC.NewNPC(NPC.GetSource_NaturalSpawn(), (int)spawnPos.X, (int)spawnPos.Y, ModContent.NPCType<AmbientRajahRabbit>(), ai0: (float)data.DeathType, ai2: (float)AmbientRajahState.AtGrave);
-            }
-            else if (!Main.hardMode)
+            
+            if(NPC.downedMoonlord || !NPCExtensions.BeenKilled<RajahRabbit>())
             {
                 NPC.NewNPC(NPC.GetSource_NaturalSpawn(), (int)spawnPos.X, (int)spawnPos.Y, ModContent.NPCType<AmbientRajahRabbit>(), ai0: (float)data.DeathType, ai2: (float)AmbientRajahState.AtGrave);
+                TimesRajahSpawned++;
             }
         }
     }

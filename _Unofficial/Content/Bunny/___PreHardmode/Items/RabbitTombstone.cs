@@ -79,7 +79,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.___PreHardmode.Items
 
             if (RabbitTombstoneSystem.RecentlyPlacedTombstones.TryGetValue(p, out var value))
             {
-                if ((DateTime.Now - value.time).TotalMinutes < RajahAtGraveTimeMinutes && !NPC.AnyNPCs(ModContent.NPCType<AmbientRajahRabbit>()))
+                if ((DateTime.Now - value.time).TotalMinutes < RajahAtGraveTimeMinutes && !NPC.AnyNPCs(ModContent.NPCType<AmbientRajahRabbit>()) && RabbitTombstoneSystem.RollRajahSpawnChance())
                     RabbitTombstoneSystem.SpawnRajahAtTombstone(p, value.data);
                 RabbitTombstoneSystem.RecentlyPlacedTombstones.Remove(p);
             }
