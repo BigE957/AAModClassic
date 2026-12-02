@@ -259,7 +259,7 @@ namespace AAModClassic._Unofficial.Content.Bunny
 
         private static int TimesRajahSpawned = 0;
 
-        internal static bool RollRajahSpawnChance() => TimesRajahSpawned == 0 || Main.rand.NextBool(TimesRajahSpawned + 1);
+        internal static bool RollRajahSpawnChance() => TimesRajahSpawned <= 1 || Main.rand.NextBool(TimesRajahSpawned);
 
         internal static void SpawnRajahAtTombstone(Point p, RabbitGraveData data)
         {
