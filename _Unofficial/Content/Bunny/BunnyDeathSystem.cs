@@ -12,6 +12,7 @@ using Terraria.Audio;
 using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
+using Terraria.ModLoader.IO;
 
 namespace AAModClassic._Unofficial.Content.Bunny
 {
@@ -257,9 +258,9 @@ namespace AAModClassic._Unofficial.Content.Bunny
             return $"{introduction}\n{quote}\n{date}";
         }
 
-        private static int TimesRajahSpawned = 0;
+        private static int RajahGraveEncounterCount = 0;
 
-        internal static bool RollRajahSpawnChance() => TimesRajahSpawned <= 1 || Main.rand.NextBool(TimesRajahSpawned);
+        internal static bool RollRajahSpawnChance() => RajahGraveEncounterCount <= 1 || Main.rand.NextBool(RajahGraveEncounterCount);
 
         internal static void SpawnRajahAtTombstone(Point p, RabbitGraveData data)
         {
@@ -269,8 +270,19 @@ namespace AAModClassic._Unofficial.Content.Bunny
             if(NPC.downedMoonlord || !NPCExtensions.BeenKilled<RajahRabbit>())
             {
                 NPC.NewNPC(NPC.GetSource_NaturalSpawn(), (int)spawnPos.X, (int)spawnPos.Y, ModContent.NPCType<AmbientRajahRabbit>(), ai0: (float)data.DeathType, ai2: (float)AmbientRajahState.AtGrave);
-                TimesRajahSpawned++;
+                RajahGraveEncounterCount++;
             }
+        }
+
+        public override void SaveWorldData(TagCompound tag)
+        {
+            tag.Add("RajahGraveEncounterCount", RajahGraveEncounterCount);
+        }
+
+        public override void LoadWorldData(TagCompound tag)
+        {
+            if (!tag.TryGet("RajahGraveEncounterCount", out RajahGraveEncounterCount))
+                RajahGraveEncounterCount = 0;
         }
     }
 }
