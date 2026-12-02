@@ -260,18 +260,15 @@ namespace AAModClassic._Unofficial.Content.Bunny
 
         private static int RajahGraveEncounterCount = 0;
 
-        internal static bool RollRajahSpawnChance() => RajahGraveEncounterCount <= 1 || Main.rand.NextBool(RajahGraveEncounterCount);
+        internal static bool RollRajahSpawnChance() => (NPC.downedMoonlord || !NPCExtensions.BeenKilled<RajahRabbit>()) && (RajahGraveEncounterCount <= 1 || Main.rand.NextBool(RajahGraveEncounterCount));
 
         internal static void SpawnRajahAtTombstone(Point p, RabbitGraveData data)
         {
             Vector2 spawnPos = p.ToWorldCoordinates(16, 16);
             spawnPos += Vector2.UnitX * (Main.rand.NextBool() ? -180 : 180);
-            
-            if(NPC.downedMoonlord || !NPCExtensions.BeenKilled<RajahRabbit>())
-            {
-                NPC.NewNPC(NPC.GetSource_NaturalSpawn(), (int)spawnPos.X, (int)spawnPos.Y, ModContent.NPCType<AmbientRajahRabbit>(), ai0: (float)data.DeathType, ai2: (float)AmbientRajahState.AtGrave);
-                RajahGraveEncounterCount++;
-            }
+
+            NPC.NewNPC(NPC.GetSource_NaturalSpawn(), (int)spawnPos.X, (int)spawnPos.Y, ModContent.NPCType<AmbientRajahRabbit>(), ai0: (float)data.DeathType, ai2: (float)AmbientRajahState.AtGrave);
+            RajahGraveEncounterCount++;
         }
 
         public override void SaveWorldData(TagCompound tag)
