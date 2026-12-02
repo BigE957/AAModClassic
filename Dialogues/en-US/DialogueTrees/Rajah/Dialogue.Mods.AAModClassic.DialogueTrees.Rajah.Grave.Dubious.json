@@ -98,11 +98,29 @@
       },
       "Responses": [
         {
-          "Title": "I will.",
-          "Heading": -1
+          "Title": "I will. I'm sorry.",
+          "Heading": 5
         },
         {
           "Title": "Try me.",
+          "Heading": -1
+        }
+      ]
+    },
+    {
+      "IndexComment": "Index 5!",
+
+      "DialogueInfo": {
+        "BorderDarkening": 0,
+        "Lines": [
+          "Hmm...? If you wish to atone, then do so with your actions. I'll leave you with just a warning for now.",
+          "Should I catch wind of any more misdeeds, you will know my fury."
+        ]
+      },
+
+      "Responses": [
+        {
+          "Title": "Understood.",
           "Heading": -1
         }
       ]

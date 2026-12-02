@@ -1,8 +1,12 @@
 ﻿using AAModClassic._Content._Misc.__Hardmode.Items.Consumables;
+using AAModClassic._Content.Bunny.__Hardmode.NPCs.__BossRajahRabbit;
+using AAModClassic._Content.Bunny._PostMoonlord.NPCs.__BossRajahRabbitA;
 using AAModClassic._Unofficial.Content.Bunny.___PreHardmode.NPCs;
 using AAModClassic.Base;
+using AAModClassic.Utilities;
 using Microsoft.Xna.Framework;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Terraria.Audio;
 using Terraria.DataStructures;
 using Terraria.GameInput;
@@ -45,6 +49,7 @@ namespace AAModClassic._Unofficial.Content.Bunny
         public bool HasMetRajah = false;
         public float MyRajahReputation = 0f;
         public bool BeyondSaving = false;
+        public bool ThinIce = false;
         public RajahReputation Reputation 
         { 
             get  
@@ -71,7 +76,14 @@ namespace AAModClassic._Unofficial.Content.Bunny
                 return;
 
             if (!HasMetRajah)
-                change /= 10f;
+                change /= 2f;
+
+            if (ThinIce && change <= -0.03f)
+            {
+                MyRajahReputation = 0.75f;
+                RajahReputationUtils.SpawnRajah(Player, Player.Center - Vector2.UnitY * -2000);
+                return;
+            }
 
             if (MyRajahReputation > -0.25f && MyRajahReputation + change <= -0.25f)
                 BaseUtility.Chat(Language.GetTextValue("Mods.AAModClassic.Common.RajahGlobalInfo3"), 107, 137, 179);
@@ -149,6 +161,27 @@ namespace AAModClassic._Unofficial.Content.Bunny
         }
 
         public static bool CanBecomeWounded(this NPC npc) => npc.type == NPCID.Bunny && !npc.SpawnedFromStatue && !npc.GetGlobalNPC<BunnyDeathGlobalNPC>().BeenHealed;
+
+        public static bool SpawnRajah(Player player, Vector2 npcCenter)
+        {
+            if (Main.netMode != NetmodeID.MultiplayerClient)
+                return false;
+
+            bool awakened = NPC.downedMoonlord || NPCExtensions.BeenKilled<RajahRabbit>();
+            int rajahType = awakened ? ModContent.NPCType<RajahRabbitA>() : ModContent.NPCType<RajahRabbit>();
+
+            if (NPC.AnyNPCs(rajahType))
+                return false;
+
+            NPC npc = NPC.NewNPCDirect(NPC.GetBossSpawnSource(player.whoAmI), (int)npcCenter.X, (int)npcCenter.Y, rajahType, 0, 0, 0, player.whoAmI);
+            npc.Center = npcCenter;
+            npc.netUpdate = true;
+
+            SoundEngine.PlaySound(new SoundStyle("AAModClassic/Sounds/Rajah"), npc.Center);
+
+            ChatUtils.Chat(npc.TypeName + " " + Language.GetTextValue("Mods.AAModClassic.Common.BosshasAwoken"), new Color(175, 75, 255));
+            return awakened;
+        }
     }
 
     public class BunnyCarrotGlobalNPC : GlobalNPC

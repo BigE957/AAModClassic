@@ -58,10 +58,11 @@ namespace AAModClassic._Unofficial.Content.Bunny.___PreHardmode.NPCs
                 return;
 
             string name = treeKey.Replace(DialoguePath, "");
+            RabbitDeathType t = (RabbitDeathType)npc.ai[0];
+
             switch (name)
             {
                 case "Grave.First":
-                    RabbitDeathType t = (RabbitDeathType)npc.ai[0];
                     switch (t)
                     {
                         case RabbitDeathType.KilledByCircumstance:
@@ -77,6 +78,30 @@ namespace AAModClassic._Unofficial.Content.Bunny.___PreHardmode.NPCs
                         case RabbitDeathType.KilledByPlayer:
                             tree.Dialogues[3].Responses[2].Unlocked = false;
                             tree.Dialogues[11].Responses[2].Unlocked = false;
+                            break;
+                    }
+                    break;
+                case "Grave.Neutral":
+                    switch (t)
+                    {
+                        case RabbitDeathType.KilledByPlayer:
+                            tree.Dialogues[1].Responses[0].Heading = 2;
+                            tree.Dialogues[7].Responses[0].Heading = 2;
+                            tree.Dialogues[7].Responses[1].Heading = 2;
+                            break;
+                        case RabbitDeathType.KilledByCircumstance:
+                            tree.Dialogues[7].Responses[0].Unlocked = false;
+                            break;
+                        case RabbitDeathType.KilledByEnemy:
+                            tree.Dialogues[7].Responses[1].Unlocked = false;
+                            break;
+                    }
+                    break;
+                case "Grave.Dubious":
+                    switch (t)
+                    {
+                        case RabbitDeathType.KilledByPlayer:
+                            tree.Dialogues[2].Responses[0].Heading = -1;
                             break;
                     }
                     break;
@@ -96,7 +121,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.___PreHardmode.NPCs
             string name = treeKey.Replace(DialoguePath, "");
             switch (name)
             {
-                case "FirstGrave":
+                case "Grave.First":
                     if ((dialogueID == 4 && buttonID == 0) || dialogueID == 9 || dialogueID == 12)
                         me.RajahLeave();
                     else if ((dialogueID == 6 && buttonID == 1) || (dialogueID == 10 && buttonID == 1))
@@ -131,7 +156,55 @@ namespace AAModClassic._Unofficial.Content.Bunny.___PreHardmode.NPCs
 
         private static void RajahDialogueEnd(string treeKey, int dialogueID)
         {
-            //Nothing to see here.
+            if (DialogueUISystem.CurrentContext.Arguments[0] < 0 || DialogueUISystem.CurrentContext.Arguments[0] > 200)
+                return;
+
+            NPC npc = Main.npc[(int)DialogueUISystem.CurrentContext.Arguments[0]];
+
+            if (!npc.active || npc.ModNPC is not AmbientRajahRabbit me)
+                return;
+
+            string name = treeKey.Replace(DialoguePath, "");
+            switch (name)
+            {
+                case "Grave.Good":
+                case "Grave.Kind":
+                    Main.LocalPlayer.ModifyRajahReputation(0.025f);
+                    me.RajahLeave();
+                    break;
+                case "Grave.Neutral":
+                    switch (dialogueID)
+                    {
+                        case 3:
+                            Main.LocalPlayer.ModifyRajahReputation(-0.05f);
+                            me.RajahEnrage();
+                            break;
+                        case 4:
+                            Main.LocalPlayer.ModifyRajahReputation(-0.01f);
+                            Main.LocalPlayer.GetModPlayer<RajahReputationPlayer>().ThinIce = true;
+                            me.RajahLeave();
+                            break;
+                        case 6:
+                            Main.LocalPlayer.ModifyRajahReputation(0.01f);
+                            me.RajahLeave();
+                            break;
+                    }
+                    break;
+                case "Grave.Dubious":
+                    switch (dialogueID)
+                    {
+                        case 4:
+                            Main.LocalPlayer.ModifyRajahReputation(-0.01f);
+                            me.RajahEnrage();
+                            break;
+                        case 5:
+                            Main.LocalPlayer.ModifyRajahReputation(0.01f);
+                            Main.LocalPlayer.GetModPlayer<RajahReputationPlayer>().ThinIce = true;
+                            me.RajahLeave();
+                            break;
+                    }
+                    break;
+            }
         }
 
         public AmbientRajahState MyState { get => (AmbientRajahState)NPC.ai[2]; set => NPC.ai[2] = (float)value; }

@@ -62,34 +62,15 @@ namespace AAModClassic._Unofficial.Content.Bunny
             if (!Main.hardMode && !repPlayer.BeyondSaving)
                 return;
 
-            bool awakened = NPC.downedMoonlord || NPCExtensions.BeenKilled<RajahRabbit>();
+            bool awakened = RajahReputationUtils.SpawnRajah(killer, new Vector2(npc.Center.X, npc.Center.Y - 2000));
 
             if (awakened)
                 BaseUtility.Chat(Language.GetTextValue("Mods.AAModClassic.Common.RajahGlobalInfo2") + killer.name.ToUpper() + "!", 107, 137, 179);
             else
                 BaseUtility.Chat(Language.GetTextValue("Mods.AAModClassic.Common.RajahGlobalInfo1"), 107, 137, 179);
-
-            SpawnRajah(killer, new Vector2(npc.Center.X, npc.Center.Y - 2000), awakened);
-
-            SoundEngine.PlaySound(new SoundStyle("AAModClassic/Sounds/Rajah"), new Vector2(npc.Center.X, npc.Center.Y - 2000));
         }
 
-        public static void SpawnRajah(Player player, Vector2 npcCenter, bool awakened)
-        {
-            if (Main.netMode != NetmodeID.MultiplayerClient)
-                return;
-
-            int RajahType = awakened ? ModContent.NPCType<RajahRabbitA>() : ModContent.NPCType<RajahRabbit>();
-
-            if (NPC.AnyNPCs(RajahType))
-                return;
-
-            NPC npc = NPC.NewNPCDirect(NPC.GetBossSpawnSource(player.whoAmI), (int)npcCenter.X, (int)npcCenter.Y, RajahType, 0, 0, 0, player.whoAmI);
-            npc.Center = npcCenter;
-            npc.netUpdate = true;
-
-            ChatUtils.Chat(npc.TypeName + " " + Language.GetTextValue("Mods.AAModClassic.Common.BosshasAwoken"), new Color(175, 75, 255));
-        }
+        
 
         public static Player FindClosestPlayerInRange(Vector2 Position, int Width, int Height, float range)
         {
