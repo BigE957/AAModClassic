@@ -146,7 +146,7 @@ namespace AAModClassic._Content.Bunny.__Hardmode.NPCs.__BossRajahRabbit
         public override void SetDefaults()
         {
             NPC.width = 130;
-            NPC.height = 220;
+            NPC.height = WorldTypeSystem.IsWorldOptionEnabled(AAWorldOption.Unofficial) ? 212 : 220;
             NPC.aiStyle = -1;
             NPC.damage = 130;
             NPC.defense = 90;
