@@ -1,4 +1,5 @@
 ﻿using Microsoft.Xna.Framework;
+using System;
 using Terraria.Graphics;
 using Terraria.Graphics.CameraModifiers;
 using Terraria.ModLoader;
@@ -78,6 +79,7 @@ namespace AAModClassic.Utilities
             }
 
             Main.screenPosition = cameraPosition;
+            Main.instance.CameraModifiers.ApplyTo(ref Main.screenPosition);
         }
 
         public override void PostUpdateEverything()
@@ -104,6 +106,11 @@ namespace AAModClassic.Utilities
             Main.instance.CameraModifiers.Add(new PunchCameraModifier(startPosition, direction, strength, vibrationCyclesPerSecond, frames, distanceFalloff, uniqueIdentity));
         }
 
+        public static void StartRampingScreenShake(Vector2 startPosition, Vector2 direction, float startStrength, float endStrength, float frequency, int frames, float power = 2f, float distanceFalloff = -1f, string uniqueIdentity = null)
+        {
+            Main.instance.CameraModifiers.Add(new RampingShakeModifier(startPosition, direction, startStrength, endStrength, frequency, frames, power, distanceFalloff, uniqueIdentity));
+        }
+
         public static void InterpolateCamera(Vector2 goalCenter, float interpolant) => CameraCenter = Vector2.Lerp(oldCameraPosition + Main.ScreenSize.ToVector2() * 0.5f, goalCenter, MathHelper.Clamp(interpolant, 0f, 1f));
 
         public static void InterpolateCamera(Vector2 goalCenter, float xInterpolant, float yInterpolant)
@@ -120,6 +127,41 @@ namespace AAModClassic.Utilities
         {
             ResetTimer = 0;
             releaseRequested = true;
+        }
+    }
+
+    public class RampingShakeModifier(Vector2 startPosition, Vector2 direction, float startStrength, float endStrength, float frequency, int frames, float power = 2f, float distanceFalloff = -1f, string uniqueIdentity = null) : ICameraModifier
+    {
+        private readonly Vector2 startPosition = startPosition;
+        private readonly Vector2 direction = direction;
+        private readonly float startStrength = startStrength;
+        private readonly float endStrength = endStrength;
+        private readonly float power = power;
+        private readonly float frequency = frequency;
+        private readonly float distanceFalloff = distanceFalloff;
+        private readonly int totalFrames = frames;
+        private int frame;
+
+        public string UniqueIdentity { get; } = uniqueIdentity;
+        public bool Finished { get; private set; }
+
+        public void Update(ref CameraInfo cameraInfo)
+        {
+            float progress = frame / (float)totalFrames;
+            float strength = MathHelper.Lerp(startStrength, endStrength, MathF.Pow(progress, power));
+
+            float falloff = 1f;
+            if (distanceFalloff != -1f)
+                falloff = Utils.Remap(Vector2.Distance(startPosition, cameraInfo.OriginalCameraCenter), 0f, distanceFalloff, 1f, 0f);
+
+            float phase = frame / 60f * frequency * MathHelper.TwoPi;
+            Vector2 offset = direction != Vector2.Zero ? direction * MathF.Cos(phase) : new Vector2(MathF.Sin(phase), MathF.Cos(phase * 1.37f + 1.3f));
+
+            cameraInfo.CameraPosition += offset * strength * falloff;
+
+            frame++;
+            if (frame >= totalFrames)
+                Finished = true;
         }
     }
 }

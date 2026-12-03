@@ -1,4 +1,5 @@
 ﻿using AAModClassic._Content.Bunny.__Hardmode.NPCs.__BossRajahRabbit;
+using AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit;
 using AAModClassic.UI.Dialogue;
 using AAModClassic.Utilities;
 using AAModClassic.Utilities.AbstractsLikeDigitalCircus.NPCs;
@@ -144,12 +145,11 @@ namespace AAModClassic._Unofficial.Content.Bunny.___PreHardmode.NPCs
 
         private void RajahEnrage()
         {
-            NPC.Transform(ModContent.NPCType<RajahRabbit>());
+            NPC.Transform(ModContent.NPCType<RajahRabbit_Unofficial>());
             NPC.position.X -= 36;
             NPC.ai[3] = -1;
             NPC.netUpdate = true;
-            (NPC.ModNPC as RajahRabbit).Roar(RajahRabbit.RoarTimerMax);
-            ChatUtils.Chat(NPC.TypeName + " " + Language.GetTextValue("Mods.AAModClassic.Common.BosshasAwoken"), new Color(175, 75, 255));
+            //(NPC.ModNPC as RajahRabbit).Roar(RajahRabbit.RoarTimerMax);
             Main.LocalPlayer.ModifyRajahReputation(-5f);
             Main.LocalPlayer.GetModPlayer<DialoguePlayer>().chattingLastFrame = false;
         }
@@ -245,7 +245,8 @@ namespace AAModClassic._Unofficial.Content.Bunny.___PreHardmode.NPCs
 
         public override void OnSpawn(IEntitySource source)
         {
-            if(MyState == AmbientRajahState.Stalking)
+            //MyState = AmbientRajahState.AtGrave;
+            if (MyState == AmbientRajahState.Stalking)
             {
                 NPC.hide = true;
                 NPC.noTileCollide = true;

@@ -615,6 +615,16 @@ Fables: {
 				Artist: Tyeski
 			}
 		}
+
+		RajahRabbit: {
+			Name: Rajah Rabbit
+			Title: Pouncing Punisher
+
+			Song: {
+				Name: JUSTICE
+				Artist: SpectralAves
+			}
+		}
 	}
 
 	Nautilus: {
