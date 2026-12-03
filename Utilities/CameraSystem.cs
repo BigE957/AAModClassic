@@ -79,7 +79,8 @@ namespace AAModClassic.Utilities
             }
 
             Main.screenPosition = cameraPosition;
-            Main.instance.CameraModifiers.ApplyTo(ref Main.screenPosition);
+            if(!Main.gamePaused)
+                Main.instance.CameraModifiers.ApplyTo(ref Main.screenPosition);
         }
 
         public override void PostUpdateEverything()

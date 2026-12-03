@@ -39,7 +39,7 @@ namespace AAModClassic.Effects
 
         public override void PostDrawTiles()
         {
-            if (Main.dedServ)
+            if (Main.dedServ || Main.gamePaused)
                 return;
 
             var filter = Filters.Scene["AAModClassic:Vignette"];
