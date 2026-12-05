@@ -1,0 +1,335 @@
+﻿using AAModClassic.Utilities;
+using AAModClassic.Utilities.AbstractsLikeDigitalCircus.NPCs;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using ReLogic.Content;
+using System;
+using Terraria.Audio;
+using Terraria.ModLoader;
+using static AAModClassic._Unofficial.Content.Bunny.RajahRendering.RajahDrawData;
+
+namespace AAModClassic._Unofficial.Content.Bunny.RajahRendering
+{
+    public class RajahDrawSystem : ModSystem
+    {
+        internal static Asset<Texture2D> Ears;
+        internal static Asset<Texture2D> Head;
+        internal static Asset<Texture2D> Torso;
+        internal static Asset<Texture2D> Arm_Left;
+        internal static Asset<Texture2D> Arm_Right;
+        internal static Asset<Texture2D> Leg_Left;
+        internal static Asset<Texture2D> Leg_Right;
+        internal static readonly int[] LegOffsetsFromGround = [14, 12, 10, 6, 2];
+        internal static Asset<Texture2D> Cloak_Front;
+        internal static Asset<Texture2D> Cloak_Back;
+
+        public override void PostSetupContent()
+        {
+            if (!Main.dedServ)
+            {
+                string path = "AAModClassic/_Unofficial/Content/Bunny/RajahRendering/RajahRabbit_Unofficial_";
+                Ears = ModContent.Request<Texture2D>(path + "Ears");
+                Head = ModContent.Request<Texture2D>(path + "Head");
+                Torso = ModContent.Request<Texture2D>(path + "Torso");
+                Arm_Left = ModContent.Request<Texture2D>(path + "Arm_Left");
+                Arm_Right = ModContent.Request<Texture2D>(path + "Arm_Right");
+                Leg_Left = ModContent.Request<Texture2D>(path + "Leg_Left");
+                Leg_Right = ModContent.Request<Texture2D>(path + "Leg_Right");
+                Cloak_Front = ModContent.Request<Texture2D>(path + "Cloak_Front");
+                Cloak_Back = ModContent.Request<Texture2D>(path + "Cloak_Back");
+            }
+        }
+    }
+
+    public struct RajahDrawData
+    {
+        public RajahAnimation CurrentAnimation, PreviousAnimation;
+        public int FrameState;
+        public int AnimationDuration;
+
+        public enum RajahFace
+        {
+            Default,
+            Roar,
+            Seethe
+        }
+        public RajahFace CurrentFace;
+        public float HeadRotation, PrevHeadRot;
+        public int RoarTime;
+        public int RoarDelay;
+        public void BeginRoar() 
+        { 
+            RoarDelay = 20; 
+            RoarTime = 150; 
+        }
+
+        public float LeftArmRotation, PrevLeftArmRot;
+        public float RightArmRotation, PrevRightArmRot;
+
+        public float TorsoYOffset;
+
+        public enum RajahLegs
+        {
+            Crouch,
+            StandingShort,
+            StandingTall,
+            Jumping,
+            InAir
+        }
+        public RajahLegs CurrentLegs;
+        public float LeftLegRotation, PrevLeftLegRot;
+        public float RightLegRotation, PrevRightLegRot;
+
+        public RajahAnimation Current, Previous;
+
+        public void Play<T>() where T : RajahAnimation<T> => Current = RajahAnimation<T>.Instance;
+
+        public void UpdateAnimation(NPC npc)
+        {
+            Current ??= RajahAnimation_Idle.Instance;
+
+            if (Current != Previous)
+            {
+                npc.frameCounter = 0;
+                PrevLeftArmRot = LeftArmRotation;
+                PrevRightArmRot = RightArmRotation;
+                Current.OnEnter(ref this);
+            }
+
+            if (RoarDelay > 0)
+                RoarDelay--;
+            else if (RoarTime > 0)
+                RoarTime--;
+
+            if (RoarTime > 0 && RoarDelay == 0)
+                CurrentFace = RajahFace.Roar;
+            else
+                CurrentFace = RajahFace.Default;
+
+            Current.Update(ref this, npc, (int)npc.frameCounter);
+
+            Previous = Current;
+            npc.frameCounter++;
+        }
+    }
+
+    public interface IDrawRajah
+    {
+        NPC NPC { get; }
+        ref RajahDrawData DrawData { get; }
+    }
+
+    #region Animations
+
+    #region Base Class
+    public abstract class RajahAnimation : ILoadable
+    {
+        public virtual void OnEnter(ref RajahDrawData drawData) { }
+        public abstract void Update(ref RajahDrawData drawData, NPC npc, int time);
+
+        public abstract void Load(Mod mod);
+        public virtual void Unload() { }
+    }
+
+    public abstract class RajahAnimation<T> : RajahAnimation where T : RajahAnimation<T>
+    {
+        public static T Instance { get; private set; }
+        public override void Load(Mod mod) => Instance = (T)this;
+        public override void Unload() => Instance = null;
+    }
+    #endregion
+
+    public class RajahAnimation_Idle : RajahAnimation<RajahAnimation_Idle>
+    {
+        public override void Update(ref RajahDrawData drawData, NPC npc, int time)
+        {
+            float ratio = (time % 40) / 40f;
+            float goalLeft = MathF.Sin(ratio * MathHelper.TwoPi) * MathHelper.PiOver4 / 10f;
+            float goalRight = MathF.Sin(ratio * MathHelper.TwoPi) * -MathHelper.PiOver4 / 16f;
+
+            if (time < 24)
+            {
+                drawData.LeftArmRotation = drawData.PrevLeftArmRot.AngleLerp(goalLeft, time / 24f);
+                drawData.RightArmRotation = drawData.PrevRightArmRot.AngleLerp(goalRight, time / 24f);
+            }
+            else { drawData.LeftArmRotation = goalLeft; drawData.RightArmRotation = goalRight; }
+
+            if (time % 10 == 0)
+            {
+                drawData.FrameState = (drawData.FrameState + 1) % 4;
+                drawData.CurrentLegs = drawData.FrameState switch
+                {
+                    0 => RajahLegs.Crouch,
+                    2 => RajahLegs.StandingTall,
+                    _ => RajahLegs.StandingShort
+                };
+            }
+        }
+    }
+
+    public class RajahAnimation_Seethe : RajahAnimation<RajahAnimation_Seethe>
+    {
+        public override void Update(ref RajahDrawData drawData, NPC npc, int time)
+        {
+            bool useArmIn = time < 180;
+            float armInRatio = MathHelper.Clamp(time / 120f, 0f, 1f);
+            float armOutRatio = MathHelper.Clamp((time - 180) / 24f, 0f, 1f);
+
+            float rot;
+            if (useArmIn)
+            {
+                rot = MathHelper.Lerp(0f, MathHelper.PiOver4, MathUtils.SineInOutEasing(armInRatio));
+                drawData.CurrentFace = RajahFace.Seethe;
+            }
+            else
+                rot = MathHelper.Lerp(MathHelper.PiOver4, -MathHelper.PiOver4 / 2f, MathUtils.CircOutEasing(armOutRatio));
+
+            drawData.LeftArmRotation = rot;
+            drawData.RightArmRotation = -rot;
+
+            if (time > 120)
+                return;
+
+            int wrappedTime = time % 8;
+            if (wrappedTime == 0)
+                drawData.CurrentLegs = drawData.CurrentLegs == RajahLegs.StandingShort ? RajahLegs.StandingTall : RajahLegs.StandingShort;
+        }
+    }
+
+    public class RajahAnimation_Jump_Setup : RajahAnimation<RajahAnimation_Jump_Setup>
+    {
+        public override void Update(ref RajahDrawData drawData, NPC npc, int time)
+        {
+            float animationRatio = MathHelper.Clamp(time / (float)drawData.AnimationDuration, 0f, 1f);
+            if (drawData.CurrentLegs > RajahLegs.Crouch && time % (drawData.AnimationDuration / 3) == 0)
+                drawData.CurrentLegs--;
+
+            drawData.TorsoYOffset = MathHelper.Lerp(0f, 6f, MathUtils.SineOutEasing(animationRatio));
+        }
+    }
+
+    public class RajahAnimation_Jump_Launch : RajahAnimation<RajahAnimation_Jump_Launch>
+    {
+        public override void Update(ref RajahDrawData drawData, NPC npc, int time)
+        {
+            if (drawData.CurrentLegs < RajahLegs.InAir && time % 4 == 0)
+                drawData.CurrentLegs++;
+
+            float animationRatio = MathHelper.Clamp(time / 16f, 0f, 1f);
+            drawData.TorsoYOffset = MathHelper.Lerp(6f, -2f, MathUtils.SineInEasing(animationRatio));
+        }
+    }
+
+    public class RajahAnimation_Jump_Land : RajahAnimation<RajahAnimation_Jump_Land>
+    {
+        public override void Update(ref RajahDrawData drawData, NPC npc, int time)
+        {
+            if (time < 10f)
+            {
+                switch (time)
+                {
+                    case 0:
+                        drawData.CurrentLegs = RajahLegs.Jumping;
+                        break;
+                    case 2:
+                        drawData.CurrentLegs = RajahLegs.StandingTall;
+                        break;
+                    case 4:
+                        drawData.CurrentLegs = RajahLegs.StandingShort;
+                        break;
+                    case 6:
+                        drawData.CurrentLegs = RajahLegs.Crouch;
+                        break;
+                }
+                float animationRatio = time / 10f;
+                drawData.TorsoYOffset = MathHelper.Lerp(-2f, 6f, MathUtils.SineOutEasing(animationRatio));
+            }
+            else if (time <= 20f)
+            {
+                float animationRatio = (time - 10) / 10f;
+                drawData.TorsoYOffset = MathHelper.Lerp(6f, 0f, MathUtils.SineInOutEasing(animationRatio));
+                if (time == 15)
+                    drawData.CurrentLegs = RajahLegs.StandingShort; ;
+            }
+            else 
+                drawData.Play<RajahAnimation_Idle>();
+        }
+    }
+
+    #endregion
+
+    public static class RajahDrawingUtils
+    {
+        public static void DrawRajah(this SpriteBatch spriteBatch, IDrawRajah rajah, Vector2 screenPos, Color drawColor)
+        {
+            SpriteEffects effects = rajah.NPC.SpriteEffectDirection(true);
+
+            /*
+            #region Base Sprite (Testing)
+            Texture2D tex = TextureAssets.Npc[NPC.type].Value;
+            Vector2 drawPos = NPC.Center - screenPos;
+            Rectangle frame = NPC.frame;
+            Vector2 origin = frame.Size() * 0.5f;
+            spriteBatch.Draw(tex, drawPos, frame, Color.Lime, NPC.rotation, origin, NPC.scale, effects, 0);
+            #endregion
+            */
+
+            float legOriginYNorm = 0.25f;
+            int legFrame = (int)rajah.DrawData.CurrentLegs;
+            int legOffset = RajahDrawSystem.LegOffsetsFromGround[legFrame < 0 ? 0 : legFrame];
+
+            Vector2 legsCenter = rajah.NPC.Bottom - Vector2.UnitY * ((RajahDrawSystem.Leg_Left.Size().Y / 5f * (1f - legOriginYNorm)) - legOffset);
+            Vector2 torsoPos = rajah.NPC.Center + new Vector2(1, 10 + legOffset + rajah.DrawData.TorsoYOffset);
+
+            //Texture2D testCircle = ModContent.Request<Texture2D>("AAModClassic/Utilities/Metaballs/BasicCircle").Value;
+
+            Vector2 cloakBackPos = torsoPos - Vector2.UnitY * 10 - screenPos;
+            Vector2 cloakBackOrigin = RajahDrawSystem.Cloak_Back.Size() * new Vector2(0.5f, 0.12f);
+            float cloakRot = MathF.Sin(Main.GlobalTimeWrappedHourly * 2f) * -MathHelper.PiOver4 / 6f;
+            spriteBatch.Draw(RajahDrawSystem.Cloak_Back.Value, cloakBackPos, null, drawColor, cloakRot, cloakBackOrigin, rajah.NPC.scale, effects, 0);
+
+            #region Legs
+            Rectangle legLeftFrame = RajahDrawSystem.Leg_Left.Frame(1, 5, 0, legFrame);
+            Vector2 leftLegOrigin = legLeftFrame.Size() * new Vector2(0.5f, legOriginYNorm);
+            Vector2 leftLegDrawPos = legsCenter - Vector2.UnitX * 31 - screenPos;
+            spriteBatch.Draw(RajahDrawSystem.Leg_Left.Value, leftLegDrawPos, legLeftFrame, drawColor, rajah.DrawData.LeftLegRotation, leftLegOrigin, rajah.NPC.scale, effects, 0);
+
+            Rectangle legRightFrame = RajahDrawSystem.Leg_Right.Frame(1, 5, 0, legFrame);
+            Vector2 rightLegOrigin = legRightFrame.Size() * new Vector2(0.5f, legOriginYNorm);
+            Vector2 rightLegDrawPos = legsCenter + Vector2.UnitX * 33 - screenPos;
+            spriteBatch.Draw(RajahDrawSystem.Leg_Right.Value, rightLegDrawPos, legRightFrame, drawColor, rajah.DrawData.RightLegRotation, rightLegOrigin, rajah.NPC.scale, effects, 0);
+            #endregion
+
+            Vector2 torsoDrawPos = torsoPos - screenPos;
+            Vector2 torsoOrigin = RajahDrawSystem.Torso.Size() * 0.5f;
+            spriteBatch.Draw(RajahDrawSystem.Torso.Value, torsoDrawPos, null, drawColor, 0f, torsoOrigin, rajah.NPC.scale, effects, 0);
+
+            #region Arms
+            Vector2 leftArmOrigin = RajahDrawSystem.Arm_Left.Size() * new Vector2(0.95f, 0.705f);
+            Vector2 leftArmDrawPos = torsoPos + new Vector2(-31, -14) - screenPos;
+            spriteBatch.Draw(RajahDrawSystem.Arm_Left.Value, leftArmDrawPos, null, drawColor, rajah.DrawData.LeftArmRotation, leftArmOrigin, rajah.NPC.scale, effects, 0);
+
+            Vector2 rightArmOrigin = RajahDrawSystem.Arm_Right.Size() * new Vector2(0.05f, 0.705f);
+            Vector2 rightArmDrawPos = torsoPos + new Vector2(31, -14) - screenPos;
+            spriteBatch.Draw(RajahDrawSystem.Arm_Right.Value, rightArmDrawPos, null, drawColor, rajah.DrawData.RightArmRotation, rightArmOrigin, rajah.NPC.scale, effects, 0);
+            #endregion
+
+            Vector2 cloakFrontPos = torsoPos - Vector2.UnitY * 20 - screenPos;
+            Vector2 cloakFrontOrigin = RajahDrawSystem.Cloak_Front.Size() * 0.5f;
+            spriteBatch.Draw(RajahDrawSystem.Cloak_Front.Value, cloakFrontPos, null, drawColor, 0f, cloakFrontOrigin, rajah.NPC.scale, effects, 0);
+
+            #region Head
+            Vector2 headPos = torsoPos - Vector2.UnitY * 54 - screenPos;
+
+            Rectangle earFrame = RajahDrawSystem.Ears.Frame(2, 4);
+            Vector2 earOrigin = new(earFrame.Width / 2f, earFrame.Height + 8f);
+            spriteBatch.Draw(RajahDrawSystem.Ears.Value, headPos, earFrame, drawColor, rajah.DrawData.HeadRotation, earOrigin, rajah.NPC.scale, effects, 0);
+
+            Rectangle headFrame = RajahDrawSystem.Head.Frame(3, 1, (int)rajah.DrawData.CurrentFace);
+            Vector2 headOrigin = headFrame.Size() * new Vector2(0.5f, 0.58f);
+            spriteBatch.Draw(RajahDrawSystem.Head.Value, headPos - Vector2.UnitX, headFrame, drawColor, rajah.DrawData.HeadRotation, headOrigin, rajah.NPC.scale, effects, 0);
+            #endregion
+
+        }
+    }
+}
