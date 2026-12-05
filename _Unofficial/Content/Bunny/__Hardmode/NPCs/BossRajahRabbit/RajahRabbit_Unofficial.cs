@@ -15,13 +15,14 @@ using Terraria.ModLoader;
 
 namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
 {
+    [AutoloadBossHead]
     public class RajahRabbit_Unofficial : ModNPC, IDrawRajah
     {
         public override string Texture => "AAModClassic/_Unofficial/Content/Bunny/RajahRendering/RajahRabbit_Unofficial_Torso";
+        public override string BossHeadTexture => "AAModClassic/_Content/Bunny/__Hardmode/NPCs/__BossRajahRabbit/RajahRabbit_Head_Boss";
 
         public override void SetStaticDefaults()
         {
-            //Main.npcFrameCount[NPC.type] = 8;
             this.HideFromBestiary();
         }
 
@@ -32,12 +33,6 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
         }
         public UnofficialRajahState MyState { get => (UnofficialRajahState)NPC.ai[3]; set => NPC.ai[3] = (float)value; }
         public ref float Time => ref NPC.ai[2];
-
-        /*
-        private static int[] FrameCounts => [4, 3, 4, 8, 4, 3, 4, 8, 1];
-        private static bool[] FrameLoops => [true, false, false, true, true, false, false, true, false];
-        private static int[] FrameDelays => [7, 4, 2, 7, 7, 4, 2, 7, 7];
-        */
 
         private RajahDrawData drawData = new() { AnimationDuration = 60 };
         public ref RajahDrawData DrawData => ref drawData;
