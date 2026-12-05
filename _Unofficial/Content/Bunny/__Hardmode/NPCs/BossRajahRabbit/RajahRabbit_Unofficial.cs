@@ -444,7 +444,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
 
             Rectangle headFrame = Head.Frame(3, 1, (int)CurrentFaceState);
             Vector2 headOrigin = headFrame.Size() * new Vector2(0.5f, 0.58f);
-            spriteBatch.Draw(Head.Value, headPos, headFrame, drawColor, headRot, headOrigin, NPC.scale, effects, 0);
+            spriteBatch.Draw(Head.Value, headPos - Vector2.UnitX, headFrame, drawColor, headRot, headOrigin, NPC.scale, effects, 0);
             #endregion
 
             return false;
