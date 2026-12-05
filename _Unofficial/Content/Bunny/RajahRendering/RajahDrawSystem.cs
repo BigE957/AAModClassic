@@ -46,6 +46,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.RajahRendering
         public int FrameState;
         public int AnimationDuration;
 
+        //public bool Flying;
         public enum RajahFace
         {
             Default,
@@ -285,6 +286,8 @@ namespace AAModClassic._Unofficial.Content.Bunny.RajahRendering
 
     public static class RajahDrawingUtils
     {
+        public static Vector2 ModifyOffsetWithNPC(this Vector2 offset, NPC npc) => offset.RotatedBy(npc.rotation) * npc.scale;
+
         public static void DrawRajah(this SpriteBatch spriteBatch, IDrawRajah rajah, Vector2 screenPos, Color drawColor)
         {
             SpriteEffects effects = rajah.NPC.SpriteEffectDirection(true);
@@ -299,60 +302,62 @@ namespace AAModClassic._Unofficial.Content.Bunny.RajahRendering
             #endregion
             */
 
+            float baseRotation = rajah.NPC.rotation;
             float legOriginYNorm = 0.25f;
             int legFrame = (int)rajah.DrawData.CurrentLegs;
             int legOffset = RajahDrawSystem.LegOffsetsFromGround[legFrame < 0 ? 0 : legFrame];
 
             Vector2 legsCenter = rajah.NPC.Bottom - Vector2.UnitY * ((RajahDrawSystem.Leg_Left.Size().Y / 5f * (1f - legOriginYNorm)) - legOffset);
             Vector2 torsoPos = rajah.NPC.Center + new Vector2(1, 10 + legOffset + rajah.DrawData.TorsoYOffset);
+            legsCenter = torsoPos + (legsCenter - torsoPos).ModifyOffsetWithNPC(rajah.NPC);
 
             //Texture2D testCircle = ModContent.Request<Texture2D>("AAModClassic/Utilities/Metaballs/BasicCircle").Value;
 
-            Vector2 cloakBackPos = torsoPos - Vector2.UnitY * 10 - screenPos;
+            Vector2 cloakBackPos = torsoPos - (Vector2.UnitY * 10).ModifyOffsetWithNPC(rajah.NPC) - screenPos;
             Vector2 cloakBackOrigin = RajahDrawSystem.Cloak_Back.Size() * new Vector2(0.5f, 0.12f);
             float cloakRot = MathF.Sin(Main.GlobalTimeWrappedHourly * 2f) * -MathHelper.PiOver4 / 6f;
-            spriteBatch.Draw(RajahDrawSystem.Cloak_Back.Value, cloakBackPos, null, drawColor, cloakRot, cloakBackOrigin, rajah.NPC.scale, effects, 0);
+            spriteBatch.Draw(RajahDrawSystem.Cloak_Back.Value, cloakBackPos, null, drawColor, baseRotation + cloakRot, cloakBackOrigin, rajah.NPC.scale, effects, 0);
 
             #region Legs
             Rectangle legLeftFrame = RajahDrawSystem.Leg_Left.Frame(1, 5, 0, legFrame);
             Vector2 leftLegOrigin = legLeftFrame.Size() * new Vector2(0.5f, legOriginYNorm);
-            Vector2 leftLegDrawPos = legsCenter - Vector2.UnitX * 31 - screenPos;
-            spriteBatch.Draw(RajahDrawSystem.Leg_Left.Value, leftLegDrawPos, legLeftFrame, drawColor, rajah.DrawData.LeftLegRotation, leftLegOrigin, rajah.NPC.scale, effects, 0);
+            Vector2 leftLegDrawPos = legsCenter - (Vector2.UnitX * 31).ModifyOffsetWithNPC(rajah.NPC) - screenPos;
+            spriteBatch.Draw(RajahDrawSystem.Leg_Left.Value, leftLegDrawPos, legLeftFrame, drawColor, baseRotation + rajah.DrawData.LeftLegRotation, leftLegOrigin, rajah.NPC.scale, effects, 0);
 
             Rectangle legRightFrame = RajahDrawSystem.Leg_Right.Frame(1, 5, 0, legFrame);
             Vector2 rightLegOrigin = legRightFrame.Size() * new Vector2(0.5f, legOriginYNorm);
-            Vector2 rightLegDrawPos = legsCenter + Vector2.UnitX * 33 - screenPos;
-            spriteBatch.Draw(RajahDrawSystem.Leg_Right.Value, rightLegDrawPos, legRightFrame, drawColor, rajah.DrawData.RightLegRotation, rightLegOrigin, rajah.NPC.scale, effects, 0);
+            Vector2 rightLegDrawPos = legsCenter + (Vector2.UnitX * 33).ModifyOffsetWithNPC(rajah.NPC) - screenPos;
+            spriteBatch.Draw(RajahDrawSystem.Leg_Right.Value, rightLegDrawPos, legRightFrame, drawColor, baseRotation + rajah.DrawData.RightLegRotation, rightLegOrigin, rajah.NPC.scale, effects, 0);
             #endregion
 
             Vector2 torsoDrawPos = torsoPos - screenPos;
             Vector2 torsoOrigin = RajahDrawSystem.Torso.Size() * 0.5f;
-            spriteBatch.Draw(RajahDrawSystem.Torso.Value, torsoDrawPos, null, drawColor, 0f, torsoOrigin, rajah.NPC.scale, effects, 0);
+            spriteBatch.Draw(RajahDrawSystem.Torso.Value, torsoDrawPos, null, drawColor, baseRotation, torsoOrigin, rajah.NPC.scale, effects, 0);
 
             #region Arms
             Vector2 leftArmOrigin = RajahDrawSystem.Arm_Left.Size() * new Vector2(0.95f, 0.705f);
-            Vector2 leftArmDrawPos = torsoPos + new Vector2(-31, -14) - screenPos;
-            spriteBatch.Draw(RajahDrawSystem.Arm_Left.Value, leftArmDrawPos, null, drawColor, rajah.DrawData.LeftArmRotation, leftArmOrigin, rajah.NPC.scale, effects, 0);
+            Vector2 leftArmDrawPos = torsoPos + new Vector2(-31, -14).ModifyOffsetWithNPC(rajah.NPC) - screenPos;
+            spriteBatch.Draw(RajahDrawSystem.Arm_Left.Value, leftArmDrawPos, null, drawColor, baseRotation + rajah.DrawData.LeftArmRotation, leftArmOrigin, rajah.NPC.scale, effects, 0);
 
             Vector2 rightArmOrigin = RajahDrawSystem.Arm_Right.Size() * new Vector2(0.05f, 0.705f);
-            Vector2 rightArmDrawPos = torsoPos + new Vector2(31, -14) - screenPos;
-            spriteBatch.Draw(RajahDrawSystem.Arm_Right.Value, rightArmDrawPos, null, drawColor, rajah.DrawData.RightArmRotation, rightArmOrigin, rajah.NPC.scale, effects, 0);
+            Vector2 rightArmDrawPos = torsoPos + new Vector2(31, -14).ModifyOffsetWithNPC(rajah.NPC) - screenPos;
+            spriteBatch.Draw(RajahDrawSystem.Arm_Right.Value, rightArmDrawPos, null, drawColor, baseRotation + rajah.DrawData.RightArmRotation, rightArmOrigin, rajah.NPC.scale, effects, 0);
             #endregion
 
-            Vector2 cloakFrontPos = torsoPos - Vector2.UnitY * 20 - screenPos;
+            Vector2 cloakFrontPos = torsoPos - (Vector2.UnitY * 20).ModifyOffsetWithNPC(rajah.NPC) - screenPos;
             Vector2 cloakFrontOrigin = RajahDrawSystem.Cloak_Front.Size() * 0.5f;
-            spriteBatch.Draw(RajahDrawSystem.Cloak_Front.Value, cloakFrontPos, null, drawColor, 0f, cloakFrontOrigin, rajah.NPC.scale, effects, 0);
+            spriteBatch.Draw(RajahDrawSystem.Cloak_Front.Value, cloakFrontPos, null, drawColor, baseRotation, cloakFrontOrigin, rajah.NPC.scale, effects, 0);
 
             #region Head
-            Vector2 headPos = torsoPos - Vector2.UnitY * 54 - screenPos;
+            Vector2 headPos = torsoPos - (Vector2.UnitY * 54).ModifyOffsetWithNPC(rajah.NPC) - screenPos;
 
             Rectangle earFrame = RajahDrawSystem.Ears.Frame(2, 4);
             Vector2 earOrigin = new(earFrame.Width / 2f, earFrame.Height + 8f);
-            spriteBatch.Draw(RajahDrawSystem.Ears.Value, headPos, earFrame, drawColor, rajah.DrawData.HeadRotation, earOrigin, rajah.NPC.scale, effects, 0);
+            spriteBatch.Draw(RajahDrawSystem.Ears.Value, headPos, earFrame, drawColor, baseRotation + rajah.DrawData.HeadRotation, earOrigin, rajah.NPC.scale, effects, 0);
 
             Rectangle headFrame = RajahDrawSystem.Head.Frame(3, 1, (int)rajah.DrawData.CurrentFace);
             Vector2 headOrigin = headFrame.Size() * new Vector2(0.5f, 0.58f);
-            spriteBatch.Draw(RajahDrawSystem.Head.Value, headPos - Vector2.UnitX, headFrame, drawColor, rajah.DrawData.HeadRotation, headOrigin, rajah.NPC.scale, effects, 0);
+            spriteBatch.Draw(RajahDrawSystem.Head.Value, headPos - Vector2.UnitX, headFrame, drawColor, baseRotation + rajah.DrawData.HeadRotation, headOrigin, rajah.NPC.scale, effects, 0);
             #endregion
 
         }

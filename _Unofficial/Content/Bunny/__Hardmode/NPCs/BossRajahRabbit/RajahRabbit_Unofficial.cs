@@ -38,6 +38,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
 
         private RajahDrawData drawData = new() { AnimationDuration = 60 };
         public ref RajahDrawData DrawData => ref drawData;
+        private float IdealRotation = 0f;
 
         public override void SetDefaults()
         {
@@ -117,13 +118,18 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                     }
                     break;
                 case UnofficialRajahState.Test:
-                    //JumpBehavior();
+                    JumpBehavior();
                     //Main.NewText(Time);
                     //Main.NewText(FrameLoops[FrameX]);
                     //CurrentAnimation = AnimationState.Idle;
-                    JumpBehavior();
+                    //JumpBehavior();
+                    //NPC.Center = Main.LocalPlayer.Center - Vector2.UnitY * NPC.height * 1.25f;
+                    //NPC.rotation = (NPC.position - NPC.oldPosition).X * 0.1f;
+                    // MathHelper.Lerp(0.75f, 1.25f, MathF.Sin(Time * 0.05f) / 2f + 0.5f);
                     break;
             }
+
+            NPC.rotation = NPC.rotation.AngleLerp(IdealRotation, 0.1f);
             Time++;
         }
 
@@ -150,14 +156,17 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
             {
                 if (!MathUtils.TryGetLaunchVelocity(Main.LocalPlayer.Center - NPC.Center, 18f, 0.6f, out NPC.velocity))
                     NPC.velocity = Vector2.UnitY * -18f;
+                //IdealRotation = NPC.velocity.X * 0.05f;
             }
             else if (Time > 60)
             {
+                //IdealRotation *= 0.96f;
                 if (NPC.velocity.Y == 0 && NPC.oldVelocity.Y > 0)
                 {
                     drawData.Play<RajahAnimation_Jump_Land>();
                     NPC.velocity = Vector2.Zero;
                     NPC.noGravity = false;
+                    //NPC.rotation = IdealRotation = 0f;
                     SoundEngine.PlaySound(SoundID.Item14, NPC.Center);
                     for (int num622 = (int)NPC.position.X - 20; num622 < (int)NPC.position.X + NPC.width + 40; num622 += 20)
                     {
