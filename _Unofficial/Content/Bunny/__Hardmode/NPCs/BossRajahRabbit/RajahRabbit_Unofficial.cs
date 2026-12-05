@@ -182,12 +182,12 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                     if (!AttackFlag)
                     {
                         fallSpeed = 0.6f;
-                        bool canGroundPound = NPC.velocity.Y > -4f && NPC.velocity.Y < 8f;
+                        bool canGroundPound = Math.Abs(NPC.velocity.X) < 16f && NPC.velocity.Y > -4f && NPC.velocity.Y < 8f;
                         bool inGroundPoundRange = MathF.Abs(NPC.Center.X - Main.LocalPlayer.Center.X) < NPC.width / 3;
                         if (canGroundPound && inGroundPoundRange)
                         {
                             drawData.Play<RajahAnimation_Jump_GroundPound>();
-                            NPC.velocity = Vector2.UnitY * -4;
+                            NPC.velocity = Vector2.UnitY * -8;
                             fallSpeed = 0f;
                             AttackFlag = true;
                         }
