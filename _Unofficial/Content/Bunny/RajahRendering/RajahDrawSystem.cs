@@ -4,7 +4,6 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using ReLogic.Content;
 using System;
-using Terraria.Audio;
 using Terraria.ModLoader;
 using static AAModClassic._Unofficial.Content.Bunny.RajahRendering.RajahDrawData;
 
@@ -152,7 +151,11 @@ namespace AAModClassic._Unofficial.Content.Bunny.RajahRendering
                 drawData.LeftArmRotation = drawData.PrevLeftArmRot.AngleLerp(goalLeft, time / 24f);
                 drawData.RightArmRotation = drawData.PrevRightArmRot.AngleLerp(goalRight, time / 24f);
             }
-            else { drawData.LeftArmRotation = goalLeft; drawData.RightArmRotation = goalRight; }
+            else 
+            { 
+                drawData.LeftArmRotation = goalLeft; 
+                drawData.RightArmRotation = goalRight;
+            }
 
             if (time % 10 == 0)
             {
@@ -220,6 +223,19 @@ namespace AAModClassic._Unofficial.Content.Bunny.RajahRendering
         }
     }
 
+    public class RajahAnimation_Jump_GroundPound : RajahAnimation<RajahAnimation_Jump_GroundPound>
+    {
+        public override void Update(ref RajahDrawData drawData, NPC npc, int time)
+        {
+            if (drawData.CurrentLegs > RajahLegs.StandingTall && time % 3 == 0)
+                drawData.CurrentLegs--;
+
+            float lerp = MathHelper.Clamp(time / 12f, 0f, 1f);
+            drawData.LeftArmRotation = drawData.PrevLeftArmRot.AngleLerp(MathHelper.Pi / 3f, MathUtils.SineOutEasing(lerp));
+            drawData.RightArmRotation = drawData.PrevRightArmRot.AngleLerp(-MathHelper.Pi / 3f, MathUtils.SineOutEasing(lerp));
+        }
+    }
+
     public class RajahAnimation_Jump_Land : RajahAnimation<RajahAnimation_Jump_Land>
     {
         public override void Update(ref RajahDrawData drawData, NPC npc, int time)
@@ -243,16 +259,25 @@ namespace AAModClassic._Unofficial.Content.Bunny.RajahRendering
                 }
                 float animationRatio = time / 10f;
                 drawData.TorsoYOffset = MathHelper.Lerp(-2f, 6f, MathUtils.SineOutEasing(animationRatio));
+
+                float lerp = MathHelper.Clamp(time / 6f, 0f, 1f);
+                drawData.LeftArmRotation = drawData.PrevLeftArmRot.AngleLerp(-MathHelper.PiOver4 / 3f, MathUtils.SineOutEasing(lerp));
+                drawData.RightArmRotation = drawData.PrevRightArmRot.AngleLerp(MathHelper.PiOver4 / 3f, MathUtils.SineOutEasing(lerp));
             }
             else if (time <= 20f)
             {
                 float animationRatio = (time - 10) / 10f;
                 drawData.TorsoYOffset = MathHelper.Lerp(6f, 0f, MathUtils.SineInOutEasing(animationRatio));
                 if (time == 15)
-                    drawData.CurrentLegs = RajahLegs.StandingShort; ;
+                    drawData.CurrentLegs = RajahLegs.StandingShort;
             }
-            else 
+            else
+            {
+                npc.frameCounter = 0;
+                drawData.PrevLeftArmRot = drawData.LeftArmRotation;
+                drawData.PrevRightArmRot = drawData.RightArmRotation;
                 drawData.Play<RajahAnimation_Idle>();
+            }
         }
     }
 

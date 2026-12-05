@@ -8,6 +8,7 @@ using AAModClassic.Particles.Types;
 using AAModClassic.Utilities;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using System;
 using Terraria.Audio;
 using Terraria.ID;
 using Terraria.Localization;
@@ -33,6 +34,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
         }
         public UnofficialRajahState MyState { get => (UnofficialRajahState)NPC.ai[3]; set => NPC.ai[3] = (float)value; }
         public ref float Time => ref NPC.ai[2];
+        public bool AttackFlag = false;
 
         private RajahDrawData drawData = new() { AnimationDuration = 60 };
         public ref RajahDrawData DrawData => ref drawData;
@@ -133,6 +135,8 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
    
         private void JumpBehavior()
         {
+            NPC.noGravity = true;
+
             if (Time == 0)
             {
                 drawData.AnimationDuration = 30;
@@ -144,29 +148,66 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
 
             if (Time == 60)
             {
-                if(!MathUtils.TryGetLaunchVelocity(Main.LocalPlayer.Center - NPC.Center, 15f, 0.3f, out NPC.velocity))
-                    NPC.velocity = Vector2.UnitY * -15f;
+                if (!MathUtils.TryGetLaunchVelocity(Main.LocalPlayer.Center - NPC.Center, 18f, 0.6f, out NPC.velocity))
+                    NPC.velocity = Vector2.UnitY * -18f;
             }
-            else if (Time > 60 && NPC.velocity.Y == 0 && NPC.oldVelocity.Y > 0)
+            else if (Time > 60)
             {
-                drawData.Play<RajahAnimation_Jump_Land>();
-                NPC.velocity.X = 0f;
-                SoundEngine.PlaySound(SoundID.Item14, NPC.Center);
-                for (int num622 = (int)NPC.position.X - 20; num622 < (int)NPC.position.X + NPC.width + 40; num622 += 20)
+                if (NPC.velocity.Y == 0 && NPC.oldVelocity.Y > 0)
                 {
-                    for (int num623 = 0; num623 < 4; num623++)
+                    drawData.Play<RajahAnimation_Jump_Land>();
+                    NPC.velocity = Vector2.Zero;
+                    NPC.noGravity = false;
+                    SoundEngine.PlaySound(SoundID.Item14, NPC.Center);
+                    for (int num622 = (int)NPC.position.X - 20; num622 < (int)NPC.position.X + NPC.width + 40; num622 += 20)
                     {
-                        int num624 = Dust.NewDust(new Vector2(NPC.position.X - 20f, NPC.position.Y + NPC.height), NPC.width + 20, 4, DustID.Smoke, 0f, 0f, 100);
-                        Main.dust[num624].velocity *= 0.2f;
+                        for (int num623 = 0; num623 < 4; num623++)
+                        {
+                            int num624 = Dust.NewDust(new Vector2(NPC.position.X - 20f, NPC.position.Y + NPC.height), NPC.width + 20, 4, DustID.Smoke, 0f, 0f, 100);
+                            Main.dust[num624].velocity *= 0.2f;
+                        }
+                        Projectile.NewProjectile(NPC.GetSource_FromThis(), num622 - 20, NPC.position.Y + NPC.height - 8f, 0, 0, ModContent.ProjectileType<RajahRabbit_Stomp>(), 20, 6, Main.myPlayer, 0, 0);
+                        if (!Main.dedServ)
+                        {
+                            int num625 = Gore.NewGore(NPC.GetSource_FromThis(), new Vector2(num622 - 20, NPC.position.Y + NPC.height - 8f), default, Main.rand.Next(61, 64), 1f);
+                            Main.gore[num625].velocity *= 0.4f;
+                        }
                     }
-                    Projectile.NewProjectile(NPC.GetSource_FromThis(), num622 - 20, NPC.position.Y + NPC.height - 8f, 0, 0, ModContent.ProjectileType<RajahRabbit_Stomp>(), 20, 6, Main.myPlayer, 0, 0);
-                    if (!Main.dedServ)
-                    {
-                        int num625 = Gore.NewGore(NPC.GetSource_FromThis(), new Vector2(num622 - 20, NPC.position.Y + NPC.height - 8f), default, Main.rand.Next(61, 64), 1f);
-                        Main.gore[num625].velocity *= 0.4f;
-                    }
+                    Time = -80;
+                    AttackFlag = false;
                 }
-                Time = -80;
+                else
+                {
+                    float fallSpeed = 1.2f;
+                    if (!AttackFlag)
+                    {
+                        fallSpeed = 0.6f;
+                        bool canGroundPound = NPC.velocity.Y > -4f && NPC.velocity.Y < 8f;
+                        bool inGroundPoundRange = MathF.Abs(NPC.Center.X - Main.LocalPlayer.Center.X) < NPC.width / 3;
+                        if (canGroundPound && inGroundPoundRange)
+                        {
+                            drawData.Play<RajahAnimation_Jump_GroundPound>();
+                            NPC.velocity = Vector2.UnitY * -4;
+                            fallSpeed = 0f;
+                            AttackFlag = true;
+                        }
+                    }
+
+                    /*
+                    float maxFallSpeed = 24f;
+                    if (NPC.velocity.Y < maxFallSpeed)
+                    {
+                        if (NPC.velocity.Y + fallSpeed > maxFallSpeed)
+                            NPC.velocity.Y = maxFallSpeed;
+                        else
+                            NPC.velocity.Y += fallSpeed;
+                    }
+                    */
+                    NPC.velocity.Y += fallSpeed;
+
+                    if (Framing.GetTileSafely(NPC.Bottom + Vector2.UnitY * NPC.velocity.Y).IsTileSolid())
+                        NPC.velocity.Y = 16f;
+                }
             }
         }
 
