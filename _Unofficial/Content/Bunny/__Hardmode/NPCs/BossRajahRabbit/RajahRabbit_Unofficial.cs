@@ -81,6 +81,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
         }
         private FaceState CurrentFaceState = FaceState.Default;
         private int RoarTime = 0;
+        private int RoarDelay = 0;
 
         private float LeftArmRotation = 0f;
         private float previousAnimEndLeftArmRot = 0f;
@@ -137,12 +138,10 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                             CameraSystem.StartRampingScreenShake(NPC.Center, Vector2.UnitX, 0.75f, 1.25f, 6f, 270);
 
                         if (Time == 160)
-                            SoundEngine.PlaySound(NPC.DeathSound, NPC.Center);
+                            Roar();
                     }
                     else if(Time == 180)
                     {
-                        RoarTime = 120;
-
                         CalamityFables.DisplayBossIntroCard("RajahRabbit", 120, false, Color.Red, Color.Gold, Color.Green, Color.Green);
                         ChatUtils.Chat(NPC.TypeName + " " + Language.GetTextValue("Mods.AAModClassic.Common.BosshasAwoken"), new Color(175, 75, 255));
                         CameraSystem.StartScreenShake(NPC.Center, Vector2.UnitX, 8f, 12f, 150);
@@ -229,6 +228,13 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
             }
         }
 
+        private void Roar()
+        {
+            SoundEngine.PlaySound(NPC.DeathSound, NPC.Center);
+            RoarDelay = 20;
+            RoarTime = 150;
+        }
+
         private AnimationState previousAnimation = AnimationState.Idle;
         private int FrameState = 0;
         private int AnimationDuration = 60;
@@ -243,13 +249,15 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
 
             int frameCounter = (int)NPC.frameCounter;
 
-            if (RoarTime > 0)
+            if (RoarDelay > 0)
+                RoarDelay--;
+            else if (RoarTime > 0)
                 RoarTime--;
 
             int rajahFrameWidth = TextureAssets.Npc[NPC.type].Width() / 9;
             NPC.frame.Width = rajahFrameWidth;
 
-            if (RoarTime > 0)
+            if (RoarTime > 0 && RoarDelay == 0)
                 CurrentFaceState = FaceState.Roar;
             else
                 CurrentFaceState = FaceState.Default;
@@ -260,16 +268,18 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                     int wrappedTime = frameCounter % 10;
                     float animationRatio = (frameCounter % 40) / 40f;
 
-                    float goalRot = MathF.Sin(animationRatio * MathHelper.TwoPi) * MathHelper.PiOver4 / 10f;
-                    if(frameCounter < 24f)
+                    float goalRotLeft = MathF.Sin(animationRatio * MathHelper.TwoPi) * MathHelper.PiOver4 / 10f;
+                    float goalRotRight = MathF.Sin(animationRatio * MathHelper.TwoPi) * -MathHelper.PiOver4 / 16f;
+
+                    if (frameCounter < 24f)
                     {
-                        LeftArmRotation = previousAnimEndLeftArmRot.AngleLerp(goalRot, frameCounter / 24f);
-                        RightArmRotation = previousAnimEndRightArmRot.AngleLerp(-goalRot, frameCounter / 24f);
+                        LeftArmRotation = previousAnimEndLeftArmRot.AngleLerp(goalRotLeft, frameCounter / 24f);
+                        RightArmRotation = previousAnimEndRightArmRot.AngleLerp(goalRotRight, frameCounter / 24f);
                     }
                     else
                     {
-                        LeftArmRotation = goalRot;
-                        RightArmRotation = -goalRot;
+                        LeftArmRotation = goalRotLeft;
+                        RightArmRotation = goalRotRight;
                     }
 
                     if (wrappedTime == 0)
@@ -290,7 +300,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
 
                     bool useArmIn = frameCounter < 180;
                     float armInRatio = MathHelper.Clamp(frameCounter / 120f, 0f, 1f);
-                    float armOutRatio = MathHelper.Clamp((frameCounter - 180) / 30f, 0f, 1f);
+                    float armOutRatio = MathHelper.Clamp((frameCounter - 180) / 24f, 0f, 1f);
 
                     float rot;
                     if (useArmIn)
