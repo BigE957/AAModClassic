@@ -178,29 +178,36 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                     if (drawData.CurrentAnimation is not RajahAnimation_Idle_Fly)
                         drawData.Play<RajahAnimation_Idle_Fly>();
 
-                    Vector2 goalPosition = Main.LocalPlayer.Center - Vector2.UnitY * 270f;
-                    float maxXSpeed = 16f;
-                    NPC.velocity.X += NPC.DirectionTo(goalPosition).X * 0.4f;
-                    NPC.velocity.X = MathHelper.Clamp(NPC.velocity.X, -maxXSpeed, maxXSpeed);
-                    NPC.velocity.Y = (goalPosition - NPC.Center).Y / 36f;
-                    IdealRotation = (NPC.position - NPC.oldPosition).X * 0.02f;
-
-                    if (Main.LocalPlayer.velocity.Y == 0 && Main.LocalPlayer.oldVelocity.Y == 0)
+                    if (Time < 240)
                     {
-                        bool inGroundPoundRange = MathF.Abs(NPC.Center.X - Main.LocalPlayer.Center.X) < NPC.width / 3;
-                        if (TargetGroundedCounter++ >= 60 && inGroundPoundRange)
-                        {
-                            MyState = UnofficialRajahState.Grounded;
-                            drawData.Play<RajahAnimation_Jump_GroundPound>();
-                            NPC.velocity = new Vector2(NPC.velocity.X / 4f, -16f);
-                            AttackFlag = true;
-                            Time = 60;
-                            AttackCounter = 0;
-                            NPC.rotation = IdealRotation = 0f;
-                        }
+                        AerialIdleBehavior(Main.LocalPlayer.Center - Vector2.UnitY * 270f, 16f, 0.4f, true);
                     }
                     else
-                        TargetGroundedCounter = 0;
+                    {
+                        if (Time == 240)
+                            AttackCounter++;
+
+                        if (AttackCounter % 2 == 0)
+                        {
+                            AerialDiveBehavior(Main.LocalPlayer.Center, (int)Time - 240, out bool diveEnded);
+                            if (diveEnded)
+                                Time = -120;
+                        }
+                        else
+                        {
+                            AerialDiveBehavior(Main.LocalPlayer.Center - Vector2.UnitY * 270f, (int)Time - 240, out bool diveEnded);
+                            if (diveEnded)
+                                Time = -120;
+                            else if (SubAttackCounter == MathF.Sign(NPC.velocity.X) && Time % 4 == 0)
+                            {
+                                Vector2 projVelocity = Vector2.UnitY.RotatedBy(Main.rand.NextFloat(-MathHelper.PiOver2, MathHelper.PiOver2)) * 3f;
+                                Projectile.NewProjectile(NPC.GetSource_FromThis(), NPC.Center, projVelocity, ModContent.ProjectileType<RajahRabbit_Carrot>(), 10, 0.3f);
+
+                                projVelocity = Vector2.UnitY.RotatedBy(Main.rand.NextFloat(-MathHelper.PiOver2, MathHelper.PiOver2)) * -3f;
+                                Projectile.NewProjectile(NPC.GetSource_FromThis(), NPC.Center, projVelocity, ModContent.ProjectileType<RajahRabbit_Carrot>(), 10, 0.3f);
+                            }
+                        }
+                    }
 
                     break;
             }
@@ -309,6 +316,61 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                     if (Framing.GetTileSafely(NPC.Bottom + Vector2.UnitY * NPC.velocity.Y).IsTileSolid())
                         NPC.velocity.Y = 16f;
                 }
+            }
+        }
+
+        private void AerialIdleBehavior(Vector2 goalPosition, float maxSpeed, float accel, bool innacurateX)
+        {
+            if (innacurateX)
+            {
+                NPC.velocity.X += NPC.DirectionTo(goalPosition).X * accel;
+                NPC.velocity.X = MathHelper.Clamp(NPC.velocity.X, -maxSpeed, maxSpeed);
+                NPC.velocity.Y = (goalPosition - NPC.Center).Y / 36f;
+            }
+            else
+            {
+                NPC.velocity.X = (goalPosition - NPC.Center).X / 36f;
+                NPC.velocity.Y += NPC.DirectionTo(goalPosition).Y * accel;
+                NPC.velocity.Y = MathHelper.Clamp(NPC.velocity.Y, -maxSpeed, maxSpeed);
+            }
+            IdealRotation = (NPC.position - NPC.oldPosition).X * 0.02f;
+
+            if (Main.LocalPlayer.velocity.Y == 0 && Main.LocalPlayer.oldVelocity.Y == 0)
+            {
+                bool inGroundPoundRange = MathF.Abs(NPC.Center.X - Main.LocalPlayer.Center.X) < NPC.width / 3;
+                if (TargetGroundedCounter++ >= 60 && inGroundPoundRange)
+                {
+                    MyState = UnofficialRajahState.Grounded;
+                    drawData.Play<RajahAnimation_Jump_GroundPound>();
+                    NPC.velocity = new Vector2(NPC.velocity.X / 4f, -16f);
+                    AttackFlag = true;
+                    Time = 60;
+                    AttackCounter = 0;
+                    NPC.rotation = IdealRotation = 0f;
+                }
+            }
+            else
+                TargetGroundedCounter = 0;
+        }
+
+        private void AerialDiveBehavior(Vector2 target, int diveTime, out bool diveEnded)
+        {
+            diveEnded = false;
+            if (diveTime == 0)
+            {
+                SubAttackCounter = MathF.Sign(target.X - NPC.Center.X);
+                NPC.velocity = new Vector2(-SubAttackCounter * 20f, 0f);//Main.rand.NextFloat(-5f, 0f));
+                IdealRotation = MathHelper.PiOver2 * SubAttackCounter;
+            }
+            else
+            {
+                NPC.velocity.X += SubAttackCounter * 0.5f;
+                float maxYSpeed = 5f;
+                Vector2 toTarget = target - NPC.Center;
+                NPC.velocity.Y += MathF.Sign(toTarget.Y) * 0.4f;
+                NPC.velocity.Y = MathHelper.Clamp(NPC.velocity.Y, -maxYSpeed, maxYSpeed);
+                if ((SubAttackCounter == -1 && toTarget.X > 600) || SubAttackCounter == 1 && toTarget.X < -600)
+                    diveEnded = true;
             }
         }
 
