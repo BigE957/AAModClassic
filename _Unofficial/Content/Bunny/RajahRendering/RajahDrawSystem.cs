@@ -43,10 +43,11 @@ namespace AAModClassic._Unofficial.Content.Bunny.RajahRendering
     public struct RajahDrawData
     {
         public RajahAnimation CurrentAnimation, PreviousAnimation;
-        public int FrameState;
         public int AnimationDuration;
+        public int FrameState;
 
-        //public bool Flying;
+        public bool Flying;
+        public int FlyingTime;
         public enum RajahFace
         {
             Default,
@@ -80,20 +81,18 @@ namespace AAModClassic._Unofficial.Content.Bunny.RajahRendering
         public float LeftLegRotation, PrevLeftLegRot;
         public float RightLegRotation, PrevRightLegRot;
 
-        public RajahAnimation Current, Previous;
-
-        public void Play<T>() where T : RajahAnimation<T> => Current = RajahAnimation<T>.Instance;
+        public void Play<T>() where T : RajahAnimation<T>, new() => CurrentAnimation = RajahAnimation<T>.Instance;
 
         public void UpdateAnimation(NPC npc)
         {
-            Current ??= RajahAnimation_Idle.Instance;
+            CurrentAnimation ??= RajahAnimation_Idle.Instance;
 
-            if (Current != Previous)
+            if (CurrentAnimation != PreviousAnimation)
             {
                 npc.frameCounter = 0;
                 PrevLeftArmRot = LeftArmRotation;
                 PrevRightArmRot = RightArmRotation;
-                Current.OnEnter(ref this);
+                CurrentAnimation.OnEnter(ref this);
             }
 
             if (RoarDelay > 0)
@@ -101,14 +100,19 @@ namespace AAModClassic._Unofficial.Content.Bunny.RajahRendering
             else if (RoarTime > 0)
                 RoarTime--;
 
+            if (Flying)
+                FlyingTime++;
+            else
+                FlyingTime = 0;
+
             if (RoarTime > 0 && RoarDelay == 0)
                 CurrentFace = RajahFace.Roar;
             else
                 CurrentFace = RajahFace.Default;
 
-            Current.Update(ref this, npc, (int)npc.frameCounter);
+            CurrentAnimation.Update(ref this, npc, (int)npc.frameCounter);
 
-            Previous = Current;
+            PreviousAnimation = CurrentAnimation;
             npc.frameCounter++;
         }
     }
@@ -122,20 +126,15 @@ namespace AAModClassic._Unofficial.Content.Bunny.RajahRendering
     #region Animations
 
     #region Base Class
-    public abstract class RajahAnimation : ILoadable
+    public abstract class RajahAnimation
     {
         public virtual void OnEnter(ref RajahDrawData drawData) { }
         public abstract void Update(ref RajahDrawData drawData, NPC npc, int time);
-
-        public abstract void Load(Mod mod);
-        public virtual void Unload() { }
     }
 
-    public abstract class RajahAnimation<T> : RajahAnimation where T : RajahAnimation<T>
+    public abstract class RajahAnimation<T> : RajahAnimation where T : RajahAnimation<T>, new()
     {
-        public static T Instance { get; private set; }
-        public override void Load(Mod mod) => Instance = (T)this;
-        public override void Unload() => Instance = null;
+        public static T Instance { get; } = new();
     }
     #endregion
 
@@ -168,6 +167,31 @@ namespace AAModClassic._Unofficial.Content.Bunny.RajahRendering
                     _ => RajahLegs.StandingShort
                 };
             }
+        }
+    }
+
+    public class RajahAnimation_Idle_Fly : RajahAnimation<RajahAnimation_Idle_Fly>
+    {
+        public override void Update(ref RajahDrawData drawData, NPC npc, int time)
+        {
+            float ratio = (time % 40) / 40f;
+            float goalLeft = MathF.Sin(ratio * MathHelper.TwoPi) * MathHelper.PiOver4 / 10f;
+            float goalRight = MathF.Sin(ratio * MathHelper.TwoPi) * -MathHelper.PiOver4 / 16f;
+
+            if (time < 24)
+            {
+                drawData.LeftArmRotation = drawData.PrevLeftArmRot.AngleLerp(goalLeft, time / 24f);
+                drawData.RightArmRotation = drawData.PrevRightArmRot.AngleLerp(goalRight, time / 24f);
+            }
+            else
+            {
+                drawData.LeftArmRotation = goalLeft;
+                drawData.RightArmRotation = goalRight;
+            }
+
+            drawData.CurrentLegs = RajahLegs.InAir;
+
+            drawData.TorsoYOffset = MathF.Sin(ratio * MathHelper.TwoPi) * 2f;
         }
     }
 
@@ -351,7 +375,13 @@ namespace AAModClassic._Unofficial.Content.Bunny.RajahRendering
             #region Head
             Vector2 headPos = torsoPos - (Vector2.UnitY * 54).ModifyOffsetWithNPC(rajah.NPC) - screenPos;
 
-            Rectangle earFrame = RajahDrawSystem.Ears.Frame(2, 4);
+            int flyingEarFrame = 0;
+            if (rajah.DrawData.Flying)
+            {
+                int helicopterFrameRate = 4;
+                flyingEarFrame = (rajah.DrawData.FlyingTime / helicopterFrameRate) % 4;
+            }
+            Rectangle earFrame = RajahDrawSystem.Ears.Frame(2, 4, rajah.DrawData.Flying ? 1 : 0, rajah.DrawData.Flying ? flyingEarFrame : 0);
             Vector2 earOrigin = new(earFrame.Width / 2f, earFrame.Height + 8f);
             spriteBatch.Draw(RajahDrawSystem.Ears.Value, headPos, earFrame, drawColor, baseRotation + rajah.DrawData.HeadRotation, earOrigin, rajah.NPC.scale, effects, 0);
 

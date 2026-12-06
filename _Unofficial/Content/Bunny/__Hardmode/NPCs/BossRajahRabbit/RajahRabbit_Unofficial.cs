@@ -30,11 +30,16 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
         public enum UnofficialRajahState
         {
             Spawn,
-            Test
+            Grounded,
+            Flying
         }
         public UnofficialRajahState MyState { get => (UnofficialRajahState)NPC.ai[3]; set => NPC.ai[3] = (float)value; }
         public ref float Time => ref NPC.ai[2];
         public bool AttackFlag = false;
+        public int AttackCounter = 0;
+        public int SubAttackCounter = 0;
+        public float AttackValue;
+        public int TargetGroundedCounter = 0;
 
         private RajahDrawData drawData = new() { AnimationDuration = 60 };
         public ref RajahDrawData DrawData => ref drawData;
@@ -60,6 +65,8 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
 
         public override void AI()
         {
+            NPC.noTileCollide = drawData.Flying = MyState == UnofficialRajahState.Flying;
+
             switch (MyState)
             {
                 case UnofficialRajahState.Spawn:
@@ -109,7 +116,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                     }
                     else
                     {
-                        MyState = UnofficialRajahState.Test;
+                        MyState = UnofficialRajahState.Grounded;
                         drawData.Play<RajahAnimation_Idle>();
                         Time = -120;
                         Music = MusicManagementSystem.MusicSlots["Rajah"];
@@ -117,15 +124,84 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                         return;
                     }
                     break;
-                case UnofficialRajahState.Test:
-                    JumpBehavior();
+                case UnofficialRajahState.Grounded:
+                    if (AttackCounter >= 4)
+                    {
+                        AttackCounter = 0;
+                        SubAttackCounter = 0;
+                    }
+                    switch(AttackCounter)
+                    {
+                        case 0:
+                            Vector2 goal = Main.LocalPlayer.Center + Vector2.UnitX * MathF.Sign(Main.LocalPlayer.Center.X - NPC.Center.X) * 48f;
+                            JumpBehavior(goal, 18f, true);
+                            break;
+                        case 1:
+                            goal = NPC.Center + new Vector2(MathF.Sign(NPC.Center.X - Main.LocalPlayer.Center.X) * 150f, -70f);
+                            JumpBehavior(goal, 15f, false);
+
+                            float rajahLifeRatio = NPC.life / (float)NPC.lifeMax;
+                            int spearCount = rajahLifeRatio > 0.75f ? 1 : rajahLifeRatio > 0.5f ? 3 : 6;
+
+                            bool throwTime = SubAttackCounter == 0 ? NPC.velocity.Y >= 2f && NPC.oldVelocity.Y < 2f : NPC.Center.Y > AttackValue;
+                            if (SubAttackCounter < spearCount && throwTime)
+                            {
+                                float innaccuracy = MathHelper.Lerp(0f, MathHelper.PiOver4 / 3f, SubAttackCounter / 6f);
+                                Vector2 projVelocity = NPC.Center.DirectionTo(Main.LocalPlayer.Center).RotatedBy(Main.rand.NextFloat(-innaccuracy, innaccuracy)) * 12f;
+                                Projectile.NewProjectile(NPC.GetSource_FromThis(), NPC.Center, projVelocity, ModContent.ProjectileType<RajahRabbit_BaneOfTheBunny>(), 10, 0.3f);
+                                if(SubAttackCounter == 0)
+                                    AttackValue = NPC.Center.Y;
+                                NPC.velocity.X += MathF.Sign(NPC.velocity.X) / (float)(1 + SubAttackCounter);
+                                NPC.velocity.Y = -8f / (1 + SubAttackCounter);
+                                SubAttackCounter++;
+                            }
+                            break;
+                        default:
+                            goal = Main.LocalPlayer.Center + new Vector2(Math.Sign(Main.LocalPlayer.Center.X - NPC.Center.X) * 480f, -120f);
+                            JumpBehavior(goal, 18f, false);
+                            if (Time > 0 && NPC.velocity.Y != NPC.oldVelocity.Y && Time % 4 == 0)
+                            {
+                                Vector2 projVelocity = Vector2.UnitY.RotatedBy(Main.rand.NextFloat(-MathHelper.PiOver2, MathHelper.PiOver2)) * 3f;
+                                Projectile.NewProjectile(NPC.GetSource_FromThis(), NPC.Center, projVelocity, ModContent.ProjectileType<RajahRabbit_Carrot>(), 10, 0.3f);
+                            }
+                            break;
+                    }
                     //Main.NewText(Time);
                     //Main.NewText(FrameLoops[FrameX]);
                     //CurrentAnimation = AnimationState.Idle;
                     //JumpBehavior();
                     //NPC.Center = Main.LocalPlayer.Center - Vector2.UnitY * NPC.height * 1.25f;
                     //NPC.rotation = (NPC.position - NPC.oldPosition).X * 0.1f;
-                    // MathHelper.Lerp(0.75f, 1.25f, MathF.Sin(Time * 0.05f) / 2f + 0.5f);
+                    //NPC.scale = MathHelper.Lerp(0.75f, 1.25f, MathF.Sin(Time * 0.05f) / 2f + 0.5f);
+                    break;
+                case UnofficialRajahState.Flying:
+                    if (drawData.CurrentAnimation is not RajahAnimation_Idle_Fly)
+                        drawData.Play<RajahAnimation_Idle_Fly>();
+
+                    Vector2 goalPosition = Main.LocalPlayer.Center - Vector2.UnitY * 270f;
+                    float maxXSpeed = 16f;
+                    NPC.velocity.X += NPC.DirectionTo(goalPosition).X * 0.4f;
+                    NPC.velocity.X = MathHelper.Clamp(NPC.velocity.X, -maxXSpeed, maxXSpeed);
+                    NPC.velocity.Y = (goalPosition - NPC.Center).Y / 36f;
+                    IdealRotation = (NPC.position - NPC.oldPosition).X * 0.02f;
+
+                    if (Main.LocalPlayer.velocity.Y == 0 && Main.LocalPlayer.oldVelocity.Y == 0)
+                    {
+                        bool inGroundPoundRange = MathF.Abs(NPC.Center.X - Main.LocalPlayer.Center.X) < NPC.width / 3;
+                        if (TargetGroundedCounter++ >= 60 && inGroundPoundRange)
+                        {
+                            MyState = UnofficialRajahState.Grounded;
+                            drawData.Play<RajahAnimation_Jump_GroundPound>();
+                            NPC.velocity = new Vector2(NPC.velocity.X / 4f, -16f);
+                            AttackFlag = true;
+                            Time = 60;
+                            AttackCounter = 0;
+                            NPC.rotation = IdealRotation = 0f;
+                        }
+                    }
+                    else
+                        TargetGroundedCounter = 0;
+
                     break;
             }
 
@@ -139,12 +215,19 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
             drawData.BeginRoar();
         }
    
-        private void JumpBehavior()
+        private void JumpBehavior(Vector2 jumpGoal, float jumpSpeed, bool canSlam)
         {
             NPC.noGravity = true;
 
+            if (Time < 0)
+            {
+                NPC.velocity.X *= 0.85f;
+                NPC.noGravity = false;
+            }
+
             if (Time == 0)
             {
+                NPC.velocity.X = 0f;
                 drawData.AnimationDuration = 30;
                 drawData.Play<RajahAnimation_Jump_Setup>();
             }
@@ -154,19 +237,24 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
 
             if (Time == 60)
             {
-                if (!MathUtils.TryGetLaunchVelocity(Main.LocalPlayer.Center - NPC.Center, 18f, 0.6f, out NPC.velocity))
-                    NPC.velocity = Vector2.UnitY * -18f;
-                //IdealRotation = NPC.velocity.X * 0.05f;
+                if (!MathUtils.TryGetLaunchVelocity(jumpGoal - NPC.Center, jumpSpeed, 0.6f, out NPC.velocity))
+                {
+                    NPC.velocity = Vector2.UnitY * -24;
+                    Time = 0;
+                    MyState = UnofficialRajahState.Flying;
+                    return;
+                }
+                IdealRotation = NPC.velocity.Y * 0.003f * -NPC.velocity.X;
             }
             else if (Time > 60)
             {
-                //IdealRotation *= 0.96f;
+                IdealRotation = NPC.velocity.Y * 0.001f * -NPC.velocity.X;
                 if (NPC.velocity.Y == 0 && NPC.oldVelocity.Y > 0)
                 {
                     drawData.Play<RajahAnimation_Jump_Land>();
-                    NPC.velocity = Vector2.Zero;
-                    NPC.noGravity = false;
-                    //NPC.rotation = IdealRotation = 0f;
+                    NPC.velocity.Y = 0;
+                    NPC.rotation /= 2f;
+                    IdealRotation = 0f;
                     SoundEngine.PlaySound(SoundID.Item14, NPC.Center);
                     for (int num622 = (int)NPC.position.X - 20; num622 < (int)NPC.position.X + NPC.width + 40; num622 += 20)
                     {
@@ -183,6 +271,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                         }
                     }
                     Time = -80;
+                    AttackCounter++;
                     AttackFlag = false;
                 }
                 else
@@ -191,14 +280,17 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                     if (!AttackFlag)
                     {
                         fallSpeed = 0.6f;
-                        bool canGroundPound = Math.Abs(NPC.velocity.X) < 16f && NPC.velocity.Y > -4f && NPC.velocity.Y < 8f;
-                        bool inGroundPoundRange = MathF.Abs(NPC.Center.X - Main.LocalPlayer.Center.X) < NPC.width / 3;
-                        if (canGroundPound && inGroundPoundRange)
+                        bool canGroundPound = canSlam && Math.Abs(NPC.velocity.X) < 16f && NPC.velocity.Y > -4f && (Main.LocalPlayer.Center.Y - NPC.Center.Y > 240f);
+                        if (canGroundPound)
                         {
-                            drawData.Play<RajahAnimation_Jump_GroundPound>();
-                            NPC.velocity = Vector2.UnitY * -8;
-                            fallSpeed = 0f;
-                            AttackFlag = true;
+                            bool inGroundPoundRange = MathF.Abs(NPC.Center.X - Main.LocalPlayer.Center.X) < NPC.width / 3;
+                            if (inGroundPoundRange)
+                            {
+                                drawData.Play<RajahAnimation_Jump_GroundPound>();
+                                NPC.velocity = Vector2.UnitY * -8;
+                                fallSpeed = 0f;
+                                AttackFlag = true;
+                            }
                         }
                     }
 
