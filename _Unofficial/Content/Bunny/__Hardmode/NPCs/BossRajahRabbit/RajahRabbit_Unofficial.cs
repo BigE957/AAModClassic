@@ -142,7 +142,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                             JumpBehavior(goal, 0.6f, 18f, true, out bool jumpLanded);
                             if (jumpLanded)
                             {
-                                Time = -60;
+                                Time = -30;
                                 AttackCounter++;
                                 SubAttackCounter = 0;
                             }
@@ -226,7 +226,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                         if (Time == 240)
                             AttackCounter++;
 
-                        int attack = AttackCounter % 3;
+                        int attack = AttackCounter % 4;
 
                         if (attack == 0)
                         {
@@ -234,21 +234,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                             if (diveEnded)
                                 Time = -120;
                         }
-                        else if(attack == 1)
-                        {
-                            AerialDiveBehavior(Main.LocalPlayer.Center - Vector2.UnitY * 270f, (int)Time - 240, out bool diveEnded);
-                            if (diveEnded)
-                                Time = -120;
-                            else if (SubAttackCounter == MathF.Sign(NPC.velocity.X) && Time % 4 == 0)
-                            {
-                                Vector2 projVelocity = Vector2.UnitY.RotatedBy(Main.rand.NextFloat(-MathHelper.PiOver2, MathHelper.PiOver2)) * 3f;
-                                Projectile.NewProjectile(NPC.GetSource_FromThis(), NPC.Center, projVelocity, ModContent.ProjectileType<RajahRabbit_Carrot>(), 10, 0.3f);
-
-                                projVelocity = Vector2.UnitY.RotatedBy(Main.rand.NextFloat(-MathHelper.PiOver2, MathHelper.PiOver2)) * -3f;
-                                Projectile.NewProjectile(NPC.GetSource_FromThis(), NPC.Center, projVelocity, ModContent.ProjectileType<RajahRabbit_Carrot>(), 10, 0.3f);
-                            }
-                        }
-                        else
+                        else if(attack == 2)
                         {
                             int wrappedTime = ((int)Time - 240) % 150;
                             if(wrappedTime < 90)
@@ -267,6 +253,20 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
 
                             if(Time > 990)
                                 Time = -120;
+                        }
+                        else
+                        {
+                            AerialDiveBehavior(Main.LocalPlayer.Center - Vector2.UnitY * 270f, (int)Time - 240, out bool diveEnded);
+                            if (diveEnded)
+                                Time = -120;
+                            else if (SubAttackCounter == MathF.Sign(NPC.velocity.X) && Time % 4 == 0)
+                            {
+                                Vector2 projVelocity = Vector2.UnitY.RotatedBy(Main.rand.NextFloat(-MathHelper.PiOver2, MathHelper.PiOver2)) * 3f;
+                                Projectile.NewProjectile(NPC.GetSource_FromThis(), NPC.Center, projVelocity, ModContent.ProjectileType<RajahRabbit_Carrot>(), 10, 0.3f);
+
+                                projVelocity = Vector2.UnitY.RotatedBy(Main.rand.NextFloat(-MathHelper.PiOver2, MathHelper.PiOver2)) * -3f;
+                                Projectile.NewProjectile(NPC.GetSource_FromThis(), NPC.Center, projVelocity, ModContent.ProjectileType<RajahRabbit_Carrot>(), 10, 0.3f);
+                            }
                         }
                     }
 
