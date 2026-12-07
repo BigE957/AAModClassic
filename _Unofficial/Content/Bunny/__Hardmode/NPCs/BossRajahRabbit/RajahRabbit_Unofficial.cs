@@ -68,8 +68,8 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
         {
             NPC.noTileCollide = drawData.Flying = MyState == UnofficialRajahState.Flying;
 
-            Dust.QuickDust(GetHandPosition(true), Color.Red);
-            Dust.QuickDust(GetHandPosition(false), Color.Green);
+            //Dust.QuickDust(GetHandPosition(true), Color.Red);
+            //Dust.QuickDust(GetHandPosition(false), Color.Green);
 
             switch (MyState)
             {
