@@ -222,13 +222,15 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                         if (Time == 240)
                             AttackCounter++;
 
-                        if (AttackCounter % 2 == 0)
+                        int attack = AttackCounter % 3;
+
+                        if (attack == 0)
                         {
                             AerialDiveBehavior(Main.LocalPlayer.Center, (int)Time - 240, out bool diveEnded);
                             if (diveEnded)
                                 Time = -120;
                         }
-                        else
+                        else if(attack == 1)
                         {
                             AerialDiveBehavior(Main.LocalPlayer.Center - Vector2.UnitY * 270f, (int)Time - 240, out bool diveEnded);
                             if (diveEnded)
@@ -241,6 +243,26 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                                 projVelocity = Vector2.UnitY.RotatedBy(Main.rand.NextFloat(-MathHelper.PiOver2, MathHelper.PiOver2)) * -3f;
                                 Projectile.NewProjectile(NPC.GetSource_FromThis(), NPC.Center, projVelocity, ModContent.ProjectileType<RajahRabbit_Carrot>(), 10, 0.3f);
                             }
+                        }
+                        else
+                        {
+                            int wrappedTime = ((int)Time - 240) % 150;
+                            if(wrappedTime < 90)
+                                AerialIdleBehavior(Main.LocalPlayer.Center - Vector2.UnitY * 270f, 16f, 0.4f, true);
+                            else
+                            {
+                                NPC.velocity *= 0.95f;
+                                IdealRotation = (NPC.position - NPC.oldPosition).X * 0.02f;
+                                if (wrappedTime == 120)
+                                {
+                                    Vector2 projVelocity = NPC.Center.DirectionTo(Main.LocalPlayer.Center) * 12f;
+                                    Projectile.NewProjectile(NPC.GetSource_FromThis(), NPC.Center, projVelocity, ModContent.ProjectileType<RajahRabbit_BaneOfTheBunny>(), 10, 0.3f);
+                                }
+
+                            }
+
+                            if(Time > 990)
+                                Time = -120;
                         }
                     }
 
