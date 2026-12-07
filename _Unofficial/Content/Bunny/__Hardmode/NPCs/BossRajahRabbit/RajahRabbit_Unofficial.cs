@@ -70,7 +70,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
             switch (MyState)
             {
                 case UnofficialRajahState.Spawn:
-                    if(Time < 180)
+                    if (Time < 180)
                     {
                         drawData.Play<RajahAnimation_Seethe>();
 
@@ -80,13 +80,13 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                         CameraSystem.InterpolateCamera(NPC.Center, moveLerp);
                         CameraSystem.Zoom = effectLerp * 1.5f;
 
-                        if(Time == 0)
+                        if (Time == 0)
                             CameraSystem.StartRampingScreenShake(NPC.Center, Vector2.UnitX, 0.75f, 1.25f, 6f, 270);
 
                         if (Time == 160)
                             Roar();
                     }
-                    else if(Time == 180)
+                    else if (Time == 180)
                     {
                         CalamityFables.DisplayBossIntroCard("RajahRabbit", 120, false, Color.Red, Color.Gold, Color.Green, Color.Green);
                         ChatUtils.Chat(NPC.TypeName + " " + Language.GetTextValue("Mods.AAModClassic.Common.BosshasAwoken"), new Color(175, 75, 255));
@@ -99,7 +99,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                         BossRoar pulse = new(NPC.Center, Color.Black, Main.rand.NextFloatDirection(), 0.1f, 3f, 30);
                         ParticleSystem.SpawnParticle(pulse);
                     }
-                    else if(Time < 330)
+                    else if (Time < 330)
                     {
                         CameraSystem.CameraCenter = NPC.Center;
 
@@ -130,7 +130,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                         AttackCounter = 0;
                         SubAttackCounter = 0;
                     }
-                    switch(AttackCounter)
+                    switch (AttackCounter)
                     {
                         case 0:
                         case 4:
@@ -138,7 +138,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                             JumpBehavior(goal, 0.6f, 18f, true, out bool jumpLanded);
                             if (jumpLanded)
                             {
-                                Time = -80;
+                                Time = -60;
                                 AttackCounter++;
                                 SubAttackCounter = 0;
                             }
@@ -149,7 +149,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                             JumpBehavior(goal, 0.6f, 15f, false, out jumpLanded);
                             if (jumpLanded)
                             {
-                                Time = -80;
+                                Time = -45;
                                 AttackCounter++;
                                 SubAttackCounter = 0;
                             }
@@ -163,7 +163,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                                 float innaccuracy = MathHelper.Lerp(0f, MathHelper.PiOver4 / 3f, SubAttackCounter / 6f);
                                 Vector2 projVelocity = NPC.Center.DirectionTo(Main.LocalPlayer.Center).RotatedBy(Main.rand.NextFloat(-innaccuracy, innaccuracy)) * 12f;
                                 Projectile.NewProjectile(NPC.GetSource_FromThis(), NPC.Center, projVelocity, ModContent.ProjectileType<RajahRabbit_BaneOfTheBunny>(), 10, 0.3f);
-                                if(SubAttackCounter == 0)
+                                if (SubAttackCounter == 0)
                                     AttackValue = NPC.Center.Y;
                                 NPC.velocity.X += MathF.Sign(NPC.velocity.X) / (float)(1 + SubAttackCounter);
                                 NPC.velocity.Y = -8f / (1 + SubAttackCounter);
@@ -175,7 +175,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                             JumpBehavior(goal, 0.6f, 18f, false, out jumpLanded);
                             if (jumpLanded)
                             {
-                                Time = -80;
+                                Time = -60;
                                 AttackCounter++;
                                 SubAttackCounter = 0;
                             }
@@ -187,13 +187,14 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                             break;
                         case 8:
                             goal = Main.LocalPlayer.Center + Vector2.UnitX * MathF.Sign(Main.LocalPlayer.Center.X - NPC.Center.X) * 48f;
-                            JumpBehavior(goal, 1f, 20f, true, out jumpLanded);
+                            JumpBehavior(goal, 1f, 24f, false, out jumpLanded);
                             if (jumpLanded)
                             {
-                                Time = -18;
+                                Time = -1;
                                 SubAttackCounter++;
                                 if (SubAttackCounter >= 3)
                                 {
+                                    Time = -30;
                                     AttackCounter = 1;
                                     SubAttackCounter = 0;
                                 }
@@ -255,7 +256,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
             SoundEngine.PlaySound(NPC.DeathSound, NPC.Center);
             drawData.BeginRoar();
         }
-   
+
         private void JumpBehavior(Vector2 jumpGoal, float gravity, float jumpSpeed, bool canSlam, out bool jumpLanded)
         {
             NPC.noGravity = true;
@@ -274,7 +275,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                 drawData.Play<RajahAnimation_Jump_Setup>();
             }
 
-            if(Time == 52)
+            if (Time == 52)
                 drawData.Play<RajahAnimation_Jump_Launch>();
 
             if (Time == 60)
@@ -313,7 +314,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                             Main.gore[num625].velocity *= 0.4f;
                         }
                     }
-                    
+
                     AttackFlag = false;
                 }
                 else

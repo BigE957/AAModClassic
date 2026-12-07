@@ -229,6 +229,9 @@ namespace AAModClassic._Unofficial.Content.Bunny.RajahRendering
         public override void Update(ref RajahDrawData drawData, NPC npc, int time)
         {
             float animationRatio = MathHelper.Clamp(time / (float)drawData.AnimationDuration, 0f, 1f);
+            drawData.LeftArmRotation = drawData.PrevLeftArmRot.AngleLerp(-MathHelper.PiOver4 / 5f, MathUtils.SineOutEasing(animationRatio));
+            drawData.RightArmRotation = drawData.PrevRightArmRot.AngleLerp(MathHelper.PiOver4 / 5f, MathUtils.SineOutEasing(animationRatio));
+
             if (drawData.CurrentLegs > RajahLegs.Crouch && time % (drawData.AnimationDuration / 3) == 0)
                 drawData.CurrentLegs--;
 
@@ -244,6 +247,9 @@ namespace AAModClassic._Unofficial.Content.Bunny.RajahRendering
                 drawData.CurrentLegs++;
 
             float animationRatio = MathHelper.Clamp(time / 16f, 0f, 1f);
+            drawData.LeftArmRotation = drawData.PrevLeftArmRot.AngleLerp(MathHelper.Pi / 7f, MathUtils.SineOutEasing(animationRatio));
+            drawData.RightArmRotation = drawData.PrevRightArmRot.AngleLerp(-MathHelper.Pi / 7f, MathUtils.SineOutEasing(animationRatio));
+
             drawData.TorsoYOffset = MathHelper.Lerp(6f, -2f, MathUtils.SineInEasing(animationRatio));
         }
     }
