@@ -1,4 +1,5 @@
 ﻿using AAModClassic._Content.Bunny.__Hardmode.NPCs.__BossRajahRabbit;
+using AAModClassic._Content.Mire.World.Biomes;
 using AAModClassic._CrossMod.Fables;
 using AAModClassic._Unofficial.Content.Bunny.RajahRendering;
 using AAModClassic.Effects;
@@ -66,6 +67,9 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
         public override void AI()
         {
             NPC.noTileCollide = drawData.Flying = MyState == UnofficialRajahState.Flying;
+
+            Dust.QuickDust(GetHandPosition(true), Color.Red);
+            Dust.QuickDust(GetHandPosition(false), Color.Green);
 
             switch (MyState)
             {
@@ -161,8 +165,8 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                             if (SubAttackCounter < spearCount && throwTime)
                             {
                                 float innaccuracy = MathHelper.Lerp(0f, MathHelper.PiOver4 / 3f, SubAttackCounter / 6f);
-                                Vector2 projVelocity = NPC.Center.DirectionTo(Main.LocalPlayer.Center).RotatedBy(Main.rand.NextFloat(-innaccuracy, innaccuracy)) * 12f;
-                                Projectile.NewProjectile(NPC.GetSource_FromThis(), NPC.Center, projVelocity, ModContent.ProjectileType<RajahRabbit_BaneOfTheBunny>(), 10, 0.3f);
+                                Vector2 projVelocity = GetHandPosition().DirectionTo(Main.LocalPlayer.Center).RotatedBy(Main.rand.NextFloat(-innaccuracy, innaccuracy)) * 12f;
+                                Projectile.NewProjectile(NPC.GetSource_FromThis(), GetHandPosition(), projVelocity, ModContent.ProjectileType<RajahRabbit_BaneOfTheBunny>(), 10, 0.3f);
                                 if (SubAttackCounter == 0)
                                     AttackValue = NPC.Center.Y;
                                 NPC.velocity.X += MathF.Sign(NPC.velocity.X) / (float)(1 + SubAttackCounter);
@@ -255,8 +259,8 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                                 IdealRotation = (NPC.position - NPC.oldPosition).X * 0.02f;
                                 if (wrappedTime == 120)
                                 {
-                                    Vector2 projVelocity = NPC.Center.DirectionTo(Main.LocalPlayer.Center) * 12f;
-                                    Projectile.NewProjectile(NPC.GetSource_FromThis(), NPC.Center, projVelocity, ModContent.ProjectileType<RajahRabbit_BaneOfTheBunny>(), 10, 0.3f);
+                                    Vector2 projVelocity = GetHandPosition().DirectionTo(Main.LocalPlayer.Center) * 12f;
+                                    Projectile.NewProjectile(NPC.GetSource_FromThis(), GetHandPosition(), projVelocity, ModContent.ProjectileType<RajahRabbit_BaneOfTheBunny>(), 10, 0.3f);
                                 }
 
                             }
@@ -271,12 +275,6 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
 
             NPC.rotation = NPC.rotation.AngleLerp(IdealRotation, 0.1f);
             Time++;
-        }
-
-        private void Roar()
-        {
-            SoundEngine.PlaySound(NPC.DeathSound, NPC.Center);
-            drawData.BeginRoar();
         }
 
         private void JumpBehavior(Vector2 jumpGoal, float gravity, float jumpSpeed, bool canSlam, out bool jumpLanded)
@@ -431,6 +429,29 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                 NPC.velocity.Y = MathHelper.Clamp(NPC.velocity.Y, -maxYSpeed, maxYSpeed);
                 if ((SubAttackCounter == -1 && toTarget.X > 600) || SubAttackCounter == 1 && toTarget.X < -600)
                     diveEnded = true;
+            }
+        }
+
+        private void Roar()
+        {
+            SoundEngine.PlaySound(NPC.DeathSound, NPC.Center);
+            drawData.BeginRoar();
+        }
+
+        private Vector2 GetHandPosition(bool right = true)
+        {
+            int legFrame = (int)DrawData.CurrentLegs;
+            int legOffset = RajahDrawSystem.LegOffsetsFromGround[legFrame < 0 ? 0 : legFrame];
+            Vector2 torsoPos = NPC.Center + new Vector2(1, 10 + legOffset + DrawData.TorsoYOffset);
+            if (!right)
+            {
+                Vector2 leftArmDrawPos = torsoPos + new Vector2(-31, -14).ModifyOffsetWithNPC(NPC);
+                return leftArmDrawPos + (-Vector2.UnitX).RotatedBy(MathHelper.Pi / 12f + NPC.rotation + DrawData.LeftArmRotation.ModifyRotationWithNPC(NPC)) * 68f;
+            }
+            else
+            {
+                Vector2 rightArmDrawPos = torsoPos + new Vector2(31, -14).ModifyOffsetWithNPC(NPC);
+                return rightArmDrawPos + Vector2.UnitX.RotatedBy(-MathHelper.Pi / 12f + NPC.rotation + DrawData.RightArmRotation.ModifyRotationWithNPC(NPC)) * 68f;
             }
         }
 
