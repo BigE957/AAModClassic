@@ -909,6 +909,8 @@ DragonsGrip_Hook.DisplayName: Dragon's Grip
 HydraBite_Hook.DisplayName: Hydra Bite
 BiomiteCore_RainbowBack.DisplayName: Rainbow
 PortaProbe_MiniProbe.DisplayName: Mini Probe
-RabbitTombstone_Projectile.DisplayName: Rabbit Tombstone_ Projectile
-CorruptCarrot_Proj.DisplayName: Corrupt Carrot_ Proj
-CrimsonCarrot_Proj.DisplayName: Crimson Carrot_ Proj
+RabbitTombstone_Projectile.DisplayName: Rabbit Tombstone
+CorruptCarrot_Proj.DisplayName: Corrupt Carrot
+CrimsonCarrot_Proj.DisplayName: Crimson Carrot
+RajahRabbit_Unofficial_GiantCarrot.DisplayName: Giant Carrot
+RajahRabbit_Unofficial_BaneOfTheBunny.DisplayName: Bane Of The Bunny
