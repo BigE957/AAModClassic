@@ -89,7 +89,7 @@ public class MetaballSystem : ModSystem
         orig();
 
         foreach (var metaball in metaballs)
-            metaball.PreDrawCallContent();
+            metaball?.PreDrawCallContent();
     }
 
     private void DrawMetaballs_BeforeAllTiles(On_Main.orig_DrawBackgroundBlackFill orig, Main self)
