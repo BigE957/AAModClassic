@@ -150,7 +150,8 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
 
             Projectile.Center = safeTip + heading * EmbedDepth - heading * TipDistance;
             Projectile.velocity = Vector2.Zero;
-            Projectile.damage /= 2;
+            //Projectile.damage /= 2;
+            Projectile.hostile = false;
             Projectile.timeLeft = 180;
             stuckInTile = true;
 
