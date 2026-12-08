@@ -61,10 +61,11 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                         impaleTarget.AddBuff(BuffID.Bleeding, 2);
 
                         float flip = impaleTarget.direction != initialTargetDir ? -1f : 1f;
-                        Projectile.Center = impaleTarget.Center + new Vector2(impaleOffset.X * flip, impaleOffset.Y + impaleTarget.gfxOffY);
+                        Vector2 local = impaleTarget.MountedCenter + new Vector2(impaleOffset.X * flip, impaleOffset.Y);
+                        Projectile.Center = impaleTarget.RotatedRelativePoint(local, addGfxOffY: true);
 
-                        Vector2 rotVec = impaleRotation.ToRotationVector2();
-                        Projectile.rotation = new Vector2(rotVec.X * flip, rotVec.Y).ToRotation() + MathHelper.PiOver2;
+                        Vector2 localHeading = impaleRotation.ToRotationVector2();
+                        Projectile.rotation = new Vector2(localHeading.X * flip, localHeading.Y).ToRotation() + impaleTarget.fullRotation + MathHelper.PiOver2;
                     }
                     else
                     {
@@ -91,7 +92,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                 if (!SolidAt(Tip) && SweepTip(out Vector2 safeTip, out Point hitTile))// && ShouldStick())
                 {
                     StickInTile(safeTip, hitTile);
-                    for(int i = -3; i <= 3; i++)
+                    for (int i = -3; i <= 3; i++)
                     {
                         if (i == 0)
                             continue;
@@ -161,19 +162,19 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
 
         public override void OnHitPlayer(Player target, Player.HurtInfo info)
         {
-            if(stuckInTile)
+            if (stuckInTile)
             {
                 target.AddBuff(BuffID.Bleeding, 60);
                 return;
             }
 
-            Projectile.Center += Projectile.velocity;
             Projectile.velocity = Vector2.Zero;
             Projectile.timeLeft = 240;
             impaleTarget = target;
             initialTargetDir = target.direction;
-            impaleOffset = Projectile.Center - target.Center;
-            impaleRotation = HeadingAngle;
+            Vector2 local = target.RotatedRelativePoint(Projectile.Center, reverseRotation: true, addGfxOffY: true);
+            impaleOffset = local - target.MountedCenter;
+            impaleRotation = HeadingAngle - target.fullRotation;
             haveImpaled = true;
         }
 

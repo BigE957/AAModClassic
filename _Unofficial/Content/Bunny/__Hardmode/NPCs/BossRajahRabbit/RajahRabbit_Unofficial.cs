@@ -157,7 +157,9 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                             }
                             else if (Time == -1)
                             {
-                                if (Main.LocalPlayer.Center.Y - NPC.Center.Y < 300)
+                                //Main.NewText("X Diff: " + Math.Abs(NPC.Center.X - Main.LocalPlayer.Center.X));
+                                //Main.NewText("Y Diff: " + Main.LocalPlayer.Bottom.Y - NPC.Bottom.Y);
+                                if (Main.LocalPlayer.Bottom.Y - NPC.Bottom.Y < -300)
                                     AttackFlag = false;
                                 else
                                     AttackFlag = Math.Abs(NPC.Center.X - Main.LocalPlayer.Center.X) > 540;
