@@ -44,6 +44,71 @@ namespace AAModClassic.Utilities
             return true;
         }
 
+        public static bool TryGetLaunchSpeed(Vector2 start, Vector2 goal, Vector2 launchDirection, float gravity, out float speed, float minLiftRadians = 0.1f)
+        {
+            speed = 0f;
+
+            if (gravity <= 0f || launchDirection.LengthSquared() < 1e-8f || minLiftRadians < 0f)
+                return false;
+
+            Vector2 delta = goal - start;
+            const float epsilon = 1e-5f;
+
+            if (delta.LengthSquared() < epsilon * epsilon)
+            {
+                speed = 0f;
+                return true;
+            }
+
+            Vector2 dir = Vector2.Normalize(launchDirection);
+
+            float goalElevation = MathF.Atan2(delta.Y, MathF.Abs(delta.X));
+            float dirElevation = MathF.Atan2(dir.Y, MathF.Abs(dir.X));
+
+            float liftAboveGoal = goalElevation - dirElevation;
+
+            if (liftAboveGoal < minLiftRadians)
+            {
+                float targetElevation = goalElevation - minLiftRadians;
+
+                float maxUpwardElevation = -MathF.PI * 0.45f;
+                targetElevation = MathF.Max(targetElevation, maxUpwardElevation);
+
+                float horizSign = MathF.Abs(delta.X) > epsilon ? MathF.Sign(delta.X) : (MathF.Abs(dir.X) > epsilon ? MathF.Sign(dir.X) : 1f);
+
+                float cosE = MathF.Cos(targetElevation);
+                float sinE = MathF.Sin(targetElevation);
+                dir = new Vector2(horizSign * cosE, sinE);
+            }
+
+            if (MathF.Abs(dir.X) < epsilon)
+            {
+                if (MathF.Abs(delta.X) > epsilon || dir.Y <= epsilon || delta.Y <= 0f)
+                    return false;
+
+                speed = MathF.Sqrt(2f * gravity * delta.Y) / dir.Y;
+                return float.IsFinite(speed) && speed > 0f;
+            }
+
+            if (MathF.Sign(delta.X) != MathF.Sign(dir.X))
+                return false;
+
+            float cross = delta.X * dir.Y - delta.Y * dir.X;
+
+            float denominator = 2f * dir.X * cross;
+
+            if (MathF.Abs(denominator) < 1e-8f)
+                return false;
+
+            float speedSquared = (-gravity * delta.X * delta.X) / denominator;
+
+            if (speedSquared <= 0f)
+                return false;
+
+            speed = MathF.Sqrt(speedSquared);
+            return float.IsFinite(speed) && speed > 0f;
+        }
+
         public static float CircInEasing(float amount) => (1f - (float)Math.Sqrt(1 - Math.Pow(amount, 2f)));
         public static float CircOutEasing(float amount) => (float)Math.Sqrt(1 - Math.Pow(amount - 1f, 2f));
         public static float CircInOutEasing(float amount) => amount < 0.5 ? (1f - (float)Math.Sqrt(1 - Math.Pow(2 * amount, 2f))) / 2f : ((float)Math.Sqrt(1 - Math.Pow(-2f * amount - 2f, 2f)) + 1f) / 2f;

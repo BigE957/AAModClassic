@@ -187,7 +187,7 @@ public class MetaballSystem : ModSystem
                     continue;
 
                 // Don't render when there's nothing to mask.
-                if (metaball.FillDrawCalls[i].Count == 0 && metaball.EdgeDrawCalls[i].Count == 0)
+                if (metaball.FillDrawCalls == null || metaball.EdgeDrawCalls == null || (metaball.FillDrawCalls[i].Count == 0 && metaball.EdgeDrawCalls[i].Count == 0))
                     continue;
 
                 Main.spriteBatch.End();
