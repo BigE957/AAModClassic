@@ -1,9 +1,11 @@
-﻿using AAModClassic.Utilities;
+﻿using AAModClassic._Content.Bunny.__Hardmode.NPCs.__BossRajahRabbit;
+using AAModClassic.Utilities;
 using AAModClassic.Utilities.AbstractsLikeDigitalCircus.NPCs;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using ReLogic.Content;
 using System;
+using Terraria.GameContent;
 using Terraria.ModLoader;
 using static AAModClassic._Unofficial.Content.Bunny.RajahRendering.RajahDrawData;
 
@@ -335,14 +337,13 @@ namespace AAModClassic._Unofficial.Content.Bunny.RajahRendering
         public static void DrawRajah(this SpriteBatch spriteBatch, IDrawRajah rajah, Vector2 screenPos, Color drawColor)
         {
             SpriteEffects effects = rajah.NPC.SpriteEffectDirection(true);
-
             /*
             #region Base Sprite (Testing)
-            Texture2D tex = TextureAssets.Npc[NPC.type].Value;
-            Vector2 drawPos = NPC.Center - screenPos;
-            Rectangle frame = NPC.frame;
+            Texture2D tex = TextureAssets.Npc[ModContent.NPCType<RajahRabbit>()].Value;
+            Vector2 drawPos = rajah.NPC.Center + new Vector2(4, -16) - screenPos;
+            Rectangle frame = tex.Frame(4, 8);
             Vector2 origin = frame.Size() * 0.5f;
-            spriteBatch.Draw(tex, drawPos, frame, Color.Lime, NPC.rotation, origin, NPC.scale, effects, 0);
+            spriteBatch.Draw(tex, drawPos, frame, Color.Lime, rajah.NPC.rotation, origin, rajah.NPC.scale, effects, 0);
             #endregion
             */
 
@@ -352,7 +353,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.RajahRendering
             int legOffset = RajahDrawSystem.LegOffsetsFromGround[legFrame < 0 ? 0 : legFrame];
 
             Vector2 legsCenter = rajah.NPC.Bottom - Vector2.UnitY * ((RajahDrawSystem.Leg_Left.Size().Y / 5f * (1f - legOriginYNorm)) - legOffset);
-            Vector2 torsoPos = rajah.NPC.Center + new Vector2(1, 10 + legOffset + rajah.DrawData.TorsoYOffset);
+            Vector2 torsoPos = rajah.NPC.Center + new Vector2(1, legOffset + rajah.DrawData.TorsoYOffset - 6);
             legsCenter = torsoPos + (legsCenter - torsoPos).ModifyOffsetWithNPC(rajah.NPC);
 
             //Texture2D testCircle = ModContent.Request<Texture2D>("AAModClassic/Utilities/Metaballs/BasicCircle").Value;

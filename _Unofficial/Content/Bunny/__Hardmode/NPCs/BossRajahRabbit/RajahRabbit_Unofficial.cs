@@ -57,7 +57,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
         public override void SetDefaults()
         {
             NPC.width = 130;
-            NPC.height = 212;
+            NPC.height = 180;
             NPC.aiStyle = -1;
             NPC.damage = 130;
             NPC.defense = 90;
@@ -605,7 +605,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
         {
             int legFrame = (int)DrawData.CurrentLegs;
             int legOffset = RajahDrawSystem.LegOffsetsFromGround[legFrame < 0 ? 0 : legFrame];
-            Vector2 torsoPos = NPC.Center + new Vector2(1, 10 + legOffset + DrawData.TorsoYOffset);
+            Vector2 torsoPos = NPC.Center + new Vector2(1, legOffset + DrawData.TorsoYOffset - 6);
             if (!right)
             {
                 Vector2 leftArmDrawPos = torsoPos + new Vector2(-31, -14).ModifyOffsetWithNPC(NPC);
