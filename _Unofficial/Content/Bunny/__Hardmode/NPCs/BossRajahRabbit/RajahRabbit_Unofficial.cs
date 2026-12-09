@@ -175,8 +175,8 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                                     Main.NewText(xDist);
                                     subState = xDist switch
                                     {
-                                        < 240 => UnofficialRajahSubState.MaceSlam,
-                                        < 540 => UnofficialRajahSubState.SpearJump,
+                                        < 220 => UnofficialRajahSubState.MaceSlam,
+                                        < 560 => UnofficialRajahSubState.SpearJump,
                                         _ => UnofficialRajahSubState.GroundSpikes,
                                     };
                                 }
@@ -297,7 +297,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                             if (Time > 0 && NPC.velocity.Y != NPC.oldVelocity.Y && Time % 4 == 0)
                             {
                                 Vector2 projVelocity = Vector2.UnitY.RotatedBy(Main.rand.NextFloat(-MathHelper.PiOver2, MathHelper.PiOver2)) * 3f;
-                                Projectile.NewProjectile(NPC.GetSource_FromThis(), NPC.Center, projVelocity, ModContent.ProjectileType<RajahRabbit_Unofficial_Carrot>(), 10, 0.3f, ai0: 0.3f);
+                                Projectile.NewProjectile(NPC.GetSource_FromThis(), NPC.Center, projVelocity, ModContent.ProjectileType<RajahRabbit_Unofficial_Carrot>(), 10, 0.3f, ai0: 0.2f);
                             }
                             break;
                         case 8:
