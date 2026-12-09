@@ -172,7 +172,6 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                                 else
                                 {
                                     float xDist = Math.Abs(NPC.Center.X - Main.LocalPlayer.Center.X);
-                                    Main.NewText(xDist);
                                     subState = xDist switch
                                     {
                                         < 220 => UnofficialRajahSubState.MaceSlam,
@@ -451,13 +450,14 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
 
             if (Time == 60)
             {
-                if (!MathUtils.TryGetLaunchVelocity(jumpGoal - NPC.Center, jumpSpeed, gravity, out NPC.velocity))
+                if (!MathUtils.TryGetLaunchVelocity(jumpGoal - NPC.Center, jumpSpeed, gravity, out NPC.velocity) || (Math.Abs(NPC.velocity.X) > 30f && Main.LocalPlayer.velocity.Y != Main.LocalPlayer.oldVelocity.Y))
                 {
                     NPC.velocity = Vector2.UnitY * -24;
                     Time = 0;
                     MyState = UnofficialRajahState.Flying;
                     return;
                 }
+                //Main.NewText(NPC.velocity.X);
                 IdealRotation = NPC.velocity.Y * 0.003f * -NPC.velocity.X;
             }
             else if (Time > 60)
