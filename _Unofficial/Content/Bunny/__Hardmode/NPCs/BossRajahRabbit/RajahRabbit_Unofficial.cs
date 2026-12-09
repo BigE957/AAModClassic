@@ -174,7 +174,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                                     float xDist = Math.Abs(NPC.Center.X - Main.LocalPlayer.Center.X);
                                     subState = xDist switch
                                     {
-                                        < 220 => UnofficialRajahSubState.MaceSlam,
+                                        < 240 => UnofficialRajahSubState.MaceSlam,
                                         < 560 => UnofficialRajahSubState.SpearJump,
                                         _ => UnofficialRajahSubState.GroundSpikes,
                                     };
