@@ -33,7 +33,8 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
         {
             Spawn,
             Grounded,
-            Flying
+            Flying,
+            Test
         }
         public UnofficialRajahState MyState { get => (UnofficialRajahState)NPC.ai[3]; set => NPC.ai[3] = (float)value; }
         public ref float Time => ref NPC.ai[2];
@@ -121,7 +122,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                     }
                     else
                     {
-                        MyState = UnofficialRajahState.Grounded;
+                        MyState = UnofficialRajahState.Test;// UnofficialRajahState.Grounded;
                         drawData.Play<RajahAnimation_Idle>();
                         Time = -120;
                         Music = MusicManagementSystem.MusicSlots["Rajah"];
@@ -316,6 +317,13 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                     }
 
                     break;
+                case UnofficialRajahState.Test:
+                    //NPC.Center = Main.LocalPlayer.Center - Vector2.UnitY * 210;
+                    //NPC.rotation = (NPC.position.X - NPC.oldPosition.X) * 0.015f;
+
+                    if (Time == 0)
+                        Projectile.NewProjectile(NPC.GetSource_FromThis(), GetHandPosition(), Vector2.Zero, ModContent.ProjectileType<RajahRabbit_Unofficial_ThePunisher>(), 30, 1f, -1, NPC.whoAmI);
+                    break;
             }
 
             NPC.rotation = NPC.rotation.AngleLerp(IdealRotation, 0.1f);
@@ -495,7 +503,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
             drawData.BeginRoar();
         }
 
-        private Vector2 GetHandPosition(bool right = true)
+        internal Vector2 GetHandPosition(bool right = true)
         {
             int legFrame = (int)DrawData.CurrentLegs;
             int legOffset = RajahDrawSystem.LegOffsetsFromGround[legFrame < 0 ? 0 : legFrame];
