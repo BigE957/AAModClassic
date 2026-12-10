@@ -1,4 +1,5 @@
 ﻿using AAModClassic._Content.Bunny.__Hardmode.NPCs.__BossRajahRabbit;
+using AAModClassic._Content.Mire.World.Biomes;
 using AAModClassic._CrossMod.Fables;
 using AAModClassic._Unofficial.Content.Bunny.RajahRendering;
 using AAModClassic.Effects;
@@ -6,6 +7,7 @@ using AAModClassic.Music;
 using AAModClassic.Particles;
 using AAModClassic.Particles.Types;
 using AAModClassic.Utilities;
+using AAModClassic.Utilities.AbstractsLikeDigitalCircus.NPCs;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
@@ -83,6 +85,9 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
             switch (MyState)
             {
                 case UnofficialRajahState.Spawn:
+                    NPC.spriteDirection = NPC.direction = 1;
+                    drawData.AngledPerspective = false;
+
                     if (Time < 180)
                     {
                         drawData.Play<RajahAnimation_Seethe>();
@@ -129,7 +134,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                     }
                     else
                     {
-                        MyState = UnofficialRajahState.Test; //UnofficialRajahState.Grounded;
+                        MyState = UnofficialRajahState.Grounded; //Test;
                         drawData.Play<RajahAnimation_Idle>();
                         Time = -120;
                         Music = MusicManagementSystem.MusicSlots["Rajah"];
@@ -149,6 +154,15 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                         case 4:
                             Vector2 goal = Main.LocalPlayer.Center + Vector2.UnitX * MathF.Sign(Main.LocalPlayer.Center.X - NPC.Center.X) * 48f;
                             JumpBehavior(goal, 0.6f, 18f, true, out bool jumpLanded);
+
+                            if (!AttackFlag)
+                            {
+                                if (Time <= 60)
+                                    NPC.spriteDirection = NPC.direction = MathF.Sign(Main.LocalPlayer.Center.X - NPC.Center.X);
+
+                                drawData.AngledPerspective = Time <= 60 || NPC.velocity.Y < 0;
+                            }
+
                             if (jumpLanded)
                             {
                                 Time = -30;
@@ -187,6 +201,12 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                                     case UnofficialRajahSubState.SpearJump:
                                         goal = NPC.Center + new Vector2(MathF.Sign(NPC.Center.X - Main.LocalPlayer.Center.X) * 150f, -70f);
                                         JumpBehavior(goal, 0.6f, 15f, false, out jumpLanded);
+
+                                        if (Time <= 0)
+                                            NPC.spriteDirection = NPC.direction = MathF.Sign(Main.LocalPlayer.Center.X - NPC.Center.X);
+
+                                        drawData.AngledPerspective = true;
+
                                         if (jumpLanded)
                                         {
                                             Time = -45;
@@ -235,12 +255,21 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                                             SubAttackCounter = 0;
                                             AttackFlag = false;
                                         }
+
+                                        NPC.spriteDirection = NPC.direction = MathF.Sign(Main.LocalPlayer.Center.X - NPC.Center.X);
+                                        drawData.AngledPerspective = true;
+
                                         break;
                                     case UnofficialRajahSubState.MaceSlam:
                                         if (!AttackFlag)
                                         {
                                             goal = NPC.Center + new Vector2(MathF.Sign(NPC.Center.X - Main.LocalPlayer.Center.X) * 240f, -70f);
                                             JumpBehavior(goal, 0.4f, 12f, false, out jumpLanded);
+
+                                            if (Time <= 0)
+                                                NPC.spriteDirection = NPC.direction = MathF.Sign(Main.LocalPlayer.Center.X - NPC.Center.X);
+
+                                            drawData.AngledPerspective = true;
 
                                             if (Time == 0)
                                                 Projectile.NewProjectile(NPC.GetSource_FromThis(), GetHandPosition(), Vector2.Zero, ModContent.ProjectileType<RajahRabbit_Unofficial_ThePunisher>(), 30, 1f, ai0: NPC.whoAmI, ai1: 300f, ai2: 30);
@@ -285,6 +314,9 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                             }
                             break;
                         default:
+                            NPC.spriteDirection = NPC.direction = MathF.Sign(Main.LocalPlayer.Center.X - NPC.Center.X);
+                            drawData.AngledPerspective = MathF.Abs(Main.LocalPlayer.Center.X - NPC.Center.X) > 180;
+
                             goal = Main.LocalPlayer.Center + new Vector2(Math.Sign(Main.LocalPlayer.Center.X - NPC.Center.X) * 480f, -120f);
                             JumpBehavior(goal, 0.6f, 18f, false, out jumpLanded);
                             if (jumpLanded)
@@ -302,6 +334,15 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                         case 8:
                             goal = Main.LocalPlayer.Center + Vector2.UnitX * MathF.Sign(Main.LocalPlayer.Center.X - NPC.Center.X) * 48f;
                             JumpBehavior(goal, 1f, 24f, false, out jumpLanded);
+
+                            if (SubAttackCounter <= 0)
+                            {
+                                if (Time <= 60)
+                                    NPC.spriteDirection = NPC.direction = MathF.Sign(Main.LocalPlayer.Center.X - NPC.Center.X);
+
+                                drawData.AngledPerspective = Time <= 60 || NPC.velocity.Y < 0;
+                            }
+
                             if (jumpLanded)
                             {
                                 Time = -1;
@@ -324,6 +365,9 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                     //NPC.scale = MathHelper.Lerp(0.75f, 1.25f, MathF.Sin(Time * 0.05f) / 2f + 0.5f);
                     break;
                 case UnofficialRajahState.Flying:
+                    NPC.spriteDirection = NPC.direction = 1;
+                    drawData.AngledPerspective = false;
+
                     if (drawData.CurrentAnimation is not RajahAnimation_Idle_Fly)
                         drawData.Play<RajahAnimation_Idle_Fly>();
 
@@ -420,13 +464,17 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                     //NPC.noTileCollide = drawData.Flying = true;
                     //NPC.damage = 0;
 
+                    //drawData.AngledPerspective = true;
+                    //NPC.spriteDirection = -1;
+
+                    /*
                     if (Time % 60 == 0)
                     {
                         drawData.AngledPerspective = !drawData.AngledPerspective;                    
                         if (Time % 120 == 0)
                             NPC.spriteDirection = -NPC.spriteDirection;
                     }
-
+                    */
                     break;
             }
 
@@ -523,6 +571,9 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                                 NPC.velocity = Vector2.UnitY * -8;
                                 fallSpeed = 0f;
                                 AttackFlag = true;
+
+                                NPC.spriteDirection = NPC.direction = 1;
+                                drawData.AngledPerspective = false;
                             }
                         }
                     }
@@ -612,16 +663,37 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
         {
             int legFrame = (int)DrawData.CurrentLegs;
             int legOffset = RajahDrawSystem.LegOffsetsFromGround[legFrame < 0 ? 0 : legFrame];
+            bool angled = DrawData.AngledPerspective;
+
             Vector2 torsoPos = NPC.Center + new Vector2(1, legOffset + DrawData.TorsoYOffset - 6);
-            if (!right)
+
+            bool flipped = NPC.SpriteEffectDirection(true) == SpriteEffects.FlipHorizontally;
+            bool rightSide = right != flipped;
+            float sideRot = RajahDrawingUtils.GetArmRotation(DrawData, NPC, rightSide);
+
+            if (rightSide)
             {
-                Vector2 leftArmDrawPos = torsoPos + new Vector2(-31, -14).ModifyOffsetWithNPC(NPC);
-                return leftArmDrawPos + (-Vector2.UnitX).RotatedBy(MathHelper.Pi / 12f + NPC.rotation + DrawData.LeftArmRotation.ModifyRotationWithNPC(NPC)) * 68f;
+                Vector2 armOrigin = torsoPos + new Vector2(31, -14).ModifyOffsetWithNPC(NPC);
+                if (angled)
+                    armOrigin += new Vector2(-10, -4).ModifyOffsetWithNPC(NPC);
+
+                Vector2 toHand;
+                if (angled)
+                    toHand = Vector2.UnitX.RotatedBy(-MathHelper.Pi / 7f + sideRot) * 48f;
+                else
+                    toHand = Vector2.UnitX.RotatedBy(-MathHelper.Pi / 12f + sideRot) * 68f;
+
+                return armOrigin + toHand.ModifyOffsetWithNPC(NPC);
             }
             else
             {
-                Vector2 rightArmDrawPos = torsoPos + new Vector2(31, -14).ModifyOffsetWithNPC(NPC);
-                return rightArmDrawPos + Vector2.UnitX.RotatedBy(-MathHelper.Pi / 12f + NPC.rotation + DrawData.RightArmRotation.ModifyRotationWithNPC(NPC)) * 68f;
+                Vector2 armOrigin = torsoPos + new Vector2(-31, -14).ModifyOffsetWithNPC(NPC);
+                if (angled)
+                    armOrigin += new Vector2(8, 0).ModifyOffsetWithNPC(NPC);
+
+                Vector2 toHand = (-Vector2.UnitX).RotatedBy(MathHelper.Pi / 12f + sideRot) * 68f;
+
+                return armOrigin + toHand.ModifyOffsetWithNPC(NPC);
             }
         }
 

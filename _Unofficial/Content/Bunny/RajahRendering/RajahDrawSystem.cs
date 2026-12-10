@@ -1,11 +1,9 @@
-﻿using AAModClassic._Content.Bunny.__Hardmode.NPCs.__BossRajahRabbit;
-using AAModClassic.Utilities;
+﻿using AAModClassic.Utilities;
 using AAModClassic.Utilities.AbstractsLikeDigitalCircus.NPCs;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using ReLogic.Content;
 using System;
-using Terraria.GameContent;
 using Terraria.ModLoader;
 using static AAModClassic._Unofficial.Content.Bunny.RajahRendering.RajahDrawData;
 
@@ -93,8 +91,13 @@ namespace AAModClassic._Unofficial.Content.Bunny.RajahRendering
             if (CurrentAnimation != PreviousAnimation)
             {
                 npc.frameCounter = 0;
+
                 PrevLeftArmRot = LeftArmRotation;
                 PrevRightArmRot = RightArmRotation;
+                
+                PrevLeftEarRot = LeftEarRotation;
+                PrevRightEarRot = RightEarRotation;
+                
                 CurrentAnimation.OnEnter(ref this);
             }
 
@@ -155,11 +158,15 @@ namespace AAModClassic._Unofficial.Content.Bunny.RajahRendering
 
             if (time < 24)
             {
-                drawData.LeftArmRotation = drawData.PrevLeftArmRot.AngleLerp(goalLeftArm, time / 24f);
-                drawData.RightArmRotation = drawData.PrevRightArmRot.AngleLerp(goalRightArm, time / 24f);
+                float lerp = MathUtils.SineOutEasing(time / 24f);
+                drawData.LeftArmRotation = drawData.PrevLeftArmRot.AngleLerp(goalLeftArm, lerp);
+                drawData.RightArmRotation = drawData.PrevRightArmRot.AngleLerp(goalRightArm, lerp);
+
+                drawData.LeftEarRotation = drawData.PrevLeftEarRot.AngleLerp(goalLeftEar, lerp);
+                drawData.RightEarRotation = drawData.PrevRightEarRot.AngleLerp(goalRightEar, lerp);
             }
             else 
-            { 
+            {
                 drawData.LeftArmRotation = goalLeftArm; 
                 drawData.RightArmRotation = goalRightArm;
 
@@ -231,6 +238,12 @@ namespace AAModClassic._Unofficial.Content.Bunny.RajahRendering
             int wrappedTime = time % 8;
             if (wrappedTime == 0)
                 drawData.CurrentLegs = drawData.CurrentLegs == RajahLegs.StandingShort ? RajahLegs.StandingTall : RajahLegs.StandingShort;
+
+            float earRatio = time / 80f;
+            float goalLeftEar = MathF.Sin(earRatio * MathHelper.TwoPi) * MathHelper.PiOver4 / 30f;
+            float goalRightEar = MathF.Sin(earRatio * MathHelper.TwoPi) * -MathHelper.PiOver4 / 20f;
+            drawData.LeftEarRotation = goalLeftEar;
+            drawData.RightEarRotation = goalRightEar;
         }
     }
 
@@ -239,8 +252,12 @@ namespace AAModClassic._Unofficial.Content.Bunny.RajahRendering
         public override void Update(ref RajahDrawData drawData, NPC npc, int time)
         {
             float animationRatio = MathHelper.Clamp(time / (float)drawData.AnimationDuration, 0f, 1f);
-            drawData.LeftArmRotation = drawData.PrevLeftArmRot.AngleLerp(-MathHelper.PiOver4 / 5f, MathUtils.SineOutEasing(animationRatio));
-            drawData.RightArmRotation = drawData.PrevRightArmRot.AngleLerp(MathHelper.PiOver4 / 5f, MathUtils.SineOutEasing(animationRatio));
+            float ease = MathUtils.SineOutEasing(animationRatio);
+            drawData.LeftArmRotation = drawData.PrevLeftArmRot.AngleLerp(-MathHelper.PiOver4 / 5f, ease);
+            drawData.RightArmRotation = drawData.PrevRightArmRot.AngleLerp(MathHelper.PiOver4 / 5f, ease);
+
+            drawData.LeftEarRotation = drawData.PrevLeftEarRot.AngleLerp(MathHelper.Pi / 50f, ease);
+            drawData.RightEarRotation = drawData.PrevRightEarRot.AngleLerp(-MathHelper.Pi / 50f, ease);
 
             if (drawData.CurrentLegs > RajahLegs.Crouch && time % (drawData.AnimationDuration / 3) == 0)
                 drawData.CurrentLegs--;
@@ -260,6 +277,10 @@ namespace AAModClassic._Unofficial.Content.Bunny.RajahRendering
             drawData.LeftArmRotation = drawData.PrevLeftArmRot.AngleLerp(MathHelper.Pi / 7f, MathUtils.SineOutEasing(animationRatio));
             drawData.RightArmRotation = drawData.PrevRightArmRot.AngleLerp(-MathHelper.Pi / 7f, MathUtils.SineOutEasing(animationRatio));
 
+            float earAngle = npc.velocity.Y * 0.015f;
+            drawData.LeftEarRotation = drawData.LeftEarRotation.AngleLerp(earAngle, 0.1f);
+            drawData.RightEarRotation = drawData.RightEarRotation.AngleLerp(-earAngle, 0.1f);        
+
             drawData.TorsoYOffset = MathHelper.Lerp(6f, -2f, MathUtils.SineInEasing(animationRatio));
         }
     }
@@ -274,6 +295,10 @@ namespace AAModClassic._Unofficial.Content.Bunny.RajahRendering
             float lerp = MathHelper.Clamp(time / 12f, 0f, 1f);
             drawData.LeftArmRotation = drawData.PrevLeftArmRot.AngleLerp(MathHelper.Pi / 3f, MathUtils.SineOutEasing(lerp));
             drawData.RightArmRotation = drawData.PrevRightArmRot.AngleLerp(-MathHelper.Pi / 3f, MathUtils.SineOutEasing(lerp));
+
+            float earAngle = npc.velocity.Y * 0.015f;
+            drawData.LeftEarRotation = drawData.LeftEarRotation.AngleLerp(earAngle, 0.1f);
+            drawData.RightEarRotation = drawData.RightEarRotation.AngleLerp(-earAngle, 0.1f);
         }
     }
 
@@ -304,6 +329,9 @@ namespace AAModClassic._Unofficial.Content.Bunny.RajahRendering
                 float lerp = MathHelper.Clamp(time / 6f, 0f, 1f);
                 drawData.LeftArmRotation = drawData.PrevLeftArmRot.AngleLerp(-MathHelper.PiOver4 / 3f, MathUtils.SineOutEasing(lerp));
                 drawData.RightArmRotation = drawData.PrevRightArmRot.AngleLerp(MathHelper.PiOver4 / 3f, MathUtils.SineOutEasing(lerp));
+
+                drawData.LeftEarRotation = drawData.PrevLeftEarRot.AngleLerp(-MathHelper.Pi / 24f, MathUtils.SineOutEasing(animationRatio));
+                drawData.RightEarRotation = drawData.PrevRightEarRot.AngleLerp(MathHelper.Pi / 24f, MathUtils.SineOutEasing(animationRatio));
             }
             else if (time <= 20f)
             {
@@ -311,12 +339,20 @@ namespace AAModClassic._Unofficial.Content.Bunny.RajahRendering
                 drawData.TorsoYOffset = MathHelper.Lerp(6f, 0f, MathUtils.SineInOutEasing(animationRatio));
                 if (time == 15)
                     drawData.CurrentLegs = RajahLegs.StandingShort;
+
+                //drawData.LeftEarRotation = drawData.PrevLeftEarRot.AngleLerp(0, MathUtils.SineOutEasing(animationRatio));
+                //drawData.RightEarRotation = drawData.PrevRightEarRot.AngleLerp(0, MathUtils.SineOutEasing(animationRatio));
             }
             else
             {
                 npc.frameCounter = 0;
+
                 drawData.PrevLeftArmRot = drawData.LeftArmRotation;
                 drawData.PrevRightArmRot = drawData.RightArmRotation;
+
+                drawData.PrevLeftEarRot = drawData.LeftEarRotation;
+                drawData.PrevRightEarRot = drawData.RightEarRotation;
+
                 drawData.Play<RajahAnimation_Idle>();
             }
         }
@@ -342,6 +378,15 @@ namespace AAModClassic._Unofficial.Content.Bunny.RajahRendering
             return rotation;
         }
 
+        public static float GetArmRotation(in RajahDrawData data, NPC npc, bool isRight)
+        {
+            bool flipped = npc.SpriteEffectDirection(true) == SpriteEffects.FlipHorizontally;
+            if (!flipped)
+                return isRight ? data.RightArmRotation : data.LeftArmRotation;
+
+            return -(isRight ? data.LeftArmRotation : data.RightArmRotation);
+        }
+
         public static void DrawRajah(this SpriteBatch spriteBatch, IDrawRajah rajah, Vector2 screenPos, Color drawColor)
         {
             SpriteEffects effects = rajah.NPC.SpriteEffectDirection(true);
@@ -362,10 +407,6 @@ namespace AAModClassic._Unofficial.Content.Bunny.RajahRendering
             int legOffset = RajahDrawSystem.LegOffsetsFromGround[legFrame < 0 ? 0 : legFrame];
 
             int perspectiveFrame = rajah.DrawData.AngledPerspective ? 1 : 0;
-            
-            //Vector2 torsoPerspectiveOffset = rajah.DrawData.AngledPerspective ? new Vector2(-6, 0).ModifyOffsetWithNPC(rajah.NPC) : Vector2.Zero;
-            //Vector2 cloakPerspectiveOffset = rajah.DrawData.AngledPerspective ? new Vector2(0, -2).ModifyOffsetWithNPC(rajah.NPC) : Vector2.Zero;
-            //Vector2 headPerspectiveOffset = rajah.DrawData.AngledPerspective ? new Vector2(0, 2).ModifyOffsetWithNPC(rajah.NPC) : Vector2.Zero;
 
             Vector2 legsCenter = rajah.NPC.Bottom - Vector2.UnitY * ((RajahDrawSystem.Leg.Size().Y / 5f * (1f - legOriginYNorm)) - legOffset);
             Vector2 torsoPos = rajah.NPC.Center + new Vector2(1, legOffset + rajah.DrawData.TorsoYOffset - 6);
@@ -439,7 +480,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.RajahRendering
                 spriteBatch.Draw(RajahDrawSystem.Leg.Value, rightLegDrawPos, legRightFrame, drawColor, baseRotation + rajah.DrawData.RightLegRotation.ModifyRotationWithNPC(rajah.NPC), rightLegOrigin, rajah.NPC.scale, effects, 0);
             }
         }
-    
+
         private static void DrawArms(SpriteBatch spriteBatch, IDrawRajah rajah, Vector2 torsoPos, Vector2 screenPos, Color drawColor, bool drawLeft, bool drawRight)
         {
             SpriteEffects effects = rajah.NPC.SpriteEffectDirection(true);
@@ -448,26 +489,28 @@ namespace AAModClassic._Unofficial.Content.Bunny.RajahRendering
 
             if (drawLeft)
             {
-                Rectangle leftArmFrame = RajahDrawSystem.Arm.Frame(2, 2, 0, 1);
+                Rectangle leftArmFrame = RajahDrawSystem.Arm.Frame(2, 2, 0, effects == SpriteEffects.None ? 1 : 0);
                 Vector2 leftArmOrigin = leftArmFrame.Size() * new Vector2(effects == SpriteEffects.FlipHorizontally ? 0.05f : 0.95f, 0.705f);
                 Vector2 leftArmDrawPos = torsoPos + new Vector2(-31, -14).ModifyOffsetWithNPC(rajah.NPC) - screenPos;
                 if (rajah.DrawData.AngledPerspective)
                     leftArmDrawPos += new Vector2(8, 0).ModifyOffsetWithNPC(rajah.NPC);
                 SpriteEffects leftArmEffect = effects == SpriteEffects.FlipHorizontally ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
-                spriteBatch.Draw(RajahDrawSystem.Arm.Value, leftArmDrawPos, leftArmFrame, drawColor, baseRotation + rajah.DrawData.LeftArmRotation.ModifyRotationWithNPC(rajah.NPC), leftArmOrigin, rajah.NPC.scale, leftArmEffect, 0);
+                float leftRot = GetArmRotation(rajah.DrawData, rajah.NPC, false);
+                spriteBatch.Draw(RajahDrawSystem.Arm.Value, leftArmDrawPos, leftArmFrame, drawColor, baseRotation + leftRot.ModifyRotationWithNPC(rajah.NPC), leftArmOrigin, rajah.NPC.scale, leftArmEffect, 0);
             }
 
             if (drawRight)
             {
-                Rectangle rightArmFrame = RajahDrawSystem.Arm.Frame(2, 2, perspectiveFrame, 0);
+                Rectangle rightArmFrame = RajahDrawSystem.Arm.Frame(2, 2, perspectiveFrame, effects == SpriteEffects.None ? 0 : 1);
                 Vector2 rightArmOrigin = rightArmFrame.Size() * new Vector2(effects == SpriteEffects.FlipHorizontally ? 0.95f : 0.05f, 0.705f);
                 Vector2 rightArmDrawPos = torsoPos + new Vector2(31, -14).ModifyOffsetWithNPC(rajah.NPC) - screenPos;
                 if (rajah.DrawData.AngledPerspective)
                     rightArmDrawPos += new Vector2(-10, -4).ModifyOffsetWithNPC(rajah.NPC);
-                spriteBatch.Draw(RajahDrawSystem.Arm.Value, rightArmDrawPos, rightArmFrame, drawColor, baseRotation + rajah.DrawData.RightArmRotation.ModifyRotationWithNPC(rajah.NPC), rightArmOrigin, rajah.NPC.scale, effects, 0);
+                float rightRot = GetArmRotation(rajah.DrawData, rajah.NPC, true);
+                spriteBatch.Draw(RajahDrawSystem.Arm.Value, rightArmDrawPos, rightArmFrame, drawColor, baseRotation + rightRot.ModifyRotationWithNPC(rajah.NPC), rightArmOrigin, rajah.NPC.scale, effects, 0);
             }
         }
-    
+
         private static void DrawEars(SpriteBatch spriteBatch, IDrawRajah rajah, Vector2 headPos, Vector2 screenPos, Color drawColor, bool overHead)
         {
             SpriteEffects effects = rajah.NPC.SpriteEffectDirection(true);
