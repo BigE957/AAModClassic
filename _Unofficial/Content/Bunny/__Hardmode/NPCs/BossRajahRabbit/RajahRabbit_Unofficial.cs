@@ -129,7 +129,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                     }
                     else
                     {
-                        MyState = UnofficialRajahState.Grounded;
+                        MyState = UnofficialRajahState.Test; //UnofficialRajahState.Grounded;
                         drawData.Play<RajahAnimation_Idle>();
                         Time = -120;
                         Music = MusicManagementSystem.MusicSlots["Rajah"];
@@ -419,6 +419,17 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
 
                     //NPC.noTileCollide = drawData.Flying = true;
                     //NPC.damage = 0;
+
+                    drawData.AngledPerspective = true;
+                    //if (Time % 30 == 0)
+                    //    NPC.spriteDirection = -NPC.spriteDirection;
+
+                    if (Time == 60)
+                    {
+                        //drawData.AngledPerspective = !drawData.AngledPerspective;
+                        NPC.spriteDirection = -NPC.spriteDirection;
+                        Time = 0;
+                    }
 
                     break;
             }
