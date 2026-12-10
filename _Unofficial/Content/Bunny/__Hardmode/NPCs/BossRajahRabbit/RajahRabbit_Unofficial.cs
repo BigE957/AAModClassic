@@ -420,15 +420,11 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                     //NPC.noTileCollide = drawData.Flying = true;
                     //NPC.damage = 0;
 
-                    drawData.AngledPerspective = true;
-                    //if (Time % 30 == 0)
-                    //    NPC.spriteDirection = -NPC.spriteDirection;
-
-                    if (Time == 60)
+                    if (Time % 60 == 0)
                     {
-                        //drawData.AngledPerspective = !drawData.AngledPerspective;
-                        NPC.spriteDirection = -NPC.spriteDirection;
-                        Time = 0;
+                        drawData.AngledPerspective = !drawData.AngledPerspective;                    
+                        if (Time % 120 == 0)
+                            NPC.spriteDirection = -NPC.spriteDirection;
                     }
 
                     break;

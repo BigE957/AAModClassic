@@ -1,5 +1,4 @@
 ﻿using AAModClassic._Content.Bunny.__Hardmode.NPCs.__BossRajahRabbit;
-using AAModClassic._Content.Mire.World.Biomes;
 using AAModClassic.Utilities;
 using AAModClassic.Utilities.AbstractsLikeDigitalCircus.NPCs;
 using Microsoft.Xna.Framework;
@@ -9,13 +8,13 @@ using System;
 using Terraria.GameContent;
 using Terraria.ModLoader;
 using static AAModClassic._Unofficial.Content.Bunny.RajahRendering.RajahDrawData;
-using static Terraria.GameContent.Animations.IL_Actions.Sprites;
 
 namespace AAModClassic._Unofficial.Content.Bunny.RajahRendering
 {
     public class RajahDrawSystem : ModSystem
     {
         internal static Asset<Texture2D> Ears;
+        internal static Asset<Texture2D> HelicopterEars;
         internal static Asset<Texture2D> Head;
         internal static Asset<Texture2D> Torso;
         internal static Asset<Texture2D> Arm;
@@ -30,6 +29,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.RajahRendering
             {
                 string path = "AAModClassic/_Unofficial/Content/Bunny/RajahRendering/RajahRabbit_Unofficial_";
                 Ears = ModContent.Request<Texture2D>(path + "Ears");
+                HelicopterEars = ModContent.Request<Texture2D>(path + "Ears_Helicopter");
                 Head = ModContent.Request<Texture2D>(path + "Head");
                 Torso = ModContent.Request<Texture2D>(path + "Torso");
                 Arm = ModContent.Request<Texture2D>(path + "Arm");
@@ -49,6 +49,8 @@ namespace AAModClassic._Unofficial.Content.Bunny.RajahRendering
 
         public bool Flying;
         public int FlyingTime;
+        public float LeftEarRotation, PrevLeftEarRot;
+        public float RightEarRotation, PrevRightEarRot;
         public enum RajahFace
         {
             Default,
@@ -143,19 +145,26 @@ namespace AAModClassic._Unofficial.Content.Bunny.RajahRendering
     {
         public override void Update(ref RajahDrawData drawData, NPC npc, int time)
         {
-            float ratio = (time % 40) / 40f;
-            float goalLeft = MathF.Sin(ratio * MathHelper.TwoPi) * MathHelper.PiOver4 / 10f;
-            float goalRight = MathF.Sin(ratio * MathHelper.TwoPi) * -MathHelper.PiOver4 / 16f;
+            float armRatio = (time % 40) / 40f;
+            float goalLeftArm = MathF.Sin(armRatio * MathHelper.TwoPi) * MathHelper.PiOver4 / 10f;
+            float goalRightArm = MathF.Sin(armRatio * MathHelper.TwoPi) * -MathHelper.PiOver4 / 16f;
+
+            float earRatio = (time % 80) / 80f;
+            float goalLeftEar = MathF.Sin(earRatio * MathHelper.TwoPi) * MathHelper.PiOver4 / 30f;
+            float goalRightEar = MathF.Sin(earRatio * MathHelper.TwoPi) * -MathHelper.PiOver4 / 20f;
 
             if (time < 24)
             {
-                drawData.LeftArmRotation = drawData.PrevLeftArmRot.AngleLerp(goalLeft, time / 24f);
-                drawData.RightArmRotation = drawData.PrevRightArmRot.AngleLerp(goalRight, time / 24f);
+                drawData.LeftArmRotation = drawData.PrevLeftArmRot.AngleLerp(goalLeftArm, time / 24f);
+                drawData.RightArmRotation = drawData.PrevRightArmRot.AngleLerp(goalRightArm, time / 24f);
             }
             else 
             { 
-                drawData.LeftArmRotation = goalLeft; 
-                drawData.RightArmRotation = goalRight;
+                drawData.LeftArmRotation = goalLeftArm; 
+                drawData.RightArmRotation = goalRightArm;
+
+                drawData.LeftEarRotation = goalLeftEar;
+                drawData.RightEarRotation = goalRightEar;
             }
 
             if (time % 10 == 0)
@@ -337,21 +346,20 @@ namespace AAModClassic._Unofficial.Content.Bunny.RajahRendering
         {
             SpriteEffects effects = rajah.NPC.SpriteEffectDirection(true);
             float baseRotation = rajah.NPC.rotation;
-
-            /*
+        
             #region Base Sprite (Testing)
+            /*
             Texture2D tex = TextureAssets.Npc[ModContent.NPCType<RajahRabbit>()].Value;
-            Vector2 drawPos = rajah.NPC.Center + new Vector2(4, -16) - screenPos;
+            Vector2 drawPos = rajah.NPC.Center + new Vector2(1, -16) - screenPos;
             Rectangle frame = tex.Frame(4, 8);
             Vector2 origin = frame.Size() * 0.5f;
             spriteBatch.Draw(tex, drawPos, frame, Color.Lime, baseRotation, origin, rajah.NPC.scale, effects, 0);
-            #endregion
             */
+            #endregion       
 
             float legOriginYNorm = 0.25f;
             int legFrame = (int)rajah.DrawData.CurrentLegs;
             int legOffset = RajahDrawSystem.LegOffsetsFromGround[legFrame < 0 ? 0 : legFrame];
-
 
             int perspectiveFrame = rajah.DrawData.AngledPerspective ? 1 : 0;
             
@@ -369,7 +377,6 @@ namespace AAModClassic._Unofficial.Content.Bunny.RajahRendering
             Vector2 cloakBackOrigin = RajahDrawSystem.Cloak_Back.Size() * new Vector2(0.5f, 0.12f);
             float cloakRot = MathF.Sin(Main.GlobalTimeWrappedHourly * 2f) * -MathHelper.PiOver4 / 6f;
             spriteBatch.Draw(RajahDrawSystem.Cloak_Back.Value, cloakBackPos, null, drawColor, baseRotation + cloakRot, cloakBackOrigin, rajah.NPC.scale, effects, 0);
-
 
             DrawLegs(spriteBatch, rajah, legsCenter, screenPos, drawColor, true, perspectiveFrame == 0);
 
@@ -392,19 +399,13 @@ namespace AAModClassic._Unofficial.Content.Bunny.RajahRendering
             #region Head
             Vector2 headPos = torsoPos - (Vector2.UnitY * 54).ModifyOffsetWithNPC(rajah.NPC) - screenPos;
 
-            int flyingEarFrame = 0;
-            if (rajah.DrawData.Flying)
-            {
-                int helicopterFrameRate = 4;
-                flyingEarFrame = (rajah.DrawData.FlyingTime / helicopterFrameRate) % 4;
-            }
-            Rectangle earFrame = RajahDrawSystem.Ears.Frame(3, 4, rajah.DrawData.Flying ? 2 : perspectiveFrame, rajah.DrawData.Flying ? flyingEarFrame : 0);
-            Vector2 earOrigin = new(earFrame.Width / 2f, earFrame.Height + 8f);
-            spriteBatch.Draw(RajahDrawSystem.Ears.Value, headPos, earFrame, drawColor, baseRotation + rajah.DrawData.HeadRotation.ModifyRotationWithNPC(rajah.NPC), earOrigin, rajah.NPC.scale, effects, 0);
+            DrawEars(spriteBatch, rajah, headPos, screenPos, drawColor, false);
 
             Rectangle headFrame = RajahDrawSystem.Head.Frame(2, 3, perspectiveFrame, (int)rajah.DrawData.CurrentFace);
             Vector2 headOrigin = headFrame.Size() * new Vector2(0.5f, 0.58f);
             spriteBatch.Draw(RajahDrawSystem.Head.Value, headPos, headFrame, drawColor, baseRotation + rajah.DrawData.HeadRotation.ModifyRotationWithNPC(rajah.NPC), headOrigin, rajah.NPC.scale, effects, 0);
+
+            DrawEars(spriteBatch, rajah, headPos, screenPos, drawColor, true);
             #endregion
         }
 
@@ -464,6 +465,50 @@ namespace AAModClassic._Unofficial.Content.Bunny.RajahRendering
                 if (rajah.DrawData.AngledPerspective)
                     rightArmDrawPos += new Vector2(-10, -4).ModifyOffsetWithNPC(rajah.NPC);
                 spriteBatch.Draw(RajahDrawSystem.Arm.Value, rightArmDrawPos, rightArmFrame, drawColor, baseRotation + rajah.DrawData.RightArmRotation.ModifyRotationWithNPC(rajah.NPC), rightArmOrigin, rajah.NPC.scale, effects, 0);
+            }
+        }
+    
+        private static void DrawEars(SpriteBatch spriteBatch, IDrawRajah rajah, Vector2 headPos, Vector2 screenPos, Color drawColor, bool overHead)
+        {
+            SpriteEffects effects = rajah.NPC.SpriteEffectDirection(true);
+            float baseRotation = rajah.NPC.rotation + rajah.DrawData.HeadRotation.ModifyRotationWithNPC(rajah.NPC);
+            bool angledPerspective = rajah.DrawData.AngledPerspective;
+
+            if (rajah.DrawData.Flying)
+            {
+                if(!overHead)
+                {
+                    int helicopterFrameRate = 4;
+                    int flyingEarFrame = (rajah.DrawData.FlyingTime / helicopterFrameRate) % 4;
+                    Rectangle earFrame = RajahDrawSystem.HelicopterEars.Frame(1, 4, 0, flyingEarFrame);
+                    Vector2 earOrigin = new(earFrame.Width / 2f, earFrame.Height + 8f);
+                    spriteBatch.Draw(RajahDrawSystem.HelicopterEars.Value, headPos, earFrame, drawColor, baseRotation, earOrigin, rajah.NPC.scale, effects, 0);
+                }
+            }
+            else if(overHead && angledPerspective)
+            {
+                Rectangle earFrame = RajahDrawSystem.Ears.Frame(3, 1, 2);
+                Vector2 earOrigin = new(earFrame.Width / 2f, earFrame.Height + 4f);
+                Vector2 earOffset = new Vector2(7, -4).ModifyOffsetWithNPC(rajah.NPC);
+                spriteBatch.Draw(RajahDrawSystem.Ears.Value, headPos + earOffset, earFrame, drawColor, baseRotation + rajah.DrawData.RightEarRotation, earOrigin, rajah.NPC.scale, effects, 0);
+            }
+            else if(!overHead && angledPerspective)
+            {
+                Rectangle earFrame = RajahDrawSystem.Ears.Frame(3, 1, 1);
+                Vector2 earOrigin = new(earFrame.Width / 2f, earFrame.Height + 4f);
+                Vector2 earOffset = new Vector2(-9, 0).ModifyOffsetWithNPC(rajah.NPC);
+                spriteBatch.Draw(RajahDrawSystem.Ears.Value, headPos + earOffset, earFrame, drawColor, baseRotation + rajah.DrawData.LeftEarRotation, earOrigin, rajah.NPC.scale, effects, 0);
+            }
+            else if (!overHead && !angledPerspective)
+            {
+                Rectangle earFrame = RajahDrawSystem.Ears.Frame(3, 1, 0);
+                Vector2 earOrigin = new(earFrame.Width / 2f, earFrame.Height + 4f);
+                Vector2 earOffset = new Vector2(13, -4).ModifyOffsetWithNPC(rajah.NPC);
+                spriteBatch.Draw(RajahDrawSystem.Ears.Value, headPos + earOffset, earFrame, drawColor, baseRotation + rajah.DrawData.RightEarRotation, earOrigin, rajah.NPC.scale, effects, 0);
+
+                earOffset = new Vector2(-13, -4).ModifyOffsetWithNPC(rajah.NPC);
+                SpriteEffects leftEarEffect = effects == SpriteEffects.None ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
+                spriteBatch.Draw(RajahDrawSystem.Ears.Value, headPos + earOffset, earFrame, drawColor, baseRotation + rajah.DrawData.LeftEarRotation, earOrigin, rajah.NPC.scale, leftEarEffect, 0);
             }
         }
     }
