@@ -115,7 +115,10 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                     if(Behavior == PunisherType.Aerial && Time >= 30f && Time < (SwingTime - 30) && Time % 4 == 0)
                     {
                         int type = ModContent.ProjectileType<RajahRabbit_Unofficial_Carrot>();
-                        Projectile.NewProjectile(Projectile.GetSource_FromThis(), Projectile.Center, Projectile.rotation.ToRotationVector2().RotatedBy(MathHelper.PiOver4 / 2f * MathF.Sign(spinSpeed)) * 12f, type, Projectile.damage, Projectile.knockBack, -1, 0f, 0.01f);
+                        Vector2 dir = Projectile.rotation.ToRotationVector2();
+                        if(MathF.Sign(spinSpeed) == -1)
+                            dir = dir.RotatedBy(-MathHelper.Pi);
+                        Projectile.NewProjectile(Projectile.GetSource_FromThis(), Projectile.Center, dir * 12f, type, Projectile.damage, Projectile.knockBack, -1, 0f, 0.01f * MathF.Sign(spinSpeed));
                     }
 
                     if (Time > SwingTime)
