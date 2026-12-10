@@ -158,9 +158,12 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                             if (!AttackFlag)
                             {
                                 if (Time <= 60)
+                                {
                                     NPC.spriteDirection = NPC.direction = MathF.Sign(Main.LocalPlayer.Center.X - NPC.Center.X);
-
-                                drawData.AngledPerspective = Time <= 60 || NPC.velocity.Y < 0;
+                                    drawData.AngledPerspective = true;
+                                }
+                                else if (drawData.AngledPerspective)
+                                    drawData.AngledPerspective = MathF.Abs(Main.LocalPlayer.Center.X - NPC.Center.X) > 180;
                             }
 
                             if (jumpLanded)
@@ -335,13 +338,13 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                             goal = Main.LocalPlayer.Center + Vector2.UnitX * MathF.Sign(Main.LocalPlayer.Center.X - NPC.Center.X) * 48f;
                             JumpBehavior(goal, 1f, 24f, false, out jumpLanded);
 
-                            if (SubAttackCounter <= 0)
+                            if (SubAttackCounter <= 0 && Time <= 60)
                             {
-                                if (Time <= 60)
-                                    NPC.spriteDirection = NPC.direction = MathF.Sign(Main.LocalPlayer.Center.X - NPC.Center.X);
-
-                                drawData.AngledPerspective = Time <= 60 || NPC.velocity.Y < 0;
+                                NPC.spriteDirection = NPC.direction = MathF.Sign(Main.LocalPlayer.Center.X - NPC.Center.X);
+                                drawData.AngledPerspective = true;
                             }
+                            else if (drawData.AngledPerspective)
+                                drawData.AngledPerspective = MathF.Abs(Main.LocalPlayer.Center.X - NPC.Center.X) > 180;
 
                             if (jumpLanded)
                             {
