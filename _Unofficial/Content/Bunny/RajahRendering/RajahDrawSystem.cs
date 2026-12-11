@@ -69,6 +69,8 @@ namespace AAModClassic._Unofficial.Content.Bunny.RajahRendering
         public float RightArmRotation, PrevRightArmRot;
 
         public float TorsoYOffset;
+        public float CloakRotation;
+        public float CloakAngularVelocity, PrevCloakAngularVel;
 
         public enum RajahLegs
         {
@@ -117,6 +119,17 @@ namespace AAModClassic._Unofficial.Content.Bunny.RajahRendering
                 CurrentFace = RajahFace.Default;
 
             CurrentAnimation.Update(ref this, npc, (int)npc.frameCounter);
+
+            float accelX = npc.velocity.X - PrevCloakAngularVel;
+            PrevCloakAngularVel = MathHelper.Lerp(PrevCloakAngularVel, npc.velocity.X, 0.2f);
+
+            float speedGate = 1f - MathHelper.Clamp(MathF.Abs(npc.velocity.X) / 1.5f, 0f, 1f);
+            float sway = MathF.Sin(Main.GlobalTimeWrappedHourly * 2f) * -MathHelper.PiOver4 / 12f * speedGate;
+            float target = npc.velocity.X * 0.025f + sway;
+
+            CloakAngularVelocity += (target - CloakRotation) * 0.02f - CloakAngularVelocity * 0.17f + accelX * 0.0025f;
+            CloakRotation += CloakAngularVelocity;
+            CloakRotation = MathHelper.Clamp(CloakRotation, -0.6f, 0.6f);
 
             PreviousAnimation = CurrentAnimation;
             npc.frameCounter++;
@@ -415,9 +428,9 @@ namespace AAModClassic._Unofficial.Content.Bunny.RajahRendering
             //Texture2D testCircle = ModContent.Request<Texture2D>("AAModClassic/Utilities/Metaballs/BasicCircle").Value;
 
             Vector2 cloakBackPos = torsoPos - (Vector2.UnitY * 10).ModifyOffsetWithNPC(rajah.NPC) - screenPos;
-            Vector2 cloakBackOrigin = RajahDrawSystem.Cloak_Back.Size() * new Vector2(0.5f, 0.12f);
-            float cloakRot = MathF.Sin(Main.GlobalTimeWrappedHourly * 2f) * -MathHelper.PiOver4 / 6f;
-            spriteBatch.Draw(RajahDrawSystem.Cloak_Back.Value, cloakBackPos, null, drawColor, baseRotation + cloakRot, cloakBackOrigin, rajah.NPC.scale, effects, 0);
+            Rectangle cloakBackFrame = RajahDrawSystem.Cloak_Back.Frame(2, 1, perspectiveFrame);
+            Vector2 cloakBackOrigin = cloakBackFrame.Size() * new Vector2(0.5f, 0.12f);
+            spriteBatch.Draw(RajahDrawSystem.Cloak_Back.Value, cloakBackPos, cloakBackFrame, drawColor, baseRotation + rajah.DrawData.CloakRotation, cloakBackOrigin, rajah.NPC.scale, effects, 0);
 
             DrawLegs(spriteBatch, rajah, legsCenter, screenPos, drawColor, true, perspectiveFrame == 0);
 
