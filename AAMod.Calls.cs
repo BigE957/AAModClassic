@@ -160,12 +160,16 @@ namespace AAModClassic
         }
 
         [ModCall]
-        private static bool WorldType_Removed() => WorldTypeSystem.IsWorldOptionEnabled(AAWorldOption.Removed);
+        private static bool IsWorldFeatureEnabled(string id) => AAWorldFeatures.TryGet(id, out var feature) && feature.IsEnabled;
+
+        // Depricated Daniels
+        [ModCall]
+        private static bool WorldType_Removed() => false;// WorldTypeSystem.IsWorldOptionEnabled(AAWorldOption.Removed);
 
         [ModCall]
-        private static bool WorldType_Unreleased() => WorldTypeSystem.IsWorldOptionEnabled(AAWorldOption.Unreleased);
+        private static bool WorldType_Unreleased() => false;// WorldTypeSystem.IsWorldOptionEnabled(AAWorldOption.Unreleased);
 
         [ModCall]
-        private static bool WorldType_Unofficial() => WorldTypeSystem.IsWorldOptionEnabled(AAWorldOption.Unofficial);
+        private static bool WorldType_Unofficial() => false;// WorldTypeSystem.IsWorldOptionEnabled(AAWorldOption.Unofficial);
     }
 }

@@ -1,0 +1,183 @@
+Common: {
+	RequiresFormat: Requires: {0}
+	Save: Save
+	Cancel: Cancel
+	On: On
+	Off: Off
+	NoResults: All options have been filtered!
+
+	Removed: {
+		Title: Removed
+		Description: Experience removed content from older versions of Ancients Awakened.
+	}
+
+	Unreleased: {
+		Title: Unreleased
+		Description: Experience never-before seen content from in-dev builds.
+	}
+
+	Unofficial: {
+		Title: Unofficial
+		Description: Enjoy a smoother experience with improvements and new additions.
+	}
+
+	Custom: {
+		Title: Custom
+		Description: Pick and choose which features you want in your playthrough.
+	}
+}
+
+Categories: {
+	Generation: Generation
+	Bosses: Bosses
+	Items: Items
+	Visuals: Visuals
+	Misc: Misc
+}
+
+AnkhItems: {
+	Title: Ankh Items
+	Description: TODO
+}
+
+TechnoTruffle: {
+	Title: Techno Truffle
+	Description: TODO
+}
+
+SiegeMechs: {
+	Title: Siege Mechs
+	Description: TODO
+}
+
+RadiumStarsSky: {
+	Title: Radium Stars Sky
+	Description: TODO
+}
+
+// Unreleased
+BiomeFoliage: {
+	Title: Biome Foliage
+	Description: TODO
+}
+
+RedMushroomBiomeGeneration: {
+	Title: Red Mushroom Biome Generation
+	Description: TODO
+}
+
+TheParthenan: {
+	Title: The Parthenan
+	Description: TODO
+}
+
+ThePit: {
+	Title: The Pit
+	Description: TODO
+}
+
+DisableTerrarium: {
+	Title: Disable Terrarium
+	Description: TODO
+}
+
+LostKeep: {
+	Title: Lost Keep
+	Description: TODO
+}
+
+AnubisRework: {
+	Title: Anubis Rework
+	Description: TODO
+}
+
+AthenaAwakenedSky: {
+	Title: Athena Awakened Sky
+	Description: TODO
+}
+
+InfinityZero: {
+	Title: Infinity Zero
+	Description: TODO
+}
+
+SoulOfCthulhu: {
+	Title: Soul of Cthulhu
+	Description: TODO
+}
+
+// Unofficial
+DialogueOverhaul: {
+	Title: Dialogue Overhaul
+	Description: TODO
+}
+
+LegendscribeOverhaul: {
+	Title: Legendscribe Overhaul
+	Description: TODO
+}
+
+SunkenShipOverhaul: {
+	Title: Sunken Ship Overhaul
+	Description: TODO
+}
+
+BossVisualImprovements: {
+	Title: Boss Visual Improvements
+	Description: TODO
+}
+
+BossFightAdjustments: {
+	Title: Boss Fight Adjustments
+	Description: TODO
+}
+
+BossSummoningImprovements: {
+	Title: Boss Summoning Improvements
+	Description: TODO
+}
+
+CodeMagnetRework: {
+	Title: Code Magnet Rework
+	Description: TODO
+}
+
+ImprovedGenerationLocations: {
+	Title: Improved Generation Locations
+	Description: TODO
+}
+
+DelayLargeLetterArrival: {
+	Title: Delay Large Letter Arrival
+	Description: TODO
+}
+
+FlailReworks: {
+	Title: Flail Reworks
+	Description: TODO
+}
+
+SummonEquipImprovements: {
+	Title: Summon Equip Improvements
+	Description: TODO
+}
+
+ImprovedFireProjectiles: {
+	Title: Improved Fire Projectiles
+	Description: TODO
+}
+
+BalanceAdjustments: {
+	Title: Balance Adjustments
+	Description: TODO
+}
+
+ImprovedReadability: {
+	Title: Improved Readability
+	Description: TODO
+}
+
+MiscellaneousFeatures: {
+	Title: Miscellaneous Features
+	Description: TODO
+}

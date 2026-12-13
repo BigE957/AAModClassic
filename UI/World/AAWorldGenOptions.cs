@@ -1,9 +1,11 @@
 ﻿using AAModClassic._Content.Chaos._PostMoonlord.Items._BossShenDoragon.BossStandard;
 using AAModClassic._Content.Inferno._PostMoonlord.Items._BossAkuma.BossStandard;
 using AAModClassic._Content.Mire._PostMoonlord.NPCs.__BossYamata;
+using AAModClassic._Content.Void._PostMoonlord.Items._BossZero.BossStandard;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using ReLogic.Content;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Terraria.Audio;
@@ -22,119 +24,129 @@ namespace AAModClassic.UI.World
     {
         Removed,
         Unreleased,
-        Unofficial
+        Unofficial,
+        Custom
     }
 
     public class WorldTypeSystem : ModSystem
     {
-        private static readonly HashSet<AAWorldOption> enabledOptions = [AAWorldOption.Removed, AAWorldOption.Unreleased, AAWorldOption.Unofficial];
-        public static bool IsWorldOptionEnabled(AAWorldOption option) => enabledOptions.Contains(option);
+        private static readonly HashSet<AAWorldOption> selectedWorldTypes = []; 
+        private static readonly HashSet<string> enabledOptions = [];
+        private static HashSet<string> customPicks;
+        internal static bool IsFeatureEnabled(AAWorldFeature f) => enabledOptions.Contains(f.Id) && f.Requires.All(IsFeatureEnabled);
+
+        //public static bool IsWorldOptionEnabled(string id) => AAWorldFeatures.TryGet(id, out var f) && IsFeatureEnabled(f);
+        public static bool IsWorldOptionEnabled(AAWorldOption option) => true;
+
         private static ModGroupOptionButton<AAWorldOption>[] _aaWorldTypeButtons;
 
         public override void Load()
         {
-            On_Main.UpdateUIStates += ModifyWorldGenMenu;
+            On_UIWorldCreation.BuildPage += ModifyWorldGenMenu;
+            On_UIWorldCreation.FinishCreatingWorld += CommitCreationSelection;
         }
 
-        public override void SaveWorldData(TagCompound tag)
-        {
-            tag.Add("RemovedContentEnabled", enabledOptions.Contains(AAWorldOption.Removed));
-            tag.Add("UnreleasedContentEnabled", enabledOptions.Contains(AAWorldOption.Unreleased));
-            tag.Add("UnofficialContentEnabled", enabledOptions.Contains(AAWorldOption.Unofficial));
-        }
+        public override void SaveWorldData(TagCompound tag) => tag["EnabledOptions"] = enabledOptions.ToList();
 
         public override void LoadWorldData(TagCompound tag)
         {
             enabledOptions.Clear();
-            if (tag.Get<bool>("RemovedContentEnabled"))
-                enabledOptions.Add(AAWorldOption.Removed);
-            if (tag.Get<bool>("UnreleasedContentEnabled"))
-                enabledOptions.Add(AAWorldOption.Unreleased);
-            if (tag.Get<bool>("UnofficialContentEnabled"))
-                enabledOptions.Add(AAWorldOption.Unofficial);
+
+            //Don't fuck over old worlds
+            if (tag.GetBool("RemovedContentEnabled")) 
+                AAWorldFeatures.AddLegacyGroup(enabledOptions, AAWorldOption.Removed);
+            if (tag.GetBool("UnreleasedContentEnabled")) 
+                AAWorldFeatures.AddLegacyGroup(enabledOptions, AAWorldOption.Unreleased);
+            if (tag.GetBool("UnofficialContentEnabled")) 
+            { 
+                AAWorldFeatures.AddLegacyGroup(enabledOptions, AAWorldOption.Unofficial);
+                enabledOptions.Remove("DisableTerrarium");
+            }
+
+            if (tag.TryGet<IList<string>>("EnabledOptions", out var list))
+            {
+                foreach (var option in list)
+                    enabledOptions.Add(option);
+            }
         }
 
-        private static bool perviousStateWorldCreation = false;
-
-        private void ModifyWorldGenMenu(On_Main.orig_UpdateUIStates orig, GameTime gameTime)
+        private void ModifyWorldGenMenu(On_UIWorldCreation.orig_BuildPage orig, UIWorldCreation self)
         {
-            orig(gameTime);
+            orig(self);
 
-            if (Main.MenuUI.CurrentState is UIWorldCreation worldCreation)
+            customPicks = null;
+
+            UIElement baseElement = self.Children.First();
+            UIElement[] baseChildren = baseElement.Children.ToArray();
+            UIPanel worldGenPanel = (UIPanel)baseChildren[0];
+
+            selectedWorldTypes.Clear();
+            selectedWorldTypes.Add(AAWorldOption.Removed);
+            selectedWorldTypes.Add(AAWorldOption.Unreleased);
+            selectedWorldTypes.Add(AAWorldOption.Unofficial);
+
+            UITextPanel<LocalizedText> backButton = (UITextPanel<LocalizedText>)baseChildren[1];
+            UITextPanel<LocalizedText> createButton = (UITextPanel<LocalizedText>)baseChildren[2];
+            UIElement infoRack = worldGenPanel.Children.First().Children.First();
+            UIText optionDesc = (UIText)infoRack.Children.First(e => e is UISlicedImage).Children.First();
+
+            float defaultPanelHeight = worldGenPanel.Height.Pixels;//298f;
+            float defaultButtonTop = -45;
+            worldGenPanel.Height = worldGenPanel.MaxHeight = StyleDimension.FromPixels(defaultPanelHeight + 48);
+            backButton.Top = StyleDimension.FromPixels(defaultButtonTop + 48);
+            createButton.Top = StyleDimension.FromPixels(defaultButtonTop + 48);
+
+            UIHorizontalSeparator element = new()
             {
-                if (perviousStateWorldCreation)
-                    return;
+                Width = StyleDimension.FromPercent(1f),
+                Top = StyleDimension.FromPixels(worldGenPanel.Height.Pixels - 20f - 48f),
+                Color = Color.Lerp(Color.White, new Color(63, 65, 151, 255), 0.85f) * 0.9f
+            };
 
-                UIElement baseElement = worldCreation.Children.First();
-                UIElement[] baseChildren = baseElement.Children.ToArray();
-                UIPanel worldGenPanel = (UIPanel)baseChildren[0];
+            infoRack.Append(element);
 
-                perviousStateWorldCreation = true;
-                enabledOptions.Clear();
-                enabledOptions.Add(AAWorldOption.Removed);
-                enabledOptions.Add(AAWorldOption.Unreleased);
-                enabledOptions.Add(AAWorldOption.Unofficial);
-
-                UITextPanel<LocalizedText> backButton = (UITextPanel<LocalizedText>)baseChildren[1];
-                UITextPanel<LocalizedText> createButton = (UITextPanel<LocalizedText>)baseChildren[2];
-                UIElement infoRack = worldGenPanel.Children.First().Children.First();
-                UIText optionDesc = (UIText)infoRack.Children.First(e => e is UISlicedImage).Children.First();
-
-                float defaultPanelHeight = worldGenPanel.Height.Pixels;//298f;
-                float defaultButtonTop = -45;
-                worldGenPanel.Height = worldGenPanel.MaxHeight = StyleDimension.FromPixels(defaultPanelHeight + 48);
-                backButton.Top = StyleDimension.FromPixels(defaultButtonTop + 48);
-                createButton.Top = StyleDimension.FromPixels(defaultButtonTop + 48);
-
-                UIHorizontalSeparator element = new()
-                {
-                    Width = StyleDimension.FromPercent(1f),
-                    Top = StyleDimension.FromPixels(worldGenPanel.Height.Pixels - 20f - 48f),
-                    Color = Color.Lerp(Color.White, new Color(63, 65, 151, 255), 0.85f) * 0.9f
-                };
-
-                infoRack.Append(element);
-
-                AddAAWorldOptions(worldCreation, optionDesc, infoRack, worldGenPanel.Height.Pixels - 20f - 48f - 40, ClickAAWorldTypeOption, "AAWorldType", 1f);
-            }
-            else if (Main.MenuUI.CurrentState is UIWorldSelect)
-                perviousStateWorldCreation = false;
+            AddAAWorldOptions(self, optionDesc, infoRack, worldGenPanel.Height.Pixels - 20f - 48f - 40, ClickAAWorldTypeOption, "AAWorldType", 1f);
         }
 
         private static void AddAAWorldOptions(UIWorldCreation worldCreation, UIText desc, UIElement container, float accumualtedHeight, MouseEvent clickEvent, string tagGroup, float usableWidthPercent)
         {
-            AAWorldOption[] array = [
+            AAWorldOption[] options = [
                 AAWorldOption.Removed,
                 AAWorldOption.Unreleased,
                 AAWorldOption.Unofficial,
+                AAWorldOption.Custom
             ];
 
-            LocalizedText[] array2 = new LocalizedText[3] {
-                Language.GetText("Mods.AAModClassic.UI.Removed.Title"),
-                Language.GetText("Mods.AAModClassic.UI.Unreleased.Title"),
-                Language.GetText("Mods.AAModClassic.UI.Unofficial.Title")
-            };
+            LocalizedText[] titles = [
+                Language.GetText("Mods.AAModClassic.UI.WorldToggles.Common.Removed.Title"),
+                Language.GetText("Mods.AAModClassic.UI.WorldToggles.Common.Unreleased.Title"),
+                Language.GetText("Mods.AAModClassic.UI.WorldToggles.Common.Unofficial.Title"),
+                Language.GetText("Mods.AAModClassic.UI.WorldToggles.Common.Custom.Title")
+            ];
 
-            LocalizedText[] array3 = new LocalizedText[3] {
-                Language.GetText("Mods.AAModClassic.UI.Removed.Description"),
-                Language.GetText("Mods.AAModClassic.UI.Unreleased.Description"),
-                Language.GetText("Mods.AAModClassic.UI.Unofficial.Description")
-            };
+            LocalizedText[] descriptions = [
+                Language.GetText("Mods.AAModClassic.UI.WorldToggles.Common.Removed.Description"),
+                Language.GetText("Mods.AAModClassic.UI.WorldToggles.Common.Unreleased.Description"),
+                Language.GetText("Mods.AAModClassic.UI.WorldToggles.Common.Unofficial.Description"),
+                Language.GetText("Mods.AAModClassic.UI.WorldToggles.Common.Custom.Description")
+            ];
 
-            Color[] array4 = new Color[3] {
+            Color[] textColors = [
                 Color.DeepSkyBlue,
                 Color.Violet,
-                Color.OrangeRed
-            };
+                Color.OrangeRed,
+                Color.Red
+            ];
 
-            string[] array5 = new string[3] {
+            string[] texturePathes = [
                 ModContent.GetInstance<YamataHead>().BossHeadTexture,
                 ModContent.GetInstance<ShenDoragonAMask>().Texture,
                 ModContent.GetInstance<AkumaMask>().Texture,
-            };
+                ModContent.GetInstance<ZeroMask>().Texture,
+            ];
 
-            ModGroupOptionButton<AAWorldOption>[] array6 = new ModGroupOptionButton<AAWorldOption>[array.Length];
-            for (int i = 0; i < array6.Length; i++)
+            ModGroupOptionButton<AAWorldOption>[] buttons = new ModGroupOptionButton<AAWorldOption>[options.Length];
+            for (int i = 0; i < buttons.Length; i++)
             {
                 Vector2 iconOffset = i switch
                 {
@@ -143,34 +155,67 @@ namespace AAModClassic.UI.World
                     _ => new Vector2(4, 2)
                 };
 
-                ModGroupOptionButton<AAWorldOption> groupOptionButton = new ModGroupOptionButton<AAWorldOption>(array[i], array2[i], array3[i], array4[i], array5[i], 1f, 1f, 16f, iconOffset);
-                groupOptionButton.Width = StyleDimension.FromPixelsAndPercent(-4 * (array6.Length - 1), 1f / (float)array6.Length * usableWidthPercent);
-                groupOptionButton.Left = StyleDimension.FromPercent(1f - usableWidthPercent);
-                groupOptionButton.HAlign = (float)i / (float)(array6.Length - 1);
+                ModGroupOptionButton<AAWorldOption> groupOptionButton = new(options[i], titles[i], descriptions[i], textColors[i], texturePathes[i], 1f, 1f, 10f, iconOffset)
+                {
+                    Width = StyleDimension.FromPixelsAndPercent(-1 * (buttons.Length - 1), 1f / (float)buttons.Length * usableWidthPercent),
+                    Left = StyleDimension.FromPercent(1f - usableWidthPercent),
+                    HAlign = (float)i / (buttons.Length - 1)
+                };
                 groupOptionButton.Top.Set(accumualtedHeight, 0f);
                 groupOptionButton.OnLeftMouseDown += clickEvent;
                 groupOptionButton.OnMouseOver += (_, _) => desc.SetText(groupOptionButton.Description);
                 groupOptionButton.OnMouseOut += worldCreation.ClearOptionDescription;
                 groupOptionButton.SetSnapPoint(tagGroup, i);
+                groupOptionButton.SetCurrentOptions(selectedWorldTypes);
                 container.Append(groupOptionButton);
-                array6[i] = groupOptionButton;
+                buttons[i] = groupOptionButton;
             }
 
-            _aaWorldTypeButtons = array6;
+            _aaWorldTypeButtons = buttons;
         }
 
         private void ClickAAWorldTypeOption(UIMouseEvent evt, UIElement listeningElement)
         {
-            ModGroupOptionButton<AAWorldOption> groupOptionButton = (ModGroupOptionButton<AAWorldOption>)listeningElement;
-            AAWorldOption option = groupOptionButton.OptionValue;
-            if (!enabledOptions.Remove(option))
-                enabledOptions.Add(option);
+            var option = ((ModGroupOptionButton<AAWorldOption>)listeningElement).OptionValue;
 
-            ModGroupOptionButton<AAWorldOption>[] optionButtons = _aaWorldTypeButtons;
-            for (int i = 0; i < optionButtons.Length; i++)
+            if (option == AAWorldOption.Custom)
             {
-                optionButtons[i].SetCurrentOptions(enabledOptions);
+                OpenCustomMenu();
+                return;
             }
+
+            selectedWorldTypes.Remove(AAWorldOption.Custom);
+            customPicks = null;
+
+            if (!selectedWorldTypes.Remove(option))
+                selectedWorldTypes.Add(option);
+
+            RefreshButtons();
+        }
+
+        private static void OpenCustomMenu()
+        {
+            HashSet<string> start = customPicks ?? AAWorldFeatures.ResolveCreationSelection(selectedWorldTypes, []);
+            Main.MenuUI.SetState(new UIWorldFeatureSelect(Main.MenuUI.CurrentState, start, picks =>
+            {
+                customPicks = picks;
+                selectedWorldTypes.Clear();
+                selectedWorldTypes.Add(AAWorldOption.Custom);
+                RefreshButtons();
+            }));
+        }
+
+        private static void RefreshButtons()
+        {
+            foreach (var button in _aaWorldTypeButtons)
+                button.SetCurrentOptions(selectedWorldTypes);
+        }
+
+        private static void CommitCreationSelection(On_UIWorldCreation.orig_FinishCreatingWorld orig, UIWorldCreation self)
+        {
+            enabledOptions.Clear();
+            enabledOptions.UnionWith(AAWorldFeatures.ResolveCreationSelection(selectedWorldTypes, customPicks ?? []));
+            orig(self);
         }
     }
 
@@ -216,7 +261,7 @@ namespace AAModClassic.UI.World
         {
             _iconOffset = iconOffset ?? Vector2.Zero;
             _borderColor = Color.White;
-            _currentOptions = [option];
+            _currentOptions = [];
             _myOption = option;
             Description = description;
             Width = StyleDimension.FromPixels(44f);
@@ -346,5 +391,4 @@ namespace AAModClassic.UI.World
             _borderColor = color;
         }
     }
-
 }

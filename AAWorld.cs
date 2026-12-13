@@ -1424,12 +1424,13 @@ namespace AAModClassic
                 if (Main.netMode != NetmodeID.MultiplayerClient)
                 {
                     BaseUtility.Chat(Language.GetTextValue("Mods.AAModClassic.Common.downedAllAncientsInfo1"), Color.DarkMagenta.R, Color.DarkMagenta.G, Color.DarkMagenta.B);
-                    if (WorldTypeSystem.IsWorldOptionEnabled(AAWorldOption.Unreleased))
-                    {
-                        // im removing this one bcuz its for iz who isnt post-ancients hes post-zero specifically
-                        //Main.NewText("You feel as if you are being watched by something...malicious...", new Color(158, 3, 32));
+
+                    // im removing this one bcuz its for iz who isnt post-ancients hes post-zero specifically
+                    //if (WorldTypeSystem.IsWorldOptionEnabled("InfinityZero"))
+                    //  Main.NewText("You feel as if you are being watched by something...malicious...", new Color(158, 3, 32));
+
+                    if (AAWorldFeatures.SoulOfCthulhu.IsEnabled)
                         BaseUtility.Chat(Language.GetTextValue("Mods.AAModClassic.Common.downedAllAncientsInfo2"), Color.Cyan);
-                    }
                 }
             }
 
@@ -1634,8 +1635,9 @@ namespace AAModClassic
 
         private static void ReserveTerrarium(GenerationProgress progress)
         {
-            if (WorldTypeSystem.IsWorldOptionEnabled(AAWorldOption.Unreleased) && !WorldTypeSystem.IsWorldOptionEnabled(AAWorldOption.Unofficial))
+            if (AAWorldFeatures.DisableTerrarium.IsEnabled)
                 return;
+
             progress.Message = Language.GetTextValue("Mods.AAModClassic.Common.AAWorldBuildTerrarium");
             Point origin = new((int)(Main.maxTilesX * 0.5f), (int)(Main.maxTilesY * 0.5f));
 
@@ -1657,8 +1659,9 @@ namespace AAModClassic
 
         private static void Terrarium(GenerationProgress progress)
         {
-            if (WorldTypeSystem.IsWorldOptionEnabled(AAWorldOption.Unreleased) && !WorldTypeSystem.IsWorldOptionEnabled(AAWorldOption.Unofficial))
+            if (AAWorldFeatures.DisableTerrarium.IsEnabled)
                 return;
+
             progress.Message = Language.GetTextValue("Mods.AAModClassic.Common.AAWorldBuildTerrarium");
 
             new TerrariumGeneration().Place(terrariumCenter, GenVars.structures);
@@ -1678,8 +1681,9 @@ namespace AAModClassic
 
         private static void LostKeep(GenerationProgress progress)
         {
-            if (!WorldTypeSystem.IsWorldOptionEnabled(AAWorldOption.Unreleased))
+            if (!AAWorldFeatures.LostKeep.IsEnabled)
                 return;
+
             progress.Message = Language.GetTextValue("Mods.AAModClassic.Common.AAWorldBuildLostKeep");
 
             new LostKeepGeneration().Place(AAWorld_Unreleased.lostKeepOrigin, GenVars.structures);
@@ -1689,7 +1693,7 @@ namespace AAModClassic
         {
             progress.Message = Language.GetTextValue("Mods.AAModClassic.Common.AAWorldBuildAcropolis");
             int height = 100;
-            if (WorldTypeSystem.IsWorldOptionEnabled(AAWorldOption.Unofficial))
+            if (AAWorldFeatures.ImprovedGenerationLocations.IsEnabled)
                 height = WorldGenUtils.GetWorldSize() == 1 ? 40 : ModLoader.HasMod("Remnants") ? 75 : 100;
             Point origin = new((int)(Main.maxTilesX * 0.65f), height);
             AcropolisGeneration biome = new();
@@ -1700,7 +1704,7 @@ namespace AAModClassic
         {
             progress.Message = Language.GetTextValue("Mods.AAModClassic.Common.AAWorldBuildHoard");
             Point origin = new((int)(Main.maxTilesX * (ModLoader.HasMod("Remnants") ? 0.275f : 0.3f)), (int)(Main.maxTilesY * (ModLoader.HasMod("Remnants") ? 0.75f : 0.65f)));
-            if (WorldTypeSystem.IsWorldOptionEnabled(AAWorldOption.Unreleased) && Main.dungeonX > Main.maxTilesX / 2)
+            if (AAWorldFeatures.LostKeep.IsEnabled && Main.dungeonX > Main.maxTilesX / 2)
                 origin.X = (int)(Main.maxTilesX * (ModLoader.HasMod("Remnants") ? 0.675f : 0.7f));
             HoardGeneration biome = new();
             biome.Place(origin, GenVars.structures);
@@ -1746,7 +1750,7 @@ namespace AAModClassic
                 offset = WorldGenUtils.GetWorldSize() == 2 ? 1600 : 2000;
 
 
-            if (!WorldTypeSystem.IsWorldOptionEnabled(AAWorldOption.Unreleased))
+            if (!AAWorldFeatures.ThePit.IsEnabled)
             {
                 Point origin = new(flip ? offset : Main.maxTilesX - offset, Main.maxTilesY - 170);
                 new PitTeaserGeneration().Place(origin, GenVars.structures);
@@ -1760,7 +1764,7 @@ namespace AAModClassic
 
         private static void AnubisRuins(GenerationProgress progress)
         {
-            if (!WorldTypeSystem.IsWorldOptionEnabled(AAWorldOption.Unofficial))
+            if (!AAWorldFeatures.LegendscribeOverhaul.IsEnabled)
                 return;
 
             progress.Message = "Ruining an ancient monument";

@@ -1,18 +1,3 @@
-Removed: {
-	Title: 已移除
-	Description: 体验远古觉醒旧版本中的已移除内容。
-}
-
-Unreleased: {
-	Title: 未发布
-	Description: 体验远古觉醒旧版本开发时的未发布的内容。
-}
-
-Unofficial: {
-	Title: 非官方
-	Description: 享受更加流畅的体验，包含改进与新增内容。
-}
-
 WindowTitle: {
 	0: 远古觉醒：小家伙们累坏了
 	1: 远古觉醒：迷失在茫茫大海……

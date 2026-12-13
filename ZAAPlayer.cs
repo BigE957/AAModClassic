@@ -986,8 +986,6 @@ namespace AAModClassic
                 }
             }
 
-
-
             if (Player.controlQuickHeal)
             {
                 SpecialQuickHeal();

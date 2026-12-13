@@ -1,18 +1,3 @@
-Removed: {
-	Title: Eliminado
-	Description: Experimenta contenido eliminado de versiones anteriores de Ancients Awakened.
-}
-
-Unreleased: {
-	Title: No Lanzado
-	Description: Experimenta contenido nunca antes visto de compilaciones en desarrollo.
-}
-
-Unofficial: {
-	Title: No Oficial
-	Description: Disfruta de una experiencia más fluida con mejoras y nuevas adiciones.
-}
-
 WindowTitle: {
 	0: Ancients Awakened: Los jóvenes están cansados
 	1: Ancients Awakened: Perdidos en el mar...

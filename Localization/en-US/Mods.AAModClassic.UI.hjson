@@ -1,18 +1,3 @@
-Removed: {
-	Title: Removed
-	Description: Experience removed content from older versions of Ancients Awakened.
-}
-
-Unreleased: {
-	Title: Unreleased
-	Description: Experience never-before seen content from in-dev builds.
-}
-
-Unofficial: {
-	Title: Unofficial
-	Description: Enjoy a smoother experience with improvements and new additions.
-}
-
 WindowTitle: {
 	0: Ancients Awakened: Youngins Tired
 	1: Ancients Awakened: Lost at Sea...
