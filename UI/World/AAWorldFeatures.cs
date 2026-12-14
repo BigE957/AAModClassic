@@ -1,5 +1,8 @@
-﻿using AAModClassic._Unreleased.Content.SunkenShip._PostMoonLord.NPCs.SoulOfCthulhu;
+﻿using AAModClassic._Content.Inferno._PostMoonlord.NPCs.__BossAkuma;
+using AAModClassic._Unreleased.Content.SunkenShip._PostMoonLord.NPCs.SoulOfCthulhu;
 using AAModClassic.Globals;
+using AAModClassic.Utilities;
+using AAModClassic.Utilities.AbstractsLikeDigitalCircus;
 using Microsoft.CodeAnalysis;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -9,8 +12,10 @@ using System.Collections.Generic;
 using System.Linq;
 using Terraria.GameContent;
 using Terraria.GameContent.ItemDropRules;
+using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
+using Terraria.Utilities;
 
 namespace AAModClassic.UI.World
 {
@@ -51,7 +56,24 @@ namespace AAModClassic.UI.World
         public static readonly AAWorldFeature LostKeep = Register("LostKeep", AAWorldOption.Unreleased, AAWorldFeatureCategory.Generation);
         public static readonly AAWorldFeature AnubisRework = Register("AnubisRework", AAWorldOption.Unreleased, AAWorldFeatureCategory.Bosses);
         public static readonly AAWorldFeature AthenaAwakenedSky = Register("AthenaAwakenedSky", AAWorldOption.Unreleased, AAWorldFeatureCategory.Visuals);
-        public static readonly AAWorldFeature InfinityZero = Register("InfinityZero", AAWorldOption.Unreleased, AAWorldFeatureCategory.Bosses);
+        public static readonly AAWorldFeature InfinityZero = Register("InfinityZero", AAWorldOption.Unreleased, AAWorldFeatureCategory.Bosses).WithPortrait((sb, rect, unselected) =>
+        {
+            Texture2D body = ModContent.Request<Texture2D>("AAModClassic/_Unreleased/Content/Void/_PostMoonLord/NPCs/InfinityZero/InfinityZero_Resprite").Value;
+            Rectangle frame = body.Frame(1, 4);
+            Texture2D eye = ModContent.Request<Texture2D>("AAModClassic/_Unreleased/Content/Void/_PostMoonLord/NPCs/InfinityZero/InfinityZero_Resprite_Eye").Value;
+
+            Vector2 drawCenter = new(rect.Center.X, rect.Center.Y);
+            float scale = 2f;
+
+            sb.Draw(body, drawCenter + Vector2.UnitY * 130 * scale, null, new Color(50, 50, 50), 0f, frame.Size() * 0.5f, scale, SpriteEffects.None, 0f);
+            if (!unselected)
+            {
+                float maxDist = 8.5f;
+                Vector2 eyeOffset = (Main.MouseScreen - drawCenter)  / 48f;
+                eyeOffset = eyeOffset.ClampMagnitude(0f, maxDist);
+                sb.Draw(eye, drawCenter + eyeOffset, null, Color.White, 0f, eye.Size() * 0.5f, scale, SpriteEffects.None, 0f);
+            }
+        });
         public static readonly AAWorldFeature SoulOfCthulhu = Register("SoulOfCthulhu", AAWorldOption.Unreleased, AAWorldFeatureCategory.Bosses).WithPortrait((sb, rect, unselected) => 
         {
             Texture2D texture2D13 = TextureAssets.Npc[ModContent.NPCType<UDUNFUKED>()].Value;
@@ -61,9 +83,9 @@ namespace AAModClassic.UI.World
             Color drawColor = unselected ? Color.Black : Color.Gray;
 
             if (!unselected)
-                Main.spriteBatch.Draw(Rift, drawCenter, null, AAColor.Cthulhu, Main.GlobalTimeWrappedHourly * 0.5f, Rift.Size() * 0.5f, 1.5f, SpriteEffects.None, 0f);
-            Main.spriteBatch.Draw(WheelTex, drawCenter, null, drawColor, Main.GlobalTimeWrappedHourly, WheelTex.Size() * 0.5f, 1f, SpriteEffects.None, 0f);
-            Main.spriteBatch.Draw(texture2D13, drawCenter, null, drawColor, 0f, texture2D13.Size() * 0.5f, 1f, SpriteEffects.None, 0f);
+                sb.Draw(Rift, drawCenter, null, AAColor.Cthulhu, Main.GlobalTimeWrappedHourly * 0.5f, Rift.Size() * 0.5f, 1.5f, SpriteEffects.None, 0f);
+            sb.Draw(WheelTex, drawCenter, null, drawColor, Main.GlobalTimeWrappedHourly, WheelTex.Size() * 0.5f, 1f, SpriteEffects.None, 0f);
+            sb.Draw(texture2D13, drawCenter, null, drawColor, 0f, texture2D13.Size() * 0.5f, 1f, SpriteEffects.None, 0f);
         });
         #endregion
 
@@ -79,10 +101,94 @@ namespace AAModClassic.UI.World
         public static readonly AAWorldFeature DelayLargeLetterArrival = Register("DelayLargeLetterArrival", AAWorldOption.Unofficial, AAWorldFeatureCategory.Misc);
         public static readonly AAWorldFeature FlailReworks = Register("FlailReworks", AAWorldOption.Unofficial, AAWorldFeatureCategory.Items);
         public static readonly AAWorldFeature SummonEquipImprovements = Register("SummonEquipImprovements", AAWorldOption.Unofficial, AAWorldFeatureCategory.Items);
-        public static readonly AAWorldFeature ImprovedFireProjectiles = Register("ImprovedFireProjectiles", AAWorldOption.Unofficial, AAWorldFeatureCategory.Bosses);
+        public static readonly AAWorldFeature ImprovedFireProjectiles = Register("ImprovedFireProjectiles", AAWorldOption.Unofficial, AAWorldFeatureCategory.Bosses).WithPortrait((sb, rect, unselected) =>
+        {
+            Texture2D akuma = TextureAssets.Npc[ModContent.NPCType<AkumaHead>()].Value;
+            Rectangle akumaRect = akuma.Frame(1, 3, 0, unselected ? 0 : 2);
+            Vector2 drawCenter = rect.Center() + new Vector2(48, -32);
+            Color drawColor = unselected ? Color.Black : Color.White;
+
+            float akumaScale = 0.4f;
+            float akumaRot = MathHelper.Lerp(MathHelper.Pi / 2.2f, MathHelper.Pi / 6f, MathF.Sin(Main.GlobalTimeWrappedHourly * 1.5f) / 2f + 0.5f);
+
+            sb.Draw(akuma, drawCenter, akumaRect, drawColor, akumaRot, akumaRect.Size() * new Vector2(0.5f, 0.25f), akumaScale, SpriteEffects.FlipVertically, 0f);
+            if (!unselected)
+            {
+                Vector2 mouth = drawCenter + new Vector2(6, akumaRect.Height * 0.5f).RotatedBy(akumaRot) * akumaScale;
+                DrawFakeFire(sb, mouth, Vector2.UnitY.RotatedBy(akumaRot), akumaScale);
+            }
+        });
         public static readonly AAWorldFeature BalanceAdjustments = Register("BalanceAdjustments", AAWorldOption.Unofficial, AAWorldFeatureCategory.Items);
         public static readonly AAWorldFeature ImprovedReadability = Register("ImprovedReadability", AAWorldOption.Unofficial, AAWorldFeatureCategory.Visuals);
         public static readonly AAWorldFeature MiscellaneousFeatures = Register("MiscellaneousFeatures", AAWorldOption.Unofficial, AAWorldFeatureCategory.Misc);
+        #endregion
+
+        #region Portrait Utils
+        static void DrawFakeFire(SpriteBatch sb, Vector2 origin, Vector2 direction, float uiScale = 1f, int count = 14, float speed = 8f)
+        {
+            Main.instance.LoadProjectile(ProjectileID.Flames);
+            Texture2D tex = TextureAssets.Projectile[ProjectileID.Flames].Value;
+            var shift = ModContent.GetInstance<AkumaHead_Breath>().ColorShift;
+
+            const float maxLifetime = 60f, fadeDuration = 12f, totalTime = maxLifetime + fadeDuration;
+            float ticks = Main.GlobalTimeWrappedHourly * 60f;
+            Rectangle frame = tex.Frame(1, 7, 0, 3);
+            float baseAngle = direction.ToRotation();
+
+            for (int i = 0; i < count; i++)
+            {
+                float t = ticks / totalTime + (float)i / count;
+                int cycle = (int)Math.Floor(t);
+                float age = (t - cycle) * totalTime;
+
+                UnifiedRandom rand = new(HashCode.Combine(i, cycle));
+                Vector2 vel = (baseAngle + rand.NextFloatDirection() * 0.12f).ToRotationVector2() * speed * (0.85f + rand.NextFloat() * 0.3f) * uiScale;
+                float rotation = rand.NextFloat() * MathHelper.TwoPi;
+
+                Vector2 center = origin + vel * age;
+
+                float lifetimeProgress = age / totalTime;
+                float fadeOut = Utils.Remap(age, maxLifetime, totalTime, 1f, 0f);
+                float backwardOffset = Math.Min(age, 20f);
+                float scale = Utils.Remap(lifetimeProgress, 0.2f, 0.5f, 0.25f, 1f) * uiScale;
+                float step = age > maxLifetime - 10f ? 0.175f : 0.2f;
+
+                for (int layer = 0; layer < 2; layer++)
+                {
+                    for (float d = 1f; d >= 0f; d -= step)
+                    {
+                        float alphaFactor = (1f - d) * Utils.Remap(lifetimeProgress, 0f, 0.2f, 0f, 1f);
+                        Color drawColor = shift.Evaluate(lifetimeProgress) * alphaFactor;
+
+                        Color altColor = drawColor;
+                        altColor.G /= 2;
+                        altColor.B /= 2;
+                        altColor.A = (byte)Math.Min(drawColor.A + (int)(80f * alphaFactor), 255);
+
+                        float rotSpeed = (1f / step) * (d + 1f);
+                        float time = Main.GlobalTimeWrappedHourly;
+                        float rotA = rotation + d * MathHelper.PiOver2 + time * rotSpeed * 2f;
+                        float rotB = rotation - d * MathHelper.PiOver2 - time * rotSpeed * 2f;
+
+                        Vector2 pos = center - vel * backwardOffset * d;
+                        Vector2 origin2 = frame.Size() / 2f;
+
+                        if (layer == 0)
+                        {
+                            Vector2 off = pos - vel * backwardOffset * step * 0.5f;
+                            sb.Draw(tex, off, frame, altColor * fadeOut * 0.25f, rotA + MathHelper.PiOver4, origin2, scale, SpriteEffects.None, 0f);
+                            sb.Draw(tex, pos, frame, altColor * fadeOut, rotB, origin2, scale, SpriteEffects.None, 0f);
+                        }
+                        else
+                        {
+                            Vector2 off = pos - vel * backwardOffset * step * 0.2f;
+                            sb.Draw(tex, off, frame, drawColor * fadeOut * 0.25f, rotA + MathHelper.PiOver2, origin2, scale * 0.75f, SpriteEffects.None, 0f);
+                            sb.Draw(tex, pos, frame, drawColor * fadeOut, rotB + MathHelper.PiOver2, origin2, scale * 0.75f, SpriteEffects.None, 0f);
+                        }
+                    }
+                }
+            }
+        }
         #endregion
 
         private static AAWorldFeature Register(string id, AAWorldOption group, AAWorldFeatureCategory category, params AAWorldFeature[] requires)
