@@ -2,8 +2,6 @@ Common: {
 	// RequiresFormat: Requires: {0}
 	// Save: Save
 	// Cancel: Cancel
-	// On: On
-	// Off: Off
 	// NoResults: All options have been filtered!
 
 	Removed: {
@@ -42,12 +40,12 @@ AnkhItems: {
 
 TechnoTruffle: {
 	// Title: Techno Truffle
-	// Description: TODO
+	// Description: A cybernetic mycelial menace created by the enigmatic Fulgarians, it combines moves from both the Mushroom Monarch and Feudal Fungus.
 }
 
 SiegeMechs: {
 	// Title: Siege Mechs
-	// Description: TODO
+	// Description: A trio of bosses created by the enigmatic Fulgarians which can be fought at the same tier as the Mechanical Bosses. Each one is a cybernetic version of one of the mod's own pre-hardmode bosses.
 }
 
 RadiumStarsSky: {
@@ -87,8 +85,8 @@ LostKeep: {
 }
 
 AnubisRework: {
-	// Title: Anubis Rework
-	// Description: TODO
+	// Title: Reworked Anubis
+	// Description: Challenge a fully refreshed fight with Anubis where he'll use runes to signal what move he's going to use next.
 }
 
 AthenaAwakenedSky: {
@@ -98,12 +96,12 @@ AthenaAwakenedSky: {
 
 InfinityZero: {
 	// Title: Infinity Zero
-	// Description: Face the Void's Superancient, commanding 6 Zero Units and harboring an even more malicious presence.
+	// Description: Face the Void's Superancient, who commands 6 Zero Units and harbors an even more malicious presence within itself.
 }
 
 SoulOfCthulhu: {
 	// Title: Soul of Cthulhu
-	// Description: Awaken the Ocean's Superancient which lurks within the new Sunken Ship structure. It calls upon fearsome recreations of previous bosses.
+	// Description: Awaken the Ocean's Superancient which lurks within the new Sunken Ship structure. It calls upon fearsome recreations of previous bosses to aid it in battle
 }
 
 // Unofficial
@@ -129,7 +127,7 @@ BossVisualImprovements: {
 
 BossFightAdjustments: {
 	// Title: Boss Fight Adjustments
-	// Description: TODO
+	// Description: Contains a handful of minor, miscellaneous changes to bosses across the game with the goal of making them more fair and enjoyable to fight.
 }
 
 BossSummoningImprovements: {
@@ -164,7 +162,7 @@ SummonEquipImprovements: {
 
 ImprovedFireProjectiles: {
 	// Title: Improved Fire Projectiles
-	// Description: TODO
+	// Description: Replaces the dust-based visuals of flamethrower-like attacks with new visuals based on the 1.4.4 flamethrower rework.
 }
 
 BalanceAdjustments: {

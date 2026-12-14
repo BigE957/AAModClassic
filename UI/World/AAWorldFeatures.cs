@@ -1,8 +1,13 @@
 ﻿using AAModClassic._Content.Inferno._PostMoonlord.NPCs.__BossAkuma;
+using AAModClassic._Removed.Content.Parthenan.__Hardmode.NPCs.__BossOrthrusX;
+using AAModClassic._Removed.Content.Parthenan.__Hardmode.NPCs.__BossRaiderUltima;
+using AAModClassic._Removed.Content.Parthenan.__Hardmode.NPCs.__BossRetriever;
+using AAModClassic._Unreleased.Content.Desert.__Hardmode.NPCs.__BossAnubis;
+using AAModClassic._Unreleased.Content.Parthenan.__Hardmode.NPCs.__BossTechnoTruffle;
 using AAModClassic._Unreleased.Content.SunkenShip._PostMoonLord.NPCs.SoulOfCthulhu;
+using AAModClassic.Base;
 using AAModClassic.Globals;
 using AAModClassic.Utilities;
-using AAModClassic.Utilities.AbstractsLikeDigitalCircus;
 using Microsoft.CodeAnalysis;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -42,8 +47,63 @@ namespace AAModClassic.UI.World
 
         #region Removed Features
         public static readonly AAWorldFeature AnkhItems = Register("AnkhItems", AAWorldOption.Removed, AAWorldFeatureCategory.Items);
-        public static readonly AAWorldFeature TechnoTruffle = Register("TechnoTruffle", AAWorldOption.Removed, AAWorldFeatureCategory.Bosses);
-        public static readonly AAWorldFeature SiegeMechs = Register("SiegeMechs", AAWorldOption.Removed, AAWorldFeatureCategory.Bosses);
+        public static readonly AAWorldFeature TechnoTruffle = Register("TechnoTruffle", AAWorldOption.Removed, AAWorldFeatureCategory.Bosses).WithPortrait((sb, rect, unselected) =>
+        {
+            Vector2 drawCenter = new(rect.Center.X, rect.Center.Y);
+            float scale = 0.8f;
+            Color drawColor = unselected ? Color.Black : Color.Gray;
+
+            Texture2D texture = TextureAssets.Npc[ModContent.NPCType<TechnoTruffle>()].Value;
+            Rectangle frame = texture.Frame(1, 17, 0, (int)(Main.GlobalTimeWrappedHourly * 60) / 10 % 7);
+            Vector2 drawPos = drawCenter + Vector2.UnitY * MathF.Sin(Main.GlobalTimeWrappedHourly * 4f) * 3f;
+
+            Texture2D glowTex = _Unreleased.Content.Parthenan.__Hardmode.NPCs.__BossTechnoTruffle.TechnoTruffle.Glowmask1.Value;
+            Texture2D glowTex1 = _Unreleased.Content.Parthenan.__Hardmode.NPCs.__BossTechnoTruffle.TechnoTruffle.Glowmask2.Value;
+
+            Color color = ColorUtils.MulticolorLerp(((int)(Main.GlobalTimeWrappedHourly * 60)) % 100 / 100f, drawColor, drawColor, Color.Violet, drawColor, Color.Violet, drawColor);
+
+            sb.Draw(texture, drawPos, frame, drawColor, 0f, frame.Size() * 0.5f, scale, SpriteEffects.None, 0);
+            sb.Draw(glowTex, drawPos, frame, color, 0f, frame.Size() * 0.5f, scale, SpriteEffects.None, 0);
+            sb.Draw(glowTex1, drawPos, frame, Color.White, 0f, frame.Size() * 0.5f, scale, SpriteEffects.None, 0);
+        });
+        public static readonly AAWorldFeature SiegeMechs = Register("SiegeMechs", AAWorldOption.Removed, AAWorldFeatureCategory.Bosses).WithPortrait((sb, rect, unselected) =>
+        {
+            Vector2 drawCenter = new(rect.Center.X, rect.Center.Y);
+            float scale = 0.6f;
+            Color drawColor = unselected ? Color.Black : Color.Gray;
+
+            Texture2D texture = TextureAssets.Npc[ModContent.NPCType<Retriever>()].Value;
+            Rectangle frame = texture.Frame(1, 14, 0, (int)(Main.GlobalTimeWrappedHourly * 60) / 10 % 4);
+            Vector2 npcCenter = drawCenter + new Vector2(-36, -24);
+            float rotation = MathHelper.Pi / 12f;
+
+            Texture2D glowTex = Retriever.Glowmask1.Value;
+            Texture2D glowTex1 = Retriever.Glowmask2.Value;
+            Color glow = ColorUtils.MulticolorLerp(((int)(Main.GlobalTimeWrappedHourly * 60)) % 100 / 100f, drawColor, drawColor, Color.Violet, drawColor, Color.Violet, drawColor);
+            sb.Draw(texture, npcCenter, frame, drawColor, rotation, frame.Size() * 0.5f, scale, SpriteEffects.None, 0);
+            sb.Draw(glowTex, npcCenter, frame, glow, rotation, frame.Size() * 0.5f, scale, SpriteEffects.None, 0);
+            sb.Draw(glowTex1, npcCenter, frame, Color.White, rotation, frame.Size() * 0.5f, scale, SpriteEffects.None, 0);
+
+            texture = TextureAssets.Npc[ModContent.NPCType<RaiderUltima>()].Value;
+            frame = texture.Frame(1, 8, 0, (int)(Main.GlobalTimeWrappedHourly * 60) / 8 % 4);
+            npcCenter = drawCenter + new Vector2(44, -18);
+            rotation = -MathHelper.Pi / 12f;
+
+            glowTex = RaiderUltima.Glowmask1.Value;
+            glowTex1 = RaiderUltima.Glowmask2.Value;
+            glow = ColorUtils.MulticolorLerp(((int)(Main.GlobalTimeWrappedHourly * 60)) % 100 / 100f, drawColor, drawColor, Color.Violet, drawColor, Color.Violet, drawColor);
+            sb.Draw(texture, npcCenter, frame, drawColor, rotation, frame.Size() * 0.5f, scale, SpriteEffects.None, 0);
+            sb.Draw(glowTex, npcCenter, frame, glow, rotation, frame.Size() * 0.5f, scale, SpriteEffects.None, 0);
+            sb.Draw(glowTex1, npcCenter, frame, Color.White, rotation, frame.Size() * 0.5f, scale, SpriteEffects.None, 0);
+
+            texture = TextureAssets.Npc[ModContent.NPCType<OrthrusXBody>()].Value;
+            frame = texture.Frame(1, 12, 0, (int)(Main.GlobalTimeWrappedHourly * 60) / 8 % 4);
+            npcCenter = drawCenter + Vector2.UnitY * 56;
+
+            sb.Draw(texture, npcCenter, frame, drawColor, 0f, frame.Size() * 0.5f, scale, SpriteEffects.None, 0f);
+            DrawOrthrusXHead(sb, npcCenter, OrthrusXBody.HeadTex.Value, OrthrusXBody.HeadGlowmaskBlue.Value, npcCenter + (new Vector2(56, -72) * scale), MathHelper.PiOver2, OrthrusXBody.HeadTex.Frame(1, 2), drawColor, scale, false);
+            DrawOrthrusXHead(sb, npcCenter, OrthrusXBody.HeadTex.Value, OrthrusXBody.HeadGlowmaskRed.Value, npcCenter + (new Vector2(-56, -72) * scale), MathHelper.PiOver2, OrthrusXBody.HeadTex.Frame(1, 2), drawColor, scale, true);
+        });
         public static readonly AAWorldFeature RadiumStarsSky = Register("RadiumStarsSky", AAWorldOption.Removed, AAWorldFeatureCategory.Visuals);
         #endregion
 
@@ -54,7 +114,19 @@ namespace AAModClassic.UI.World
         public static readonly AAWorldFeature ThePit = Register("ThePit", AAWorldOption.Unreleased, AAWorldFeatureCategory.Generation);
         public static readonly AAWorldFeature DisableTerrarium = Register("DisableTerrarium", AAWorldOption.Unreleased, AAWorldFeatureCategory.Generation);
         public static readonly AAWorldFeature LostKeep = Register("LostKeep", AAWorldOption.Unreleased, AAWorldFeatureCategory.Generation);
-        public static readonly AAWorldFeature AnubisRework = Register("AnubisRework", AAWorldOption.Unreleased, AAWorldFeatureCategory.Bosses);
+        public static readonly AAWorldFeature AnubisRework = Register("AnubisRework", AAWorldOption.Unreleased, AAWorldFeatureCategory.Bosses).WithPortrait((sb, rect, unselected) =>
+        {
+            Vector2 drawCenter = new(rect.Center.X, rect.Center.Y);
+            float scale = 1f;
+            Color drawColor = unselected ? Color.Black : Color.White;
+
+            Texture2D texture = TextureAssets.Npc[ModContent.NPCType<AnubisUnreleased>()].Value;
+            Rectangle frame = texture.Frame(1, 4, 0, (int)(Main.GlobalTimeWrappedHourly * 60) / 10 % 4);
+            Vector2 drawPos = drawCenter + Vector2.UnitY * (-4 + (MathF.Sin(Main.GlobalTimeWrappedHourly * 3f) * 4f));
+
+            sb.Draw(texture, drawPos, frame, drawColor, 0f, frame.Size() * 0.5f, scale, 0, 0);
+            sb.Draw(AnubisUnreleased.Glowmask.Value, drawPos, frame, AAColor.COLOR_WHITEFADE1, 0f, frame.Size() * 0.5f, scale, 0, 0);
+        });
         public static readonly AAWorldFeature AthenaAwakenedSky = Register("AthenaAwakenedSky", AAWorldOption.Unreleased, AAWorldFeatureCategory.Visuals);
         public static readonly AAWorldFeature InfinityZero = Register("InfinityZero", AAWorldOption.Unreleased, AAWorldFeatureCategory.Bosses).WithPortrait((sb, rect, unselected) =>
         {
@@ -84,7 +156,8 @@ namespace AAModClassic.UI.World
 
             if (!unselected)
                 sb.Draw(Rift, drawCenter, null, AAColor.Cthulhu, Main.GlobalTimeWrappedHourly * 0.5f, Rift.Size() * 0.5f, 1.5f, SpriteEffects.None, 0f);
-            sb.Draw(WheelTex, drawCenter, null, drawColor, Main.GlobalTimeWrappedHourly, WheelTex.Size() * 0.5f, 1f, SpriteEffects.None, 0f);
+
+            sb.Draw(WheelTex, drawCenter, null, drawColor, MathF.Sin(Main.GlobalTimeWrappedHourly * 0.5f) * MathHelper.TwoPi, WheelTex.Size() * 0.5f, 1f, SpriteEffects.None, 0f);
             sb.Draw(texture2D13, drawCenter, null, drawColor, 0f, texture2D13.Size() * 0.5f, 1f, SpriteEffects.None, 0f);
         });
         #endregion
@@ -111,12 +184,13 @@ namespace AAModClassic.UI.World
             float akumaScale = 0.4f;
             float akumaRot = MathHelper.Lerp(MathHelper.Pi / 2.2f, MathHelper.Pi / 6f, MathF.Sin(Main.GlobalTimeWrappedHourly * 1.5f) / 2f + 0.5f);
 
-            sb.Draw(akuma, drawCenter, akumaRect, drawColor, akumaRot, akumaRect.Size() * new Vector2(0.5f, 0.25f), akumaScale, SpriteEffects.FlipVertically, 0f);
             if (!unselected)
             {
                 Vector2 mouth = drawCenter + new Vector2(6, akumaRect.Height * 0.5f).RotatedBy(akumaRot) * akumaScale;
                 DrawFakeFire(sb, mouth, Vector2.UnitY.RotatedBy(akumaRot), akumaScale);
             }
+            sb.Draw(akuma, drawCenter, akumaRect, drawColor, akumaRot, akumaRect.Size() * new Vector2(0.5f, 0.25f), akumaScale, SpriteEffects.FlipVertically, 0f);
+
         });
         public static readonly AAWorldFeature BalanceAdjustments = Register("BalanceAdjustments", AAWorldOption.Unofficial, AAWorldFeatureCategory.Items);
         public static readonly AAWorldFeature ImprovedReadability = Register("ImprovedReadability", AAWorldOption.Unofficial, AAWorldFeatureCategory.Visuals);
@@ -188,6 +262,24 @@ namespace AAModClassic.UI.World
                     }
                 }
             }
+        }
+
+        static void DrawOrthrusXHead(SpriteBatch spriteBatch, Vector2 npcCenter, Texture2D headTexture, Texture2D glowMaskTexture, Vector2 drawPos, float drawRot, Rectangle drawFrame, Color drawColor, float scale, bool leftHead)
+        {
+            Color purple = purple = ColorUtils.MulticolorLerp(((int)(Main.GlobalTimeWrappedHourly * 60)) % 100 / 100f, drawColor, drawColor, Color.Violet, drawColor, Color.Violet, drawColor);
+
+            Vector2 neckOrigin = npcCenter + (new Vector2(leftHead ? -37 : 37, -28) * scale);
+            Vector2 connector = drawPos;
+            Vector2 dir = neckOrigin.DirectionTo(connector);
+            float length = Vector2.Distance(neckOrigin, connector);
+            for (int i = 0; i < length; i += (int)MathF.Ceiling((OrthrusXBody.NeckTexture.Value.Height - 10) * scale))
+            {
+                Vector2 neckPos = neckOrigin + dir * i;
+                spriteBatch.Draw(OrthrusXBody.NeckTexture.Value, neckPos, null, drawColor, dir.ToRotation() - MathHelper.PiOver2, OrthrusXBody.NeckTexture.Size() * 0.5f, scale, 0, 0);
+            }
+            spriteBatch.Draw(headTexture, drawPos, drawFrame, drawColor, drawRot, drawFrame.Size() * 0.5f, scale, SpriteEffects.None, 0f);
+            spriteBatch.Draw(glowMaskTexture, drawPos, drawFrame, Color.White, drawRot, drawFrame.Size() * 0.5f, scale, SpriteEffects.None, 0f);
+            spriteBatch.Draw(OrthrusXBody.HeadGlowmask.Value, drawPos, drawFrame, purple, drawRot, drawFrame.Size() * 0.5f, scale, SpriteEffects.None, 0f);
         }
         #endregion
 

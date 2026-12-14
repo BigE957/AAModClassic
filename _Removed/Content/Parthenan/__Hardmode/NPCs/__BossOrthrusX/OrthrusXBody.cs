@@ -71,10 +71,10 @@ namespace AAModClassic._Removed.Content.Parthenan.__Hardmode.NPCs.__BossOrthrusX
 
             NPCID.Sets.NPCBestiaryDrawModifiers value = new()
             {
-                Scale = 0.75f,
+                Scale = 0.6f,
                 PortraitScale = 0.75f,
-                PortraitPositionYOverride = 24,
-                Position = new Vector2(0, 12)
+                PortraitPositionYOverride = 40,
+                Position = new Vector2(0, 64)
             };
             NPCID.Sets.NPCBestiaryDrawOffset[Type] = value;
             NPCID.Sets.BossBestiaryPriority.Add(Type);
@@ -349,15 +349,6 @@ namespace AAModClassic._Removed.Content.Parthenan.__Hardmode.NPCs.__BossOrthrusX
 
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new()
-            {
-                Scale = 0.6f,
-                PortraitScale = 0.75f,
-                PortraitPositionYOverride = 40,
-                Position = new Vector2(0, 64)
-            };
-            NPCID.Sets.NPCBestiaryDrawOffset[Type] = value;
-
             purple = ColorUtils.MulticolorLerp(((int)(Main.GlobalTimeWrappedHourly * 60)) % 100 / 100f, drawColor, drawColor, Color.Violet, drawColor, Color.Violet, drawColor);
 
             if (NPC.IsABestiaryIconDummy)
