@@ -131,13 +131,16 @@ namespace AAModClassic.UI.World
         public static readonly AAWorldFeature InfinityZero = Register("InfinityZero", AAWorldOption.Unreleased, AAWorldFeatureCategory.Bosses).WithPortrait((sb, rect, unselected) =>
         {
             Texture2D body = ModContent.Request<Texture2D>("AAModClassic/_Unreleased/Content/Void/_PostMoonLord/NPCs/InfinityZero/InfinityZero_Resprite").Value;
+            Texture2D bodyGlow = ModContent.Request<Texture2D>("AAModClassic/_Unreleased/Content/Void/_PostMoonLord/NPCs/InfinityZero/InfinityZero_Resprite_Glow").Value;
             Rectangle frame = body.Frame(1, 4);
             Texture2D eye = ModContent.Request<Texture2D>("AAModClassic/_Unreleased/Content/Void/_PostMoonLord/NPCs/InfinityZero/InfinityZero_Resprite_Eye").Value;
 
             Vector2 drawCenter = new(rect.Center.X, rect.Center.Y);
+            Color drawColor = unselected ? new Color(50, 50, 50) : Color.White;
             float scale = 2f;
 
-            sb.Draw(body, drawCenter + Vector2.UnitY * 130 * scale, null, new Color(50, 50, 50), 0f, frame.Size() * 0.5f, scale, SpriteEffects.None, 0f);
+            sb.Draw(body, drawCenter + Vector2.UnitY * 130 * scale, null, Color.Black, 0f, frame.Size() * 0.5f, scale, SpriteEffects.None, 0f);
+            sb.Draw(bodyGlow, drawCenter + Vector2.UnitY * 130 * scale, null, drawColor, 0f, frame.Size() * 0.5f, scale, SpriteEffects.None, 0f);
             if (!unselected)
             {
                 float maxDist = 8.5f;
@@ -197,7 +200,7 @@ namespace AAModClassic.UI.World
         public static readonly AAWorldFeature MiscellaneousFeatures = Register("MiscellaneousFeatures", AAWorldOption.Unofficial, AAWorldFeatureCategory.Misc);
         #endregion
 
-        #region Portrait Utils
+        #region Portrait Draw Utils
         static void DrawFakeFire(SpriteBatch sb, Vector2 origin, Vector2 direction, float uiScale = 1f, int count = 14, float speed = 8f)
         {
             Main.instance.LoadProjectile(ProjectileID.Flames);
