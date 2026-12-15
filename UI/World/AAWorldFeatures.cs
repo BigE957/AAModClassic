@@ -1,4 +1,5 @@
-﻿using AAModClassic._Content.Inferno._PostMoonlord.NPCs.__BossAkuma;
+﻿using AAModClassic._Content.Acropolis._PostMoonlord.NPCs.__BossAthenaA.Skies;
+using AAModClassic._Content.Inferno._PostMoonlord.NPCs.__BossAkuma;
 using AAModClassic._Removed.Content.Parthenan.__Hardmode.NPCs.__BossOrthrusX;
 using AAModClassic._Removed.Content.Parthenan.__Hardmode.NPCs.__BossRaiderUltima;
 using AAModClassic._Removed.Content.Parthenan.__Hardmode.NPCs.__BossRetriever;
@@ -11,6 +12,7 @@ using AAModClassic.Utilities;
 using Microsoft.CodeAnalysis;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Microsoft.Xna.Framework.Graphics.PackedVector;
 using ReLogic.Content;
 using System;
 using System.Collections.Generic;
@@ -21,6 +23,7 @@ using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
 using Terraria.Utilities;
+using static Terraria.GameContent.Animations.IL_Actions.Sprites;
 
 namespace AAModClassic.UI.World
 {
@@ -142,7 +145,70 @@ namespace AAModClassic.UI.World
             sb.Draw(texture, drawPos, frame, drawColor, 0f, frame.Size() * 0.5f, scale, 0, 0);
             sb.Draw(AnubisUnreleased.Glowmask.Value, drawPos, frame, AAColor.COLOR_WHITEFADE1, 0f, frame.Size() * 0.5f, scale, 0, 0);
         });
-        public static readonly AAWorldFeature AthenaAwakenedSky = Register("AthenaAwakenedSky", AAWorldOption.Unreleased, AAWorldFeatureCategory.Visuals);
+        public static readonly AAWorldFeature AthenaAwakenedSky = Register("AthenaAwakenedSky", AAWorldOption.Unreleased, AAWorldFeatureCategory.Visuals).WithPortrait((sb, rect, unselected) =>
+        {
+            float extraBright = 0f;
+            if (!unselected)
+            {
+                Texture2D fogTexture = AthenaASky.FogTex.Value;
+                Color fogColor = AthenaAClouds.GetAlpha(Color.CornflowerBlue, 0.4f);
+                int drawnWidth = fogTexture.Width;
+                int drawnHeight = fogTexture.Height;
+
+                int minX = rect.Left - drawnWidth;
+                int minY = rect.Top - drawnHeight;
+                int maxX = rect.Width + drawnWidth;
+                int maxY = rect.Height + drawnHeight;
+
+                /*
+                if ((int)(Main.GlobalTimeWrappedHourly * 60) % 30 == 0)
+                {
+                    Console.Write($"Min X {minX}\n");
+                    Console.Write($"Min Y {minY}\n");
+                    Console.Write($"Max X {maxX}\n");
+                    Console.Write($"Max Y {maxY}\n");
+                    Console.Write($"Texture Width {fogTexture.Width}\n");
+                    Console.Write($"Texture Height {fogTexture.Height}\n");
+                }
+                */
+
+                for (int i = minX; i < maxX; i += drawnWidth)
+                {
+                    for (int j = minY; j < maxY; j += drawnHeight)
+                    {
+                        sb.Draw(fogTexture, new Rectangle(i + (int)(Main.GlobalTimeWrappedHourly * 60) % drawnWidth, j, fogTexture.Width, fogTexture.Height), null, fogColor, 0f, Vector2.Zero, SpriteEffects.None, 0f);
+                    }
+                }
+
+                float cycleSeconds = 10f;
+                float t = Main.GlobalTimeWrappedHourly;
+                int cycle = (int)(t / cycleSeconds);
+                int life = 30 - (int)((t % cycleSeconds) * 60f);
+
+                if (life > 0)
+                {
+                    Texture2D boltTexture = AthenaASky.BoltTex.Value;
+                    Texture2D flashTexture = AthenaASky.FlashTex.Value;
+
+                    Vector2 slot = (cycle % 3) switch
+                    {
+                        0 => new Vector2(0f, 0.09f),
+                        1 => new Vector2(0.41f, -0.15f),
+                        _ => new Vector2(0.8f, 0f),
+                    };
+
+                    Texture2D boltTex = (life > 26 && life % 2 == 0) ? flashTexture : boltTexture;
+                    Vector2 position = new(rect.X + rect.Width * slot.X, rect.Y + rect.Height * slot.Y);
+                    float scale = rect.Height * 0.9f / boltTex.Height;
+                    float alpha = life / 30f;
+                    extraBright = alpha;
+
+                    sb.Draw(boltTex, position, null, Color.White * alpha, 0f, Vector2.Zero, scale, SpriteEffects.None, 0f);
+                }
+            }
+            Texture2D acropolisTexture = ModContent.Request<Texture2D>("AAModClassic/UI/World/FeaturePreviewAssets/AcropolisPreview").Value;
+            sb.Draw(acropolisTexture, rect.Center(), null, unselected ? Color.Black : Color.Lerp(Color.Gray, Color.White, extraBright), 0f, acropolisTexture.Size() * 0.5f, 1f, SpriteEffects.None, 0f);
+        });
         public static readonly AAWorldFeature InfinityZero = Register("InfinityZero", AAWorldOption.Unreleased, AAWorldFeatureCategory.Bosses).WithPortrait((sb, rect, unselected) =>
         {
             Texture2D body = ModContent.Request<Texture2D>("AAModClassic/_Unreleased/Content/Void/_PostMoonLord/NPCs/InfinityZero/InfinityZero_Resprite").Value;
