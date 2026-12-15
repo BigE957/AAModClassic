@@ -3,9 +3,9 @@ using AAModClassic._Removed.Content.Parthenan.__Hardmode.NPCs.__BossOrthrusX;
 using AAModClassic._Removed.Content.Parthenan.__Hardmode.NPCs.__BossRaiderUltima;
 using AAModClassic._Removed.Content.Parthenan.__Hardmode.NPCs.__BossRetriever;
 using AAModClassic._Unreleased.Content.Desert.__Hardmode.NPCs.__BossAnubis;
+using AAModClassic._Unreleased.Content.LostKeep._Hardmode.NPCs.__BossBiomiteCore;
 using AAModClassic._Unreleased.Content.Parthenan.__Hardmode.NPCs.__BossTechnoTruffle;
 using AAModClassic._Unreleased.Content.SunkenShip._PostMoonLord.NPCs.SoulOfCthulhu;
-using AAModClassic.Base;
 using AAModClassic.Globals;
 using AAModClassic.Utilities;
 using Microsoft.CodeAnalysis;
@@ -113,7 +113,22 @@ namespace AAModClassic.UI.World
         public static readonly AAWorldFeature TheParthenan = Register("TheParthenan", AAWorldOption.Unreleased, AAWorldFeatureCategory.Generation);
         public static readonly AAWorldFeature ThePit = Register("ThePit", AAWorldOption.Unreleased, AAWorldFeatureCategory.Generation);
         public static readonly AAWorldFeature DisableTerrarium = Register("DisableTerrarium", AAWorldOption.Unreleased, AAWorldFeatureCategory.Generation);
-        public static readonly AAWorldFeature LostKeep = Register("LostKeep", AAWorldOption.Unreleased, AAWorldFeatureCategory.Generation);
+        public static readonly AAWorldFeature LostKeep = Register("LostKeep", AAWorldOption.Unreleased, AAWorldFeatureCategory.Generation).WithPortrait((sb, rect, unselected) =>
+        {
+            string path = ModContent.GetInstance<BiomiteCore>().Texture;
+            Texture2D coreTex = ModContent.Request<Texture2D>(path).Value;
+            Rectangle coreFrame = coreTex.Frame(1, 8, 0, (int)(Main.GlobalTimeWrappedHourly * 60) / 6 % 8);
+            Texture2D shellTex = ModContent.Request<Texture2D>(path + "_Front").Value;
+            Rectangle shellFrame = shellTex.Frame(1, 4, 0, 3);
+            Texture2D backTex = ModContent.Request<Texture2D>(path + "_Back").Value;
+            Vector2 centered = new(rect.Center.X, rect.Center.Y);
+            Color color = unselected ? Color.Black : Color.White;
+            float scale = 1f;
+
+            sb.Draw(backTex, centered, null, color, 0, backTex.Size() * 0.5f, scale, SpriteEffects.None, 0f);
+            sb.Draw(coreTex, centered, coreFrame, Main.DiscoColor, 0, coreFrame.Size() * 0.5f, scale, SpriteEffects.None, 0f);
+            sb.Draw(shellTex, centered, shellFrame, color, 0, shellFrame.Size() * 0.5f, scale, SpriteEffects.None, 0f);
+        });
         public static readonly AAWorldFeature AnubisRework = Register("AnubisRework", AAWorldOption.Unreleased, AAWorldFeatureCategory.Bosses).WithPortrait((sb, rect, unselected) =>
         {
             Vector2 drawCenter = new(rect.Center.X, rect.Center.Y);
