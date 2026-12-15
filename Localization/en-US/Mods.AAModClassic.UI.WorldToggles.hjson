@@ -49,8 +49,8 @@ SiegeMechs: {
 }
 
 RadiumStarsSky: {
-	Title: Radium Stars Sky
-	Description: TODO
+	Title: Celestial Stars Sky
+	Description: Adds a new custom sky which appears when within the Celestial Stars biome.
 }
 
 // Unreleased

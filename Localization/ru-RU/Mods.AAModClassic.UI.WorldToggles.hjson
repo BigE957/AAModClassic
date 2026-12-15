@@ -91,7 +91,7 @@ AnubisRework: {
 
 AthenaAwakenedSky: {
 	// Title: Olympian Athena Sky
-	// Description: TODO
+	// Description: Adds a new custom sky which appears during the fight with Olympian Athena.
 }
 
 InfinityZero: {

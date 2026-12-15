@@ -3,6 +3,7 @@ using AAModClassic._Content.Inferno._PostMoonlord.NPCs.__BossAkuma;
 using AAModClassic._Removed.Content.Parthenan.__Hardmode.NPCs.__BossOrthrusX;
 using AAModClassic._Removed.Content.Parthenan.__Hardmode.NPCs.__BossRaiderUltima;
 using AAModClassic._Removed.Content.Parthenan.__Hardmode.NPCs.__BossRetriever;
+using AAModClassic._Removed.Content.Stars;
 using AAModClassic._Unreleased.Content.Desert.__Hardmode.NPCs.__BossAnubis;
 using AAModClassic._Unreleased.Content.LostKeep._Hardmode.NPCs.__BossBiomiteCore;
 using AAModClassic._Unreleased.Content.Parthenan.__Hardmode.NPCs.__BossTechnoTruffle;
@@ -107,7 +108,42 @@ namespace AAModClassic.UI.World
             DrawOrthrusXHead(sb, npcCenter, OrthrusXBody.HeadTex.Value, OrthrusXBody.HeadGlowmaskBlue.Value, npcCenter + (new Vector2(56, -72) * scale), MathHelper.PiOver2, OrthrusXBody.HeadTex.Frame(1, 2), drawColor, scale, false);
             DrawOrthrusXHead(sb, npcCenter, OrthrusXBody.HeadTex.Value, OrthrusXBody.HeadGlowmaskRed.Value, npcCenter + (new Vector2(-56, -72) * scale), MathHelper.PiOver2, OrthrusXBody.HeadTex.Frame(1, 2), drawColor, scale, true);
         });
-        public static readonly AAWorldFeature RadiumStarsSky = Register("RadiumStarsSky", AAWorldOption.Removed, AAWorldFeatureCategory.Visuals);
+        public static readonly AAWorldFeature RadiumStarsSky = Register("RadiumStarsSky", AAWorldOption.Removed, AAWorldFeatureCategory.Visuals).WithPortrait((sb, rect, unselected) =>
+        {
+            if (!unselected)
+            {
+                PortraitStar[] stars = GetRadiumPortraitStars();
+                float time = Main.GlobalTimeWrappedHourly;
+
+                float pad = 24f;
+                float wrapWidth = rect.Width + pad * 2f;
+
+                Color starColor = Main.dayTime ? Color.Goldenrod : Color.BlueViolet;
+
+                for (int i = 0; i < stars.Length; i++)
+                {
+                    PortraitStar star = stars[i];
+                    float parallax = 1f / star.Depth;
+
+                    float baseX = star.XFraction * wrapWidth;
+                    float scrollSpeed = parallax * 90f;
+                    float scrolled = ((baseX - scrollSpeed * time) % wrapWidth + wrapWidth) % wrapWidth;
+                    Vector2 position = new(rect.X - pad + scrolled, rect.Y + star.YFraction * rect.Height);
+
+                    float opacity = (float)Math.Sin(star.AlphaFrequency * time + star.SinOffset) * star.AlphaAmplitude + star.AlphaAmplitude;
+                    float invOpacity = (float)Math.Sin(star.AlphaFrequency * time * 5f + star.SinOffset) * 0.1f - 0.1f;
+                    opacity = MathHelper.Clamp(opacity, 0f, 1f);
+
+                    Texture2D texture = StarsSky.starTextures[star.TextureIndex].Value;
+                    float scale = (parallax * 0.5f + 0.5f) * (opacity * 0.3f + 0.7f);
+                    Color color = starColor * (opacity * 0.8f * (1f - invOpacity));
+
+                    sb.Draw(texture, position, null, color, 0f, texture.Size() * 0.5f, scale, SpriteEffects.None, 0f);
+                }
+            }
+            Texture2D altarTexture = ModContent.Request<Texture2D>("AAModClassic/UI/World/FeaturePreviewAssets/AltarPreview").Value;
+            sb.Draw(altarTexture, rect.Center(), null, unselected ? Color.Black : Color.Gray, 0f, altarTexture.Size() * 0.5f, 1f, SpriteEffects.None, 0f);
+        });
         #endregion
 
         #region Unreleased Features
@@ -364,6 +400,44 @@ namespace AAModClassic.UI.World
             spriteBatch.Draw(headTexture, drawPos, drawFrame, drawColor, drawRot, drawFrame.Size() * 0.5f, scale, SpriteEffects.None, 0f);
             spriteBatch.Draw(glowMaskTexture, drawPos, drawFrame, Color.White, drawRot, drawFrame.Size() * 0.5f, scale, SpriteEffects.None, 0f);
             spriteBatch.Draw(OrthrusXBody.HeadGlowmask.Value, drawPos, drawFrame, purple, drawRot, drawFrame.Size() * 0.5f, scale, SpriteEffects.None, 0f);
+        }
+
+        private struct PortraitStar
+        {
+            public float XFraction;
+            public float YFraction;
+            public float Depth;
+            public int TextureIndex;
+            public float SinOffset;
+            public float AlphaAmplitude;
+            public float AlphaFrequency;
+        }
+
+        private static PortraitStar[] radiumPortraitStars;
+
+        private static PortraitStar[] GetRadiumPortraitStars()
+        {
+            if (radiumPortraitStars != null)
+                return radiumPortraitStars;
+
+            UnifiedRandom rand = new(1338);
+            PortraitStar[] stars = new PortraitStar[10];
+
+            for (int i = 0; i < stars.Length; i++)
+            {
+                stars[i].XFraction = rand.NextFloat();
+                stars[i].YFraction = rand.NextFloat(-0.1f, 1.1f);
+                stars[i].Depth = rand.NextFloat() * 8f + 1.5f;
+                stars[i].TextureIndex = rand.Next(StarsSky.starTextures.Length);
+                stars[i].SinOffset = rand.NextFloat() * 6.28f;
+                stars[i].AlphaAmplitude = rand.NextFloat() * 5f;
+                stars[i].AlphaFrequency = rand.NextFloat() + 1f;
+            }
+
+            Array.Sort(stars, (a, b) => b.Depth.CompareTo(a.Depth));
+
+            radiumPortraitStars = stars;
+            return stars;
         }
         #endregion
 
