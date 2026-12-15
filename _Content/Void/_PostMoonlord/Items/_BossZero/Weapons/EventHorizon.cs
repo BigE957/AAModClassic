@@ -61,7 +61,7 @@ namespace AAModClassic._Content.Void._PostMoonlord.Items._BossZero.Weapons
             double deltaAngle = spread / 6f;
             double offsetAngle;
             offsetAngle = startAngle + deltaAngle * 1;
-            Projectile.NewProjectile(Item.GetSource_ReleaseEntity(), position.X, position.Y, baseSpeed * (float)Math.Sin(offsetAngle), baseSpeed * (float)Math.Cos(offsetAngle), ModContent.ProjectileType<EventHorizon_Holdout>(), damage, knockback, player.whoAmI, 0.0f, ai3);
+            Projectile.NewProjectile(source, position.X, position.Y, baseSpeed * (float)Math.Sin(offsetAngle), baseSpeed * (float)Math.Cos(offsetAngle), ModContent.ProjectileType<EventHorizon_Holdout>(), damage, knockback, player.whoAmI, 0.0f, ai3);
             return false;
         }
     }

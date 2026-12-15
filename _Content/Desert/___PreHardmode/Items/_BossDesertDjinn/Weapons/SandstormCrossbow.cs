@@ -49,9 +49,9 @@ namespace AAModClassic._Content.Desert.___PreHardmode.Items._BossDesertDjinn.Wea
                     Shoot = ModContent.ProjectileType<SandstormCrossbow_DesertBoltRed>();
                     break;
             }
-            float baseSpeed = (float)Math.Sqrt(velocity.X * velocity.X + velocity.Y * velocity.Y);
-            double startAngle = Math.Atan2(velocity.X, velocity.Y) - .1d;
-            Projectile.NewProjectile(Item.GetSource_ReleaseEntity(), position, velocity, Shoot, damage, knockback, player.whoAmI, 0f, 0f);
+            //float baseSpeed = (float)Math.Sqrt(velocity.X * velocity.X + velocity.Y * velocity.Y);
+            //double startAngle = Math.Atan2(velocity.X, velocity.Y) - .1d;
+            Projectile.NewProjectile(source, position, velocity, Shoot, damage, knockback, player.whoAmI, 0f, 0f);
 
             return false;
         }

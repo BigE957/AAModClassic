@@ -49,7 +49,7 @@ Royal Scepter EX"); */
             for (int i = 0; i < 5; i++)
             {
                 offsetAngle = startAngle + deltaAngle * i;
-                int proj = Projectile.NewProjectile(Item.GetSource_ReleaseEntity(), position.X, position.Y, baseSpeed * (float)Math.Sin(offsetAngle), baseSpeed * (float)Math.Cos(offsetAngle), type, damage, knockback, Main.myPlayer);
+                int proj = Projectile.NewProjectile(source, position.X, position.Y, baseSpeed * (float)Math.Sin(offsetAngle), baseSpeed * (float)Math.Cos(offsetAngle), type, damage, knockback, Main.myPlayer);
                 Main.projectile[proj].DamageType = DamageClass.Magic;
             }
             return false;

@@ -55,7 +55,7 @@ namespace AAModClassic._Content.Void._PostMoonlord.Items._BossZero.Weapons
                 position += muzzleOffset;
             }
             type = Main.rand.NextBool(4) ? ModContent.ProjectileType<GenocideCannon_R0CKET>() : ModContent.ProjectileType<GenocideCannon_VoidRocket>();
-            Projectile.NewProjectile(Item.GetSource_ReleaseEntity(), position, velocity, type, damage, knockback, player.whoAmI, 0.0f, 0.0f);
+            Projectile.NewProjectile(source, position, velocity, type, damage, knockback, player.whoAmI, 0.0f, 0.0f);
             return false;
         }
 
