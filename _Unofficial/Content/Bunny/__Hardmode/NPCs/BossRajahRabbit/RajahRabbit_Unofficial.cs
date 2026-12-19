@@ -85,7 +85,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
             switch (MyState)
             {
                 case UnofficialRajahState.Spawn:
-                    NPC.spriteDirection = NPC.direction = 1;
+                    NPC.spriteDirection = NPC.direction = -1;
                     drawData.AngledPerspective = false;
 
                     if (Time < 180)
