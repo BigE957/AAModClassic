@@ -137,7 +137,7 @@ namespace AAModClassic.UI.World
                 float pad = 24f;
                 float wrapWidth = rect.Width + pad * 2f;
 
-                Color starColor = Main.dayTime ? Color.Goldenrod : Color.BlueViolet;
+                Color starColor = Color.Lerp(Color.Goldenrod, Color.BlueViolet, GetNightAmount());
 
                 for (int i = 0; i < stars.Length; i++)
                 {
@@ -160,8 +160,9 @@ namespace AAModClassic.UI.World
                     sb.Draw(texture, position, null, color, 0f, texture.Size() * 0.5f, scale, SpriteEffects.None, 0f);
                 }
             }
+
             Texture2D altarTexture = ModContent.Request<Texture2D>("AAModClassic/UI/World/FeaturePreviewAssets/AltarPreview").Value;
-            sb.Draw(altarTexture, rect.Center(), null, unselected ? Color.Black : Color.Gray, 0f, altarTexture.Size() * 0.5f, 1f, SpriteEffects.None, 0f);
+            sb.Draw(altarTexture, rect.Center(), null, unselected ? Color.Black : Main.ColorOfTheSkies, 0f, altarTexture.Size() * 0.5f, 1f, SpriteEffects.None, 0f);
         });
         #endregion
 
@@ -403,15 +404,7 @@ namespace AAModClassic.UI.World
                 sb.Draw(TextureAssets.BlackTile.Value, rect, Color.Black);
                 sb.Draw(InfernoSky.SkyTex.Value, rect, Color.OrangeRed);
 
-                float nightLength = 32400f;
-                float fadeTicks = 3000f;
-                float night = 0f;
-                if (!Main.dayTime)
-                {
-                    float edge = Math.Min((float)Main.time, nightLength - (float)Main.time);
-                    night = MathHelper.SmoothStep(0f, 1f, MathHelper.Clamp(edge / fadeTicks, 0f, 1f));
-                }
-
+                float night = GetNightAmount();
                 if (night > 0f)
                     sb.Draw(TextureAssets.Background[0].Value, rect, Main.ColorOfTheSkies * night);
             }
@@ -609,6 +602,16 @@ namespace AAModClassic.UI.World
                     sb.Draw(texture, new Vector2(x - xShift, y), color);
                 }
             }
+        }
+
+        private static float GetNightAmount(float fadeTicks = 3000f)
+        {
+            if (Main.dayTime)
+                return 0f;
+
+            float nightLength = 32400f;
+            float edge = Math.Min((float)Main.time, nightLength - (float)Main.time);
+            return MathHelper.SmoothStep(0f, 1f, MathHelper.Clamp(edge / fadeTicks, 0f, 1f));
         }
         #endregion
 
