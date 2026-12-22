@@ -8,6 +8,7 @@ using AAModClassic._Removed.Content.Stars;
 using AAModClassic._Unreleased.Content.Desert.__Hardmode.NPCs.__BossAnubis;
 using AAModClassic._Unreleased.Content.LostKeep._Hardmode.NPCs.__BossBiomiteCore;
 using AAModClassic._Unreleased.Content.Parthenan.__Hardmode.NPCs.__BossTechnoTruffle;
+using AAModClassic._Unreleased.Content.Parthenan.World.Biomes;
 using AAModClassic._Unreleased.Content.SunkenShip._PostMoonLord.NPCs.SoulOfCthulhu;
 using AAModClassic.Globals;
 using AAModClassic.Utilities;
@@ -177,7 +178,46 @@ namespace AAModClassic.UI.World
             DrawLayer(sb, rect, middle, 36f * time, rect.Height * 0.05f, baseScale * 0.95f, tint);
             DrawLayer(sb, rect, close, 64f * time, rect.Height * 0.33f, scale: baseScale * Math.Max(closeScale, 0.5f), tint);
         });
-        public static readonly AAWorldFeature TheParthenan = Register("TheParthenan", AAWorldOption.Unreleased, AAWorldFeatureCategory.Generation);
+        public static readonly AAWorldFeature TheParthenan = Register("TheParthenan", AAWorldOption.Unreleased, AAWorldFeatureCategory.Generation).WithPortrait((sb, rect, unselected) =>
+        {
+            float extraBright = 0f;
+            if (!unselected)
+            {
+                Texture2D cloudTexture = StormSky.CloudTex.Value;
+                Color cloudColor = StormSky_Clouds.GetAlpha(new Color(160, 100, 180), 0.4f * 0.7f);
+                DrawScrollingLayer(sb, cloudTexture, rect, 60f, cloudColor);
+
+                float cycleSeconds = 4f;
+                float t = Main.GlobalTimeWrappedHourly;
+                int cycle = (int)(t / cycleSeconds);
+                int life = 30 - (int)((t % cycleSeconds) * 60f);
+
+                if (life > 0)
+                {
+                    Texture2D boltTexture = StormSky.BoltTex.Value;
+                    Texture2D flashTexture = StormSky.FlashTex.Value;
+
+                    Vector2 slot = (cycle % 3) switch
+                    {
+                        0 => new Vector2(0f, 0.09f),
+                        1 => new Vector2(0.41f, -0.15f),
+                        _ => new Vector2(0.8f, 0f),
+                    };
+
+                    Texture2D boltTex = (life > 26 && life % 2 == 0) ? flashTexture : boltTexture;
+                    Vector2 position = new(rect.X + rect.Width * slot.X, rect.Y + rect.Height * slot.Y);
+                    float scale = rect.Height * 0.9f / boltTex.Height;
+                    float alpha = life / 30f;
+                    extraBright = alpha;
+
+                    sb.Draw(boltTex, position, null, Color.White * alpha, 0f, Vector2.Zero, scale, SpriteEffects.None, 0f);
+                }
+            }
+
+            Texture2D parthenanTexture = ModContent.Request<Texture2D>("AAModClassic/UI/World/FeaturePreviewAssets/ParthenanPreview").Value;
+            float parthenanScale = 0.25f;
+            sb.Draw(parthenanTexture, rect.Bottom(), null, unselected ? Color.Black : Color.Lerp(Color.Gray, Color.White, extraBright), 0f, parthenanTexture.Size() * 0.5f, parthenanScale, SpriteEffects.None, 0f);
+        });
         public static readonly AAWorldFeature ThePit = Register("ThePit", AAWorldOption.Unreleased, AAWorldFeatureCategory.Generation);
         public static readonly AAWorldFeature DisableTerrarium = Register("DisableTerrarium", AAWorldOption.Unreleased, AAWorldFeatureCategory.Generation);
         public static readonly AAWorldFeature LostKeep = Register("LostKeep", AAWorldOption.Unreleased, AAWorldFeatureCategory.Generation).WithPortrait((sb, rect, unselected) =>
@@ -216,33 +256,8 @@ namespace AAModClassic.UI.World
             {
                 Texture2D fogTexture = AthenaASky.FogTex.Value;
                 Color fogColor = AthenaAClouds.GetAlpha(Color.CornflowerBlue, 0.4f);
-                int drawnWidth = fogTexture.Width;
-                int drawnHeight = fogTexture.Height;
 
-                int minX = rect.Left - drawnWidth;
-                int minY = rect.Top - drawnHeight;
-                int maxX = rect.Width + drawnWidth;
-                int maxY = rect.Height + drawnHeight;
-
-                /*
-                if ((int)(Main.GlobalTimeWrappedHourly * 60) % 30 == 0)
-                {
-                    Console.Write($"Min X {minX}\n");
-                    Console.Write($"Min Y {minY}\n");
-                    Console.Write($"Max X {maxX}\n");
-                    Console.Write($"Max Y {maxY}\n");
-                    Console.Write($"Texture Width {fogTexture.Width}\n");
-                    Console.Write($"Texture Height {fogTexture.Height}\n");
-                }
-                */
-
-                for (int i = minX; i < maxX; i += drawnWidth)
-                {
-                    for (int j = minY; j < maxY; j += drawnHeight)
-                    {
-                        sb.Draw(fogTexture, new Rectangle(i + (int)(Main.GlobalTimeWrappedHourly * 60) % drawnWidth, j, fogTexture.Width, fogTexture.Height), null, fogColor, 0f, Vector2.Zero, SpriteEffects.None, 0f);
-                    }
-                }
+                DrawScrollingLayer(sb, fogTexture, rect, -60f, fogColor);
 
                 float cycleSeconds = 10f;
                 float t = Main.GlobalTimeWrappedHourly;
@@ -493,6 +508,21 @@ namespace AAModClassic.UI.World
             {
                 Vector2 pos = new((float)Math.Round(x), drawY);
                 sb.Draw(texture, pos, null, color, 0f, Vector2.Zero, scale, SpriteEffects.None, 0f);
+            }
+        }
+
+        private static void DrawScrollingLayer(SpriteBatch sb, Texture2D texture, Rectangle rect, float pixelsPerSecond, Color color)
+        {
+            int w = texture.Width;
+            int h = texture.Height;
+            int xShift = (int)(Main.GlobalTimeWrappedHourly * pixelsPerSecond) % w;
+
+            for (int x = rect.Left - w; x < rect.Right + w; x += w)
+            {
+                for (int y = rect.Top - h; y < rect.Bottom + h; y += h)
+                {
+                    sb.Draw(texture, new Vector2(x - xShift, y), color);
+                }
             }
         }
         #endregion

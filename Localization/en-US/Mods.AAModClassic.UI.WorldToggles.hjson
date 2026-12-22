@@ -66,7 +66,7 @@ RedMushroomBiomeGeneration: {
 
 TheParthenan: {
 	Title: The Parthenan
-	Description: TODO
+	Description: Adds the Parthenan, an unreleased structure related to the Fulgarians, which generates in the Sky.
 }
 
 ThePit: {

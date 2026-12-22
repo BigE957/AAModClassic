@@ -61,7 +61,7 @@ namespace AAModClassic._Unreleased.Content.Parthenan.World.Biomes
         private int _fogTimer = 300;
         private int _fogTimer2 = 300;
 
-        private static Asset<Texture2D> CloudTex;
+        public static Asset<Texture2D> CloudTex;
         public static Asset<Texture2D> BoltTex;
         public static Asset<Texture2D> FlashTex;
 
