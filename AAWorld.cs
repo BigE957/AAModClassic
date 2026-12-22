@@ -943,28 +943,6 @@ namespace AAModClassic
             }
         }
 
-        public static int BlockLining(double x, double y, int repeats, int tileType, bool random, int max, int min = 3)
-        {
-            for (double i = x; i < x + repeats; i++)
-            {
-                if (random)
-                {
-                    for (double k = y; k < y + Main.rand.Next(min, max); k++)
-                    {
-                        WorldGen.PlaceTile((int)i, (int)k, tileType);
-                    }
-                }
-                else
-                {
-                    for (double k = y; k < y + max; k++)
-                    {
-                        WorldGen.PlaceTile((int)i, (int)k, tileType);
-                    }
-                }
-            }
-            return repeats;
-        }
-
         private static void MiniIsland(Point position, int size)
         {
             for (int i = -size / 2; i < size / 2; ++i)
