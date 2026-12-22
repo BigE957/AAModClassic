@@ -114,6 +114,8 @@ namespace AAModClassic.UI.World
         {
             if (!unselected)
             {
+                sb.Draw(TextureAssets.Background[0].Value, rect, null, Color.Black);
+
                 PortraitStar[] stars = GetRadiumPortraitStars();
                 float time = Main.GlobalTimeWrappedHourly;
 
