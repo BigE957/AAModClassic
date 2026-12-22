@@ -1,5 +1,6 @@
 ﻿using AAModClassic._Content.Acropolis._PostMoonlord.NPCs.__BossAthenaA.Skies;
 using AAModClassic._Content.Inferno._PostMoonlord.NPCs.__BossAkuma;
+using AAModClassic._Content.Inferno.World.Biomes;
 using AAModClassic._Content.RedMushroom.World.Biomes;
 using AAModClassic._Removed.Content.Parthenan.__Hardmode.NPCs.__BossOrthrusX;
 using AAModClassic._Removed.Content.Parthenan.__Hardmode.NPCs.__BossRaiderUltima;
@@ -17,6 +18,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Graphics.PackedVector;
 using ReLogic.Content;
+using SpiritReforged.Content.Underground.Tiles.Potion;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -55,6 +57,13 @@ namespace AAModClassic.UI.World
         public static readonly AAWorldFeature AnkhItems = Register("AnkhItems", AAWorldOption.Removed, AAWorldFeatureCategory.Items);
         public static readonly AAWorldFeature TechnoTruffle = Register("TechnoTruffle", AAWorldOption.Removed, AAWorldFeatureCategory.Bosses).WithPortrait((sb, rect, unselected) =>
         {
+            if(!unselected)
+            {
+                Texture2D cloudTexture = StormSky.CloudTex.Value;
+                Color cloudColor = StormSky_Clouds.GetAlpha(new Color(160, 100, 180), 0.4f * 0.7f);
+                DrawScrollingLayer(sb, cloudTexture, rect, 60f, cloudColor);
+            }
+
             Vector2 drawCenter = new(rect.Center.X, rect.Center.Y);
             float scale = 0.8f;
             Color drawColor = unselected ? Color.Black : Color.Gray;
@@ -74,6 +83,12 @@ namespace AAModClassic.UI.World
         });
         public static readonly AAWorldFeature SiegeMechs = Register("SiegeMechs", AAWorldOption.Removed, AAWorldFeatureCategory.Bosses).WithPortrait((sb, rect, unselected) =>
         {
+            if(!unselected)
+            { 
+                Texture2D cloudTexture = StormSky.CloudTex.Value;
+                Color cloudColor = StormSky_Clouds.GetAlpha(new Color(160, 100, 180), 0.4f * 0.7f);
+                DrawScrollingLayer(sb, cloudTexture, rect, 60f, cloudColor);
+            }
             Vector2 drawCenter = new(rect.Center.X, rect.Center.Y);
             float scale = 0.6f;
             Color drawColor = unselected ? Color.Black : Color.Gray;
@@ -114,7 +129,7 @@ namespace AAModClassic.UI.World
         {
             if (!unselected)
             {
-                sb.Draw(TextureAssets.Background[0].Value, rect, null, Color.Black);
+                sb.Draw(TextureAssets.Background[0].Value, rect, Color.Black);
 
                 PortraitStar[] stars = GetRadiumPortraitStars();
                 float time = Main.GlobalTimeWrappedHourly;
@@ -174,11 +189,11 @@ namespace AAModClassic.UI.World
             float baseScale = rect.Height / (float)close.Height;
 
             if(!unselected)
-                sb.Draw(TextureAssets.Background[0].Value, rect, null, Main.ColorOfTheSkies);
+                sb.Draw(TextureAssets.Background[0].Value, rect, Main.ColorOfTheSkies);
 
             DrawLayer(sb, rect, far, 18f * time, -rect.Height * 0.14f, baseScale * 0.9f, tint);
             DrawLayer(sb, rect, middle, 36f * time, rect.Height * 0.05f, baseScale * 0.95f, tint);
-            DrawLayer(sb, rect, close, 64f * time, rect.Height * 0.33f, scale: baseScale * Math.Max(closeScale, 0.5f), tint);
+            DrawLayer(sb, rect, close, 64f * time, rect.Height * 0.33f, baseScale * Math.Max(closeScale, 0.5f), tint);
         });
         public static readonly AAWorldFeature TheParthenan = Register("TheParthenan", AAWorldOption.Unreleased, AAWorldFeatureCategory.Generation).WithPortrait((sb, rect, unselected) =>
         {
@@ -224,15 +239,22 @@ namespace AAModClassic.UI.World
         public static readonly AAWorldFeature DisableTerrarium = Register("DisableTerrarium", AAWorldOption.Unreleased, AAWorldFeatureCategory.Generation);
         public static readonly AAWorldFeature LostKeep = Register("LostKeep", AAWorldOption.Unreleased, AAWorldFeatureCategory.Generation).WithPortrait((sb, rect, unselected) =>
         {
+            Vector2 centered = new(rect.Center.X, rect.Center.Y);
+            float scale = 1f;
+
+            if (!unselected)
+            {
+                Texture2D bgTexture = ModContent.Request<Texture2D>("AAModClassic/UI/World/FeaturePreviewAssets/KeepWallPreview").Value;
+                sb.Draw(bgTexture, centered, null, Color.White, 0, bgTexture.Size() * 0.5f, scale, SpriteEffects.None, 0f);
+            }
+
             string path = ModContent.GetInstance<BiomiteCore>().Texture;
             Texture2D coreTex = ModContent.Request<Texture2D>(path).Value;
             Rectangle coreFrame = coreTex.Frame(1, 8, 0, (int)(Main.GlobalTimeWrappedHourly * 60) / 6 % 8);
             Texture2D shellTex = ModContent.Request<Texture2D>(path + "_Front").Value;
             Rectangle shellFrame = shellTex.Frame(1, 4, 0, 3);
             Texture2D backTex = ModContent.Request<Texture2D>(path + "_Back").Value;
-            Vector2 centered = new(rect.Center.X, rect.Center.Y);
             Color color = unselected ? Color.Black : Color.White;
-            float scale = 1f;
 
             sb.Draw(backTex, centered, null, color, 0, backTex.Size() * 0.5f, scale, SpriteEffects.None, 0f);
             sb.Draw(coreTex, centered, coreFrame, Main.DiscoColor, 0, coreFrame.Size() * 0.5f, scale, SpriteEffects.None, 0f);
@@ -240,9 +262,30 @@ namespace AAModClassic.UI.World
         });
         public static readonly AAWorldFeature AnubisRework = Register("AnubisRework", AAWorldOption.Unreleased, AAWorldFeatureCategory.Bosses).WithPortrait((sb, rect, unselected) =>
         {
+            if(!unselected)
+            {
+                Main.instance.LoadBackground(22);
+                Main.instance.LoadBackground(208);
+                Main.instance.LoadBackground(218);
+                Texture2D far = TextureAssets.Background[22].Value;
+                Texture2D middle = TextureAssets.Background[208].Value;
+                Texture2D close = TextureAssets.Background[218].Value;
+
+                Color tint = Main.ColorOfTheSkies;
+                float time = Main.GlobalTimeWrappedHourly;
+
+                float baseScale = rect.Height / (float)close.Height;
+
+                sb.Draw(TextureAssets.Background[0].Value, rect, Main.ColorOfTheSkies);
+
+                DrawLayer(sb, rect, far, 12f * time, -rect.Height * 0.14f, baseScale * 0.9f, tint);
+                DrawLayer(sb, rect, middle, 18f * time, rect.Height * 0.15f, baseScale * 0.95f, tint);
+                DrawLayer(sb, rect, close, 30f * time, rect.Height * 0.5f, baseScale, tint);
+            }
+
             Vector2 drawCenter = new(rect.Center.X, rect.Center.Y);
             float scale = 1f;
-            Color drawColor = unselected ? Color.Black : Color.White;
+            Color drawColor = unselected ? Color.Black : Main.ColorOfTheSkies;
 
             Texture2D texture = TextureAssets.Npc[ModContent.NPCType<AnubisUnreleased>()].Value;
             Rectangle frame = texture.Frame(1, 4, 0, (int)(Main.GlobalTimeWrappedHourly * 60) / 10 % 4);
@@ -341,10 +384,50 @@ namespace AAModClassic.UI.World
         public static readonly AAWorldFeature SummonEquipImprovements = Register("SummonEquipImprovements", AAWorldOption.Unofficial, AAWorldFeatureCategory.Items);
         public static readonly AAWorldFeature ImprovedFireProjectiles = Register("ImprovedFireProjectiles", AAWorldOption.Unofficial, AAWorldFeatureCategory.Bosses).WithPortrait((sb, rect, unselected) =>
         {
+            var bgStyle = ModContent.GetInstance<InfernoSurfaceBgStyle>();
+            float closeScale = 1f;
+            double parallax = Main.GlobalTimeWrappedHourly;
+            float a = 0f;
+            float b = 0f;
+
+            int closeSlot = bgStyle.ChooseCloseTexture(ref closeScale, ref parallax, ref a, ref b);
+            Texture2D close = TextureAssets.Background[closeSlot].Value;
+
+            Color tint = unselected ? Color.Black : Main.ColorOfTheSkies;
+            float time = Main.GlobalTimeWrappedHourly;
+
+            float baseScale = rect.Height / (float)close.Height;
+
+            if (!unselected)
+            {
+                sb.Draw(TextureAssets.BlackTile.Value, rect, Color.Black);
+                sb.Draw(InfernoSky.SkyTex.Value, rect, Color.OrangeRed);
+
+                float nightLength = 32400f;
+                float fadeTicks = 3000f;
+                float night = 0f;
+                if (!Main.dayTime)
+                {
+                    float edge = Math.Min((float)Main.time, nightLength - (float)Main.time);
+                    night = MathHelper.SmoothStep(0f, 1f, MathHelper.Clamp(edge / fadeTicks, 0f, 1f));
+                }
+
+                if (night > 0f)
+                    sb.Draw(TextureAssets.Background[0].Value, rect, Main.ColorOfTheSkies * night);
+            }
+
+            DrawLayer(sb, rect, close, -18f * time, rect.Height * 0.75f, baseScale * 1.5f, tint);
+
             Texture2D akuma = TextureAssets.Npc[ModContent.NPCType<AkumaHead>()].Value;
             Rectangle akumaRect = akuma.Frame(1, 3, 0, unselected ? 0 : 2);
             Vector2 drawCenter = rect.Center() + new Vector2(48, -32);
-            Color drawColor = unselected ? Color.Black : Color.White;
+            Color drawColor = Color.Black;
+            if (!unselected)
+            {
+                Color sky = Main.ColorOfTheSkies;
+                Color minLight = new(130, 115, 45);
+                drawColor = new Color(Math.Max(sky.R, minLight.R), Math.Max(sky.G, minLight.G), Math.Max(sky.B, minLight.B));
+            }
 
             float akumaScale = 0.4f;
             float akumaRot = MathHelper.Lerp(MathHelper.Pi / 2.2f, MathHelper.Pi / 6f, MathF.Sin(Main.GlobalTimeWrappedHourly * 1.5f) / 2f + 0.5f);
