@@ -61,7 +61,7 @@ BiomeFoliage: {
 
 RedMushroomBiomeGeneration: {
 	Title: Red Mushroom Biome Generation
-	Description: TODO
+	Description: Allows Red Mushroom Biomes to naturally generate on the surface of the world.
 }
 
 TheParthenan: {

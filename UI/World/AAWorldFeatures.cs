@@ -1,5 +1,6 @@
 ﻿using AAModClassic._Content.Acropolis._PostMoonlord.NPCs.__BossAthenaA.Skies;
 using AAModClassic._Content.Inferno._PostMoonlord.NPCs.__BossAkuma;
+using AAModClassic._Content.RedMushroom.World.Biomes;
 using AAModClassic._Removed.Content.Parthenan.__Hardmode.NPCs.__BossOrthrusX;
 using AAModClassic._Removed.Content.Parthenan.__Hardmode.NPCs.__BossRaiderUltima;
 using AAModClassic._Removed.Content.Parthenan.__Hardmode.NPCs.__BossRetriever;
@@ -148,7 +149,34 @@ namespace AAModClassic.UI.World
 
         #region Unreleased Features
         public static readonly AAWorldFeature BiomeFoliage = Register("BiomeFoliage", AAWorldOption.Unreleased, AAWorldFeatureCategory.Generation);
-        public static readonly AAWorldFeature RedMushroomBiomeGeneration = Register("RedMushroomBiomeGeneration", AAWorldOption.Unreleased, AAWorldFeatureCategory.Generation);
+        public static readonly AAWorldFeature RedMushroomBiomeGeneration = Register("RedMushroomBiomeGeneration", AAWorldOption.Unreleased, AAWorldFeatureCategory.Generation).WithPortrait((sb, rect, unselected) =>
+        {
+            var bgStyle = ModContent.GetInstance<MushroomSurfaceBgStyle>();
+            float closeScale = 1f;
+            double parallax = Main.GlobalTimeWrappedHourly;
+            float a = 0f;
+            float b = 0f;
+
+            int farSlot = bgStyle.ChooseFarTexture();
+            int middleSlot = bgStyle.ChooseMiddleTexture();
+            int closeSlot = bgStyle.ChooseCloseTexture(ref closeScale, ref parallax, ref a, ref b);
+
+            Texture2D far = TextureAssets.Background[farSlot].Value;
+            Texture2D middle = TextureAssets.Background[middleSlot].Value;
+            Texture2D close = TextureAssets.Background[closeSlot].Value;
+
+            Color tint = unselected ? Color.Black : Main.ColorOfTheSkies;
+            float time = Main.GlobalTimeWrappedHourly;
+
+            float baseScale = rect.Height / (float)close.Height;
+
+            if(!unselected)
+                sb.Draw(TextureAssets.Background[0].Value, rect, null, Main.ColorOfTheSkies);
+
+            DrawLayer(sb, rect, far, 18f * time, -rect.Height * 0.14f, baseScale * 0.9f, tint);
+            DrawLayer(sb, rect, middle, 36f * time, rect.Height * 0.05f, baseScale * 0.95f, tint);
+            DrawLayer(sb, rect, close, 64f * time, rect.Height * 0.33f, scale: baseScale * Math.Max(closeScale, 0.5f), tint);
+        });
         public static readonly AAWorldFeature TheParthenan = Register("TheParthenan", AAWorldOption.Unreleased, AAWorldFeatureCategory.Generation);
         public static readonly AAWorldFeature ThePit = Register("ThePit", AAWorldOption.Unreleased, AAWorldFeatureCategory.Generation);
         public static readonly AAWorldFeature DisableTerrarium = Register("DisableTerrarium", AAWorldOption.Unreleased, AAWorldFeatureCategory.Generation);
@@ -402,6 +430,7 @@ namespace AAModClassic.UI.World
             spriteBatch.Draw(OrthrusXBody.HeadGlowmask.Value, drawPos, drawFrame, purple, drawRot, drawFrame.Size() * 0.5f, scale, SpriteEffects.None, 0f);
         }
 
+        #region Celestial Stars Drawing
         private struct PortraitStar
         {
             public float XFraction;
@@ -438,6 +467,33 @@ namespace AAModClassic.UI.World
 
             radiumPortraitStars = stars;
             return stars;
+        }
+        #endregion
+
+        private static void DrawLayer(SpriteBatch sb, Rectangle rect, Texture2D texture, double scrollPixels, float yOffset, float scale, Color color)
+        {
+            if (texture is null || texture.Width <= 0 || texture.Height <= 0)
+                return;
+
+            const double overlap = 2.0;
+
+            double tileWidth = texture.Width * (double)scale;
+            double drawHeight = texture.Height * (double)scale;
+            double stride = Math.Max(1.0, tileWidth - overlap);
+
+            double wrapped = scrollPixels % stride;
+            if (wrapped < 0.0)
+                wrapped += stride;
+
+            float drawY = (float)Math.Round(rect.Bottom - drawHeight + yOffset);
+            double startX = rect.X - wrapped - stride;
+            double endX = rect.Right + stride;
+
+            for (double x = startX; x <= endX; x += stride)
+            {
+                Vector2 pos = new((float)Math.Round(x), drawY);
+                sb.Draw(texture, pos, null, color, 0f, Vector2.Zero, scale, SpriteEffects.None, 0f);
+            }
         }
         #endregion
 
