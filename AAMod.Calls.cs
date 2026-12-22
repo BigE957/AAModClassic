@@ -1,5 +1,6 @@
 ﻿using AAModClassic._Content.Chaos._PostMoonlord.NPCs.__BossShenDoragon;
 using AAModClassic._Content.Hoard._PostMoonlord.Items._BossGreedA.Weapons;
+using AAModClassic._Unofficial.Content.Bunny;
 using AAModClassic._Unreleased.Content.Void._PostMoonLord.NPCs.InfinityZero;
 using AAModClassic.Music;
 using AAModClassic.UI.World;
@@ -167,5 +168,11 @@ namespace AAModClassic
 
         [ModCall]
         private static bool WorldType_Unofficial() => WorldTypeSystem.IsWorldOptionEnabled(AAWorldOption.Unofficial);
+
+        [ModCall]
+        private static bool RajahReputation_AddBunny(int bunnyType) => RajahReputationUtils.BunnyTypes.Add(bunnyType);
+
+        [ModCall]
+        private static bool RajahReputation_AddBetterOffDeadEnemy(int betterOffDeadType) => RajahReputationUtils.BetterOffDeadTypes.Add(betterOffDeadType);
     }
 }

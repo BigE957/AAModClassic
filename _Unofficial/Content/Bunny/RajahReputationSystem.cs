@@ -1,12 +1,12 @@
 ﻿using AAModClassic._Content._Misc.__Hardmode.Items.Consumables;
 using AAModClassic._Content.Bunny.__Hardmode.NPCs.__BossRajahRabbit;
 using AAModClassic._Content.Bunny._PostMoonlord.NPCs.__BossRajahRabbitA;
+using AAModClassic._CrossMod.ModOfRedemption;
 using AAModClassic._Unofficial.Content.Bunny.___PreHardmode.NPCs;
 using AAModClassic.Base;
 using AAModClassic.Utilities;
 using Microsoft.Xna.Framework;
 using System.Collections.Generic;
-using System.Threading.Tasks;
 using Terraria.Audio;
 using Terraria.DataStructures;
 using Terraria.GameInput;
@@ -57,7 +57,15 @@ namespace AAModClassic._Unofficial.Content.Bunny
                 if (BeyondSaving)
                     return RajahReputation.Irredeemable;
 
-                return MyRajahReputation switch
+                float trueRep = MyRajahReputation;
+
+                if(ModOfRedemption.IsEnabled)
+                {
+                    int morAlignment = (int)ModOfRedemption.Call("alignment");
+                    trueRep = trueRep + (morAlignment * 0.075f);
+                }
+
+                return trueRep switch
                 {
                     <= -1f => RajahReputation.Irredeemable,
                     <= -0.5f => RajahReputation.Evil,
@@ -89,7 +97,7 @@ namespace AAModClassic._Unofficial.Content.Bunny
                 BaseUtility.Chat(Language.GetTextValue("Mods.AAModClassic.Common.RajahGlobalInfo3"), 107, 137, 179);
 
             MyRajahReputation += change;
-            if (MyRajahReputation <= -1)
+            if (Reputation == RajahReputation.Irredeemable)
                 BeyondSaving = true;
         }
 
@@ -133,32 +141,36 @@ namespace AAModClassic._Unofficial.Content.Bunny
 
     public static class RajahReputationUtils
     {
+        public static readonly HashSet<int> BunnyTypes = 
+        [
+            NPCID.Bunny,
+            NPCID.GoldBunny,
+            NPCID.BunnySlimed,
+            NPCID.BunnyXmas,
+            NPCID.ExplosiveBunny,
+            NPCID.GemBunnyAmber,
+            NPCID.GemBunnyAmethyst,
+            NPCID.GemBunnyDiamond,
+            NPCID.GemBunnyEmerald,
+            NPCID.GemBunnyRuby,
+            NPCID.GemBunnySapphire,
+            NPCID.GemBunnyTopaz,
+            NPCID.TownBunny,
+            NPCID.PartyBunny,
+            ModContent.NPCType<WoundedBunny>()
+        ];
+
+        public static readonly HashSet<int> BetterOffDeadTypes =
+        [
+            NPCID.CorruptBunny,
+            NPCID.CrimsonBunny
+        ];
+
         public static void ModifyRajahReputation(this Player player, float change) => player.GetModPlayer<RajahReputationPlayer>().ModifyReputation(change);
 
-        public static bool IsBunny(this NPC npc)
-        {
-            return npc.type == NPCID.Bunny ||
-                   npc.type == NPCID.GoldBunny ||
-                   npc.type == NPCID.BunnySlimed ||
-                   npc.type == NPCID.BunnyXmas ||
-                   npc.type == NPCID.ExplosiveBunny ||
-                   npc.type == NPCID.GemBunnyAmber ||
-                   npc.type == NPCID.GemBunnyAmethyst ||
-                   npc.type == NPCID.GemBunnyDiamond ||
-                   npc.type == NPCID.GemBunnyEmerald ||
-                   npc.type == NPCID.GemBunnyRuby ||
-                   npc.type == NPCID.GemBunnySapphire ||
-                   npc.type == NPCID.GemBunnyTopaz ||
-                   npc.type == NPCID.TownBunny ||
-                   npc.type == NPCID.PartyBunny ||
-                   npc.type == ModContent.NPCType<WoundedBunny>();
-        }
+        public static bool IsBunny(this NPC npc) => BunnyTypes.Contains(npc.type);
 
-        public static bool IsGoodToKill(this NPC npc)
-        {
-            return npc.type == NPCID.CorruptBunny ||
-                   npc.type == NPCID.CrimsonBunny;
-        }
+        public static bool IsGoodToKill(this NPC npc) => BetterOffDeadTypes.Contains(npc.type);
 
         public static bool CanBecomeWounded(this NPC npc) => npc.type == NPCID.Bunny && !npc.SpawnedFromStatue && !npc.GetGlobalNPC<BunnyDeathGlobalNPC>().BeenHealed;
 
