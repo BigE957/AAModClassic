@@ -16,9 +16,7 @@ using AAModClassic.Utilities;
 using Microsoft.CodeAnalysis;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using Microsoft.Xna.Framework.Graphics.PackedVector;
 using ReLogic.Content;
-using SpiritReforged.Content.Underground.Tiles.Potion;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -28,7 +26,6 @@ using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
 using Terraria.Utilities;
-using static Terraria.GameContent.Animations.IL_Actions.Sprites;
 
 namespace AAModClassic.UI.World
 {
@@ -162,7 +159,10 @@ namespace AAModClassic.UI.World
             }
 
             Texture2D altarTexture = ModContent.Request<Texture2D>("AAModClassic/UI/World/FeaturePreviewAssets/AltarPreview").Value;
-            sb.Draw(altarTexture, rect.Center(), null, unselected ? Color.Black : Main.ColorOfTheSkies, 0f, altarTexture.Size() * 0.5f, 1f, SpriteEffects.None, 0f);
+            Color drawColor = Color.Black;
+            if(!unselected)
+                drawColor = Color.Lerp(Main.ColorOfTheSkies, Color.White, 0.5f);
+            sb.Draw(altarTexture, rect.Center(), null, drawColor, 0f, altarTexture.Size() * 0.5f, 1f, SpriteEffects.None, 0f);
         });
         #endregion
 
@@ -184,7 +184,7 @@ namespace AAModClassic.UI.World
             Texture2D middle = TextureAssets.Background[middleSlot].Value;
             Texture2D close = TextureAssets.Background[closeSlot].Value;
 
-            Color tint = unselected ? Color.Black : Main.ColorOfTheSkies;
+            Color drawColor = unselected ? Color.Black : Main.ColorOfTheSkies;
             float time = Main.GlobalTimeWrappedHourly;
 
             float baseScale = rect.Height / (float)close.Height;
@@ -192,9 +192,9 @@ namespace AAModClassic.UI.World
             if(!unselected)
                 sb.Draw(TextureAssets.Background[0].Value, rect, Main.ColorOfTheSkies);
 
-            DrawLayer(sb, rect, far, 18f * time, -rect.Height * 0.14f, baseScale * 0.9f, tint);
-            DrawLayer(sb, rect, middle, 36f * time, rect.Height * 0.05f, baseScale * 0.95f, tint);
-            DrawLayer(sb, rect, close, 64f * time, rect.Height * 0.33f, baseScale * Math.Max(closeScale, 0.5f), tint);
+            DrawLayer(sb, rect, far, 18f * time, -rect.Height * 0.14f, baseScale * 0.9f, drawColor);
+            DrawLayer(sb, rect, middle, 36f * time, rect.Height * 0.05f, baseScale * 0.95f, drawColor);
+            DrawLayer(sb, rect, close, 64f * time, rect.Height * 0.33f, baseScale * Math.Max(closeScale, 0.5f), drawColor);
         });
         public static readonly AAWorldFeature TheParthenan = Register("TheParthenan", AAWorldOption.Unreleased, AAWorldFeatureCategory.Generation).WithPortrait((sb, rect, unselected) =>
         {
@@ -272,16 +272,16 @@ namespace AAModClassic.UI.World
                 Texture2D middle = TextureAssets.Background[208].Value;
                 Texture2D close = TextureAssets.Background[218].Value;
 
-                Color tint = Main.ColorOfTheSkies;
+                Color bgColor = Main.ColorOfTheSkies;
                 float time = Main.GlobalTimeWrappedHourly;
 
                 float baseScale = rect.Height / (float)close.Height;
 
                 sb.Draw(TextureAssets.Background[0].Value, rect, Main.ColorOfTheSkies);
 
-                DrawLayer(sb, rect, far, 12f * time, -rect.Height * 0.14f, baseScale * 0.9f, tint);
-                DrawLayer(sb, rect, middle, 18f * time, rect.Height * 0.15f, baseScale * 0.95f, tint);
-                DrawLayer(sb, rect, close, 30f * time, rect.Height * 0.5f, baseScale, tint);
+                DrawLayer(sb, rect, far, 12f * time, -rect.Height * 0.14f, baseScale * 0.9f, bgColor);
+                DrawLayer(sb, rect, middle, 18f * time, rect.Height * 0.15f, baseScale * 0.95f, bgColor);
+                DrawLayer(sb, rect, close, 30f * time, rect.Height * 0.5f, baseScale, bgColor);
             }
 
             Vector2 drawCenter = new(rect.Center.X, rect.Center.Y);
@@ -394,7 +394,10 @@ namespace AAModClassic.UI.World
             int closeSlot = bgStyle.ChooseCloseTexture(ref closeScale, ref parallax, ref a, ref b);
             Texture2D close = TextureAssets.Background[closeSlot].Value;
 
-            Color tint = unselected ? Color.Black : Main.ColorOfTheSkies;
+
+            Color bgColor = Color.Black;
+            if (!unselected)
+                bgColor = Color.Lerp(Main.ColorOfTheSkies, Color.White, 0.5f);
             float time = Main.GlobalTimeWrappedHourly;
 
             float baseScale = rect.Height / (float)close.Height;
@@ -409,7 +412,7 @@ namespace AAModClassic.UI.World
                     sb.Draw(TextureAssets.Background[0].Value, rect, Main.ColorOfTheSkies * night);
             }
 
-            DrawLayer(sb, rect, close, -18f * time, rect.Height * 0.75f, baseScale * 1.5f, tint);
+            DrawLayer(sb, rect, close, -18f * time, rect.Height * 0.75f, baseScale * 1.5f, bgColor);
 
             Texture2D akuma = TextureAssets.Npc[ModContent.NPCType<AkumaHead>()].Value;
             Rectangle akumaRect = akuma.Frame(1, 3, 0, unselected ? 0 : 2);
@@ -417,9 +420,8 @@ namespace AAModClassic.UI.World
             Color drawColor = Color.Black;
             if (!unselected)
             {
-                Color sky = Main.ColorOfTheSkies;
                 Color minLight = new(130, 115, 45);
-                drawColor = new Color(Math.Max(sky.R, minLight.R), Math.Max(sky.G, minLight.G), Math.Max(sky.B, minLight.B));
+                drawColor = new Color(Math.Max(bgColor.R, minLight.R), Math.Max(bgColor.G, minLight.G), Math.Max(bgColor.B, minLight.B));
             }
 
             float akumaScale = 0.4f;
