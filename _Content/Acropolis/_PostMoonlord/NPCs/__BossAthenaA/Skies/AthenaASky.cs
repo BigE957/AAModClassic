@@ -97,11 +97,7 @@ namespace AAModClassic._Content.Acropolis._PostMoonlord.NPCs.__BossAthenaA.Skies
             }
         }
 
-        public override Color OnTileColor(Color inColor)
-        {
-            Vector4 value = inColor.ToVector4();
-            return new Color(Vector4.Lerp(value, Vector4.One, Intensity * 0.5f));
-        }
+        public override Color OnTileColor(Color inColor) => Color.Lerp(inColor, Color.White, Intensity * 0.5f);
 
         public static Color GetAlpha(Color newColor, float alph)
         {
