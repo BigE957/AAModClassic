@@ -95,7 +95,8 @@ namespace AAModClassic._Unreleased
                 int shiniesIndex = tasks.FindIndex(genpass => genpass.Name.Equals("Shinies"));
                 int shiniesIndex2 = tasks.FindIndex(genpass => genpass.Name.Equals("Final Cleanup"));
                 int chaosBiomeIndex = tasks.FindIndex(genpass => genpass.Name.Equals("Micro Biomes"));
-
+                int sunkenShipIndex = tasks.FindIndex(genpass => genpass.Name.Equals("Jungle Chests Placement"));
+                
                 tasks.Insert(shiniesIndex2, new PassLegacy("Parthenan", delegate (GenerationProgress progress, GameConfiguration config)
                 {
                     ParthenanIsland(progress);
@@ -107,7 +108,7 @@ namespace AAModClassic._Unreleased
                         Mush_Refactored(progress);
                     }));
 
-                tasks.Insert(shiniesIndex2, new PassLegacy("Ship", delegate (GenerationProgress progress, GameConfiguration config)
+                tasks.Insert(sunkenShipIndex, new PassLegacy("Ship", delegate (GenerationProgress progress, GameConfiguration config)
                 {
                     Ship(progress);
                 }));
@@ -245,13 +246,19 @@ namespace AAModClassic._Unreleased
 
         private static void Ship(GenerationProgress progress)
         {
-            bool small = WorldGenUtils.GetWorldSize() == 1;
-            shipSide = (Main.dungeonX > Main.maxTilesX / 2 ? -1 : 1);
-            int dist = small ? 90 : 140;
-            shipPos.X = (shipSide == 1 ? Main.maxTilesX - dist : dist);
-            shipPos.Y = WorldGenUtils.GetFirstTileFloor(shipPos.X, 100, true, true) + 12;
             progress.Message = "Sinking the ship";
+            
+            bool reforged = ModLoader.HasMod("SpiritReforged");
+            int dist = reforged ? 124 : 140;
 
+            shipSide = (Main.dungeonX > Main.maxTilesX / 2 ? -1 : 1);
+            bool right = shipSide == 1;
+            shipPos.X = (right ? Main.maxTilesX - dist : dist);
+            if (reforged)
+                shipPos.Y = WorldGenUtils.GetFirstTileFloor(right ? Main.maxTilesX - 40 : 40, 100, true) - 44;
+            else
+                shipPos.Y = WorldGenUtils.GetFirstTileFloor(shipPos.X, 100, true, true) + 12;
+            
             Point origin = new((int)shipPos.X, (int)shipPos.Y);
             new SunkenShipGen().Place(origin, GenVars.structures);
         }
