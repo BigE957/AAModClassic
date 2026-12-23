@@ -5,7 +5,6 @@ using AAModClassic._Content.Void._PostMoonlord.Items._BossZero.BossStandard;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using ReLogic.Content;
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using Terraria.Audio;
@@ -132,30 +131,24 @@ namespace AAModClassic.UI.World
             ];
 
             Color[] textColors = [
-                Color.DeepSkyBlue,
                 Color.Violet,
-                Color.OrangeRed,
-                Color.Red
+                new Color(255, 60, 60),
+                Color.Goldenrod,
+                Color.LimeGreen
             ];
 
+            string texturePath = "AAModClassic/UI/World/WorldToggleIcon_";
             string[] texturePathes = [
-                ModContent.GetInstance<YamataHead>().BossHeadTexture,
-                ModContent.GetInstance<ShenDoragonAMask>().Texture,
-                ModContent.GetInstance<AkumaMask>().Texture,
+                texturePath + "Removed",
+                texturePath + "Unreleased",
+                texturePath + "Unofficial",
                 ModContent.GetInstance<ZeroMask>().Texture,
             ];
 
             ModGroupOptionButton<AAWorldOption>[] buttons = new ModGroupOptionButton<AAWorldOption>[options.Length];
             for (int i = 0; i < buttons.Length; i++)
             {
-                Vector2 iconOffset = i switch
-                {
-                    2 => new Vector2(4, 3),
-                    1 => new Vector2(4, 3),
-                    _ => new Vector2(4, 2)
-                };
-
-                ModGroupOptionButton<AAWorldOption> groupOptionButton = new(options[i], titles[i], descriptions[i], textColors[i], texturePathes[i], 1f, 1f, 10f, iconOffset)
+                ModGroupOptionButton<AAWorldOption> groupOptionButton = new(options[i], titles[i], descriptions[i], textColors[i], texturePathes[i], 1f, 1f, i == 1 ? 26f : 20f, new Vector2(15f, 0f), 1f)
                 {
                     Width = StyleDimension.FromPixelsAndPercent(-1 * (buttons.Length - 1), 1f / (float)buttons.Length * usableWidthPercent),
                     Left = StyleDimension.FromPercent(1f - usableWidthPercent),
@@ -243,6 +236,7 @@ namespace AAModClassic.UI.World
         private float _overrideOpacityUnpicked;
         public readonly LocalizedText Description;
         private UIText _title;
+        private float _iconScale;
 
         public T OptionValue => _myOption;
 
@@ -257,7 +251,7 @@ namespace AAModClassic.UI.World
             }
         }
 
-        public ModGroupOptionButton(T option, LocalizedText title, LocalizedText description, Color textColor, string iconTexturePath, float textSize = 1f, float titleAlignmentX = 0.5f, float titleWidthReduction = 10f, Vector2? iconOffset = null)
+        public ModGroupOptionButton(T option, LocalizedText title, LocalizedText description, Color textColor, string iconTexturePath, float textSize = 1f, float titleAlignmentX = 0.5f, float titleWidthReduction = 10f, Vector2? iconOffset = null, float iconScale = 1f)
         {
             _iconOffset = iconOffset ?? Vector2.Zero;
             _borderColor = Color.White;
@@ -271,19 +265,19 @@ namespace AAModClassic.UI.World
             _hoveredBorderTexture = Main.Assets.Request<Texture2D>("Images/UI/CharCreation/CategoryPanelBorder");
             if (iconTexturePath != null)
                 _iconTexture = ModContent.Request<Texture2D>(iconTexturePath);
+            _iconScale = iconScale;
 
             _color = Colors.InventoryDefaultColor;
             if (title != null)
             {
-                UIText uIText = new UIText(title, textSize)
+                UIText uIText = new(title, textSize)
                 {
                     HAlign = titleAlignmentX,
                     VAlign = 0.5f,
                     Width = StyleDimension.FromPixelsAndPercent(0f - titleWidthReduction, 1f),
-                    Top = StyleDimension.FromPixels(0f)
+                    Top = StyleDimension.FromPixels(0f),
+                    TextColor = textColor
                 };
-
-                uIText.TextColor = textColor;
                 Append(uIText);
                 _title = uIText;
             }
@@ -349,7 +343,7 @@ namespace AAModClassic.UI.World
                 if (!_hovered && !isSelected)
                     color2 = Color.Lerp(color, Color.White, _whiteLerp) * num;
 
-                spriteBatch.Draw(_iconTexture.Value, new Vector2(dimensions.X + 1f, dimensions.Y + 1f) + _iconOffset, color2);
+                spriteBatch.Draw(_iconTexture.Value, dimensions.ToRectangle().Left() + _iconOffset, null, color2, 0f, _iconTexture.Size() * 0.5f, _iconScale, 0, 0);
             }
         }
 
