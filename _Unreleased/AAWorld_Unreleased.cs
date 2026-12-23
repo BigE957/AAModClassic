@@ -249,13 +249,10 @@ namespace AAModClassic._Unreleased
             shipSide = (Main.dungeonX > Main.maxTilesX / 2 ? -1 : 1);
             int dist = small ? 90 : 140;
             shipPos.X = (shipSide == 1 ? Main.maxTilesX - dist : dist);
-            shipPos.Y = WorldGenUtils.GetFirstTileFloor((int)shipPos.X, 100, true);
-            if (!small)
-                shipPos.Y += 36;
+            shipPos.Y = WorldGenUtils.GetFirstTileFloor(shipPos.X, 100, true, true) + 12;
             progress.Message = "Sinking the ship";
 
             Point origin = new((int)shipPos.X, (int)shipPos.Y);
-            origin.Y = WorldGenUtils.GetFirstTileFloor(origin.X, origin.Y, true);
             new SunkenShipGen().Place(origin, GenVars.structures);
         }
     }

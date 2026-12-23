@@ -112,6 +112,8 @@ namespace AAModClassic._Unofficial.Content.SunkenShip._PostMoonlord.NPCs
             {
                 Vector2 dir = (-(MathHelper.PiOver2 + MathHelper.PiOver4) + (MathHelper.TwoPi / 4 * i)).ToRotationVector2();
                 float randAngle = Main.rand.NextFloat(-MathHelper.Pi / 9f, MathHelper.Pi / 5f) * Math.Sign(dir.X);
+                if (dir.Y > 0)
+                    randAngle *= 0.5f;
                 dir = dir.RotatedBy(randAngle);
                 Vector2? tileWorld = CollisionUtils.RayCast(Body[i].Position, dir, 1000, out _);
                 Vector2 pos = tileWorld ?? dir * 128;
