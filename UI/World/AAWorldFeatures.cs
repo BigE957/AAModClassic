@@ -11,6 +11,7 @@ using AAModClassic._Unreleased.Content.LostKeep._Hardmode.NPCs.__BossBiomiteCore
 using AAModClassic._Unreleased.Content.Parthenan.__Hardmode.NPCs.__BossTechnoTruffle;
 using AAModClassic._Unreleased.Content.Parthenan.World.Biomes;
 using AAModClassic._Unreleased.Content.SunkenShip._PostMoonLord.NPCs.SoulOfCthulhu;
+using AAModClassic._Unreleased.Content.SunkenShip.World.Biomes;
 using AAModClassic.Globals;
 using AAModClassic.Utilities;
 using Microsoft.CodeAnalysis;
@@ -355,17 +356,28 @@ namespace AAModClassic.UI.World
                 sb.Draw(eye, drawCenter + eyeOffset, null, Color.White, 0f, eye.Size() * 0.5f, scale, SpriteEffects.None, 0f);
             }
         });
-        public static readonly AAWorldFeature SoulOfCthulhu = Register("SoulOfCthulhu", AAWorldOption.Unreleased, AAWorldFeatureCategory.Bosses).WithPortrait((sb, rect, unselected) => 
+        public static readonly AAWorldFeature SoulOfCthulhu = Register("SoulOfCthulhu", AAWorldOption.Unreleased, AAWorldFeatureCategory.Bosses).WithPortrait((sb, rect, unselected) =>
         {
-            Texture2D texture2D13 = TextureAssets.Npc[ModContent.NPCType<UDUNFUKED>()].Value;
-            Texture2D WheelTex = ModContent.Request<Texture2D>("AAModClassic/_Unreleased/Content/SunkenShip/_PostMoonLord/NPCs/SoulOfCthulhu/UDUNFUKED_Wheel").Value;
-            Texture2D Rift = ModContent.Request<Texture2D>("AAModClassic/_Unreleased/Content/SunkenShip/_PostMoonLord/NPCs/SoulOfCthulhu/UDUNFUKED_Rift").Value;
             Vector2 drawCenter = new(rect.Center.X, rect.Center.Y);
             Color drawColor = unselected ? Color.Black : Color.Gray;
 
             if (!unselected)
-                sb.Draw(Rift, drawCenter, null, AAColor.Cthulhu, Main.GlobalTimeWrappedHourly * 0.5f, Rift.Size() * 0.5f, 1.5f, SpriteEffects.None, 0f);
+            {
+                Texture2D skyTex = CthulhuSky.CloudTexture.Value;
 
+                float skyScale = 1f;
+                sb.Draw(skyTex, drawCenter, null, Color.White * 0.9f, 0f, skyTex.Size() * 0.5f, skyScale, SpriteEffects.None, 0f);
+
+                Color fogColor = CthulhuSky_Clouds.GetAlpha(new Color(130, 130, 130), 0.4f * 0.7f);
+                DrawScrollingLayer(sb, skyTex, rect, 60f, fogColor);
+
+                Texture2D Rift = ModContent.Request<Texture2D>("AAModClassic/_Unreleased/Content/SunkenShip/_PostMoonLord/NPCs/SoulOfCthulhu/UDUNFUKED_Rift").Value;
+                sb.Draw(Rift, drawCenter, null, AAColor.Cthulhu, Main.GlobalTimeWrappedHourly * 0.5f, Rift.Size() * 0.5f, 1.5f, SpriteEffects.None, 0f);
+            }
+
+            Texture2D texture2D13 = TextureAssets.Npc[ModContent.NPCType<UDUNFUKED>()].Value;
+            Texture2D WheelTex = ModContent.Request<Texture2D>("AAModClassic/_Unreleased/Content/SunkenShip/_PostMoonLord/NPCs/SoulOfCthulhu/UDUNFUKED_Wheel").Value;
+            
             sb.Draw(WheelTex, drawCenter, null, drawColor, MathF.Sin(Main.GlobalTimeWrappedHourly * 0.5f) * MathHelper.TwoPi, WheelTex.Size() * 0.5f, 1f, SpriteEffects.None, 0f);
             sb.Draw(texture2D13, drawCenter, null, drawColor, 0f, texture2D13.Size() * 0.5f, 1f, SpriteEffects.None, 0f);
         });

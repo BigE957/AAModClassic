@@ -92,7 +92,7 @@ namespace AAModClassic._Unreleased.Content.SunkenShip.World.Biomes
         public float Intensity;
         private int _fogTimer = 300;
         private int _fogTimer2 = 300;
-        private static readonly Asset<Texture2D> texture = ModContent.Request<Texture2D>("AAModClassic/_Unreleased/Content/SunkenShip/World/Biomes/CthulhuSky_Clouds");
+        public static readonly Asset<Texture2D> CloudTexture = ModContent.Request<Texture2D>("AAModClassic/_Unreleased/Content/SunkenShip/World/Biomes/CthulhuSky_Clouds");
 
         public override void Activate(Vector2 position, params object[] args)
         {
@@ -123,15 +123,15 @@ namespace AAModClassic._Unreleased.Content.SunkenShip.World.Biomes
             _fogTimer2 -= 3;
             if (_fogTimer <= 0)
             {
-                _fogTimer = texture.Width();
+                _fogTimer = CloudTexture.Width();
             }
 
             if (_fogTimer2 <= 0)
             {
-                _fogTimer2 = texture.Width();
+                _fogTimer2 = CloudTexture.Width();
             }
 
-            BGClouds.Update(texture.Width(), -1);
+            BGClouds.Update(CloudTexture.Width(), -1);
         }
 
         public override Color OnTileColor(Color inColor) => Color.Lerp(inColor, Color.White, Intensity * 0.5f);
@@ -141,10 +141,10 @@ namespace AAModClassic._Unreleased.Content.SunkenShip.World.Biomes
             var planetPos = new Vector2(Main.screenWidth / 2, Main.screenHeight / 2);
             if (maxDepth >= 3.40282347E+38f && minDepth < 3.40282347E+38f)
             {
-                spriteBatch.Draw(texture.Value, planetPos, null, Color.White * 0.9f * Intensity, 0f, new Vector2(texture.Width() >> 1, texture.Height() >> 1), 1f, SpriteEffects.None, 1f);
+                spriteBatch.Draw(CloudTexture.Value, planetPos, null, Color.White * 0.9f * Intensity, 0f, new Vector2(CloudTexture.Width() >> 1, CloudTexture.Height() >> 1), 1f, SpriteEffects.None, 1f);
 
             }
-            BGClouds.Draw(texture.Value, new Color(130, 130, 130));
+            BGClouds.Draw(CloudTexture.Value, new Color(130, 130, 130));
         }
 
         public override float GetCloudAlpha()
