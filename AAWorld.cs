@@ -1705,8 +1705,8 @@ namespace AAModClassic
             bool flip = false;
             bool dungeonRight = GenVars.dungeonX > Main.maxTilesX / 2;
 
-            //Blazing Bastion Dodge
-            if (ModLoader.HasMod("Redemption"))
+            //The Pit should always be opposite the Blazing Bastion
+            if (ModLoader.HasMod("Redemption") && !ModLoader.HasMod("SOTS"))
                 flip = true;
 
             bool azafureDodge = CalamityMod.IsEnabled && ((dungeonRight && !flip) || (!dungeonRight && flip));
@@ -1715,7 +1715,7 @@ namespace AAModClassic
             bool sanctuaryDodge = ModLoader.HasMod("SOTS") && (!flip || ModLoader.HasMod("InfernumMode"));
 
             if (azafureDodge || valleyOfEyesDodge || profanedTempleDodge || sanctuaryDodge)
-                offset = WorldGenUtils.GetWorldSize() == 2 ? 1600 : 2000;
+                offset = WorldGenUtils.GetWorldSize() == 2 ? 1800 : 2200;
 
 
             if (!WorldTypeSystem.IsWorldOptionEnabled(AAWorldOption.Unreleased))
@@ -1725,7 +1725,7 @@ namespace AAModClassic
             }
             else
             {
-                Point origin = new(flip ? offset : Main.maxTilesX - offset, Main.maxTilesY - 200);
+                Point origin = new(flip ? offset : Main.maxTilesX - offset, Main.maxTilesY - 190);
                 new PitGeneration().Place(origin, GenVars.structures);
             }
         }

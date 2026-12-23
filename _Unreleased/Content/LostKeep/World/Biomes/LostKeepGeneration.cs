@@ -4,6 +4,7 @@ using AAModClassic.Structures;
 using AAModClassic.Utilities;
 using Microsoft.Xna.Framework;
 using System.Collections.Generic;
+using Terraria.DataStructures;
 using Terraria.ID;
 using Terraria.ModLoader;
 using Terraria.WorldBuilding;
@@ -75,6 +76,14 @@ namespace AAModClassic._Unreleased.Content.LostKeep.World.Biomes
                 return true;
             if (!desperate && LostKeepSchematicAssets.AvoidUnlessDesperate[type])
                 return true;
+            if (ModLoader.HasMod("Redemption"))
+            {
+                Point16 origin = new((int)(Main.maxTilesX * 0.55f), (int)(Main.maxTilesY * 0.65f));
+                Rectangle labLocation = new(origin.X, origin.Y, 289, 217);
+                Rectangle lostKeepPotentialLocation = new(p.X, p.Y, LostKeepSchematicAssets.Keep.Width, LostKeepSchematicAssets.Keep.Height);
+                if (lostKeepPotentialLocation.Intersects(labLocation))
+                    return true;
+            }
 
             return false;
         }
