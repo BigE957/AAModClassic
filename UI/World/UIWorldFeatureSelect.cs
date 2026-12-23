@@ -10,6 +10,7 @@ using Terraria.GameContent;
 using Terraria.GameContent.UI.Elements;
 using Terraria.ID;
 using Terraria.Localization;
+using Terraria.ModLoader;
 using Terraria.ModLoader.UI;
 using Terraria.UI;
 
@@ -329,6 +330,7 @@ namespace AAModClassic.UI.World
         private readonly UIPanel _descriptionPanel;
         private readonly UIText _titleText;
         private readonly UIText _descriptionText;
+        private readonly UIImage _featureTypeIcon;
         private bool _wasHovered;
 
         public UIWorldFeatureEntry(AAWorldFeature feature, HashSet<string> enabled)
@@ -377,9 +379,16 @@ namespace AAModClassic.UI.World
             _descriptionText = new UIText(feature.GetDescription(), 0.8f)
             {
                 IsWrapped = true,
-                Width = StyleDimension.FromPercent(1f)
+                Width = StyleDimension.FromPercent(0.9f)
             };
             _descriptionPanel.Append(_descriptionText);
+            string path = "AAModClassic/UI/World/WorldToggleIcon_" + Feature.LegacyGroup;
+            _featureTypeIcon = new(ModContent.Request<Texture2D>(path))
+            {
+                VAlign = 0f,
+                HAlign = 1f,
+            };
+            _descriptionPanel.Append(_featureTypeIcon);
             Append(_descriptionPanel);
 
             OnLeftClick += (_, _) => Feature.Toggle(_enabled);
