@@ -484,6 +484,35 @@ namespace AAModClassic.Utilities
             }
             DynamicSpriteFontExtensionMethods.DrawString(sb, font, text, baseDrawPosition, main, 0f, default, scale, SpriteEffects.None, 0f);
         }
+
+        public static bool DrawTreasureBagAura(SpriteBatch spriteBatch, Texture2D texture, Vector2 drawPos, Rectangle? frame, float rotation, float scale, Vector2 origin, Color? colorA = null, Color? colorB = null)
+        {
+            float localTime = Main.GlobalTimeWrappedHourly * 0.04f;
+            Color first = colorA ?? new Color(90, 70, 255, 50);
+            Color second = colorB ?? new Color(140, 120, 255, 77);
+
+            // Transform the global time value's incremental form into a unit-interval triangle wave.
+            float time = Main.GlobalTimeWrappedHourly % 4f / 2f;
+            if (time >= 1f)
+                time = 2f - time;
+            time = time * 0.5f + 0.5f;
+
+            // Draw the outer pulse effect.
+            for (int i = 0; i < 4; i++)
+            {
+                Vector2 pulseOffset = Vector2.UnitY.RotatedBy((i / 4f + localTime) * MathHelper.TwoPi) * time * 8f;
+                spriteBatch.Draw(texture, drawPos + pulseOffset, frame, first, rotation, origin, scale, 0, 0);
+            }
+
+            // Draw the inner pulse effect.
+            for (int i = 0; i < 3; i++)
+            {
+                Vector2 pulseOffset = Vector2.UnitY.RotatedBy((i / 3f + localTime) * MathHelper.TwoPi) * time * 4f;
+                spriteBatch.Draw(texture, drawPos + pulseOffset, frame, second, rotation, origin, scale, 0, 0);
+            }
+
+            return true;
+        }
     }
 
     public class BestiaryDrawingNPC : GlobalNPC

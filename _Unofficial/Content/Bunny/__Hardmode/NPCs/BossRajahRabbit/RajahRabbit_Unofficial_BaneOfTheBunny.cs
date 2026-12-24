@@ -1,4 +1,6 @@
 ﻿using AAModClassic._Content.Bunny.__Hardmode.Items._BossRajahRabbit.Weapons;
+using AAModClassic.Particles;
+using AAModClassic.Particles.Types;
 using AAModClassic.Utilities;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -11,6 +13,14 @@ using Terraria.ModLoader;
 
 namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
 {
+    public enum BotBState
+    {
+        Holding,
+        Thrown,
+        ImpaledInTarget,
+        ImpaledInGround
+    }
+
     public class RajahRabbit_Unofficial_BaneOfTheBunny : ModProjectile
     {
         public override string Texture => "AAModClassic/_Content/Bunny/__Hardmode/NPCs/__BossRajahRabbit/RajahRabbit_BaneOfTheBunny";
@@ -47,81 +57,93 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
         private int initialTargetDir = 0;
         private Vector2 impaleOffset = Vector2.Zero;
         private float impaleRotation = 0f;
-        private bool haveImpaled = false;
-        private bool stuckInTile = false;
+        private BotBState myState = BotBState.Thrown;
 
         public override void AI()
         {
-            if (haveImpaled)
+            switch (myState)
             {
-                if (impaleTarget != null)
-                {
-                    if (impaleTarget.active && !impaleTarget.dead)
+                case BotBState.ImpaledInTarget:
+                    if (impaleTarget != null)
                     {
-                        impaleTarget.AddBuff(BuffID.Bleeding, 2);
+                        if (impaleTarget.active && !impaleTarget.dead)
+                        {
+                            impaleTarget.AddBuff(BuffID.Bleeding, 2);
 
-                        float flip = impaleTarget.direction != initialTargetDir ? -1f : 1f;
-                        Vector2 impalePos = impaleTarget.MountedCenter + new Vector2(impaleOffset.X * flip, impaleOffset.Y);
-                        Projectile.Center = impaleTarget.RotatedRelativePoint(impalePos, addGfxOffY: true);
+                            float flip = impaleTarget.direction != initialTargetDir ? -1f : 1f;
+                            Vector2 impalePos = impaleTarget.MountedCenter + new Vector2(impaleOffset.X * flip, impaleOffset.Y);
+                            Projectile.Center = impaleTarget.RotatedRelativePoint(impalePos, addGfxOffY: true);
 
-                        Vector2 impaleDir = impaleRotation.ToRotationVector2();
-                        Projectile.rotation = new Vector2(impaleDir.X * flip, impaleDir.Y).ToRotation() + impaleTarget.fullRotation + MathHelper.PiOver2;
+                            Vector2 impaleDir = impaleRotation.ToRotationVector2();
+                            Projectile.rotation = new Vector2(impaleDir.X * flip, impaleDir.Y).ToRotation() + impaleTarget.fullRotation + MathHelper.PiOver2;
+                        }
+                        else
+                        {
+                            impaleTarget = null;
+                            Projectile.velocity = Heading * Main.rand.NextFloat(1f, 2f);
+                        }
                     }
                     else
                     {
-                        impaleTarget = null;
-                        Projectile.velocity = Heading * Main.rand.NextFloat(1f, 2f);
+                        Projectile.rotation = Projectile.velocity.ToRotation() + MathHelper.PiOver2;
+                        Projectile.velocity.Y -= 0.03f;
                     }
-                }
-                else
-                {
+                    break;
+                
+                case BotBState.ImpaledInGround:
+                    //if (!SolidAt(Tip))
+                    //    Projectile.Kill();
+
+                    if (Projectile.timeLeft > 60)
+                    {
+                        if(Time % 6 == 0)
+                        {
+                            Vector2 spawnPos = Projectile.Center + (Projectile.rotation - MathHelper.PiOver2).ToRotationVector2() * TipDistance * Main.rand.NextFloat(-1f, 1f);
+                            float scale = Main.rand.NextFloat(0.15f, 0.25f);
+                            Color color = Color.Lerp(new Color(140, 120, 255, 77), Color.White, Main.rand.NextFloat());
+                            ParticleSystem.SpawnParticle(new CoolLine(spawnPos, Vector2.UnitY * -Main.rand.NextFloat(1f, 4f), 0.98f, Main.rand.Next(30, 61), scale, color), scale < 0.2f ? DrawLayer.BeforeProjectiles : DrawLayer.AfterProjectiles);
+                        }
+
+                        if (!Main.dedServ)
+                        {
+                            Player player = Main.LocalPlayer;
+                            Point tileCoords = Projectile.Center.ToTileCoordinates();
+
+                            if (Projectile.Hitbox.Contains(Main.MouseWorld.ToPoint()) && player.IsInTileInteractionRange(tileCoords.X, tileCoords.Y, TileReachCheckSettings.Simple))
+                            {
+                                player.noThrow = 2;
+                                player.cursorItemIconEnabled = true;
+                                player.cursorItemIconID = ModContent.ItemType<BaneOfTheBunny>();
+
+                                if (player.heldProj == -1 && !player.ItemAnimationActive && !player.CCed && Main.mouseRight && Main.mouseRightRelease)
+                                {
+                                    Projectile.NewProjectile(Projectile.GetSource_FromThis(), Projectile.Center, Vector2.Zero, ModContent.ProjectileType<RajahRabbit_Unofficial_BaneOfTheBunny_Stolen>(), 1000, 1f, Main.myPlayer);
+                                    Projectile.Kill();
+                                }
+                            }
+                        }
+                    }
+                    break;
+                
+                case BotBState.Thrown:
                     Projectile.rotation = Projectile.velocity.ToRotation() + MathHelper.PiOver2;
-                    Projectile.velocity.Y -= 0.03f;
-                }
-            }
-            else if (stuckInTile)
-            {
-                if (!SolidAt(Tip))
-                    Projectile.Kill();
 
-                if(!Main.dedServ && Projectile.timeLeft > 60)
-                {
-                    Player player = Main.LocalPlayer;
-                    Point tileCoords = Projectile.Center.ToTileCoordinates();
-
-                    if (Projectile.Hitbox.Contains(Main.MouseWorld.ToPoint()) && player.IsInTileInteractionRange(tileCoords.X, tileCoords.Y, TileReachCheckSettings.Simple))
+                    if (!SolidAt(Tip) && SweepTip(out Vector2 safeTip, out Point hitTile))// && ShouldStick())
                     {
-                        player.noThrow = 2;
-                        player.cursorItemIconEnabled = true;
-                        player.cursorItemIconID = ModContent.ItemType<BaneOfTheBunny>();
-
-                        if (player.heldProj == -1 && !player.ItemAnimationActive && !player.CCed && Main.mouseRight && Main.mouseRightRelease)
+                        StickInTile(safeTip, hitTile);
+                        if (Projectile.ai[0] == 0)
                         {
-                            Projectile.NewProjectile(Projectile.GetSource_FromThis(), Projectile.Center, Vector2.Zero, ModContent.ProjectileType<RajahRabbit_Unofficial_BaneOfTheBunny_Stolen>(), 1000, 1f, Main.myPlayer);
-                            Projectile.Kill();
+                            for (int i = -3; i <= 3; i++)
+                            {
+                                if (i == 0)
+                                    continue;
+                                Projectile.NewProjectile(Projectile.GetSource_FromThis(), Projectile.Center + Vector2.UnitX * 96 * i, Vector2.UnitY * -24f, ModContent.ProjectileType<RajahRabbit_Unofficial_GiantCarrot>(), 40, 1f, -1, 16 + MathF.Abs(8 * i), 1.6f);
+                            }
                         }
+                        else
+                            Projectile.timeLeft = 60;
                     }
-                }
-            }
-            else
-            {
-                Projectile.rotation = Projectile.velocity.ToRotation() + MathHelper.PiOver2;
-
-                if (!SolidAt(Tip) && SweepTip(out Vector2 safeTip, out Point hitTile))// && ShouldStick())
-                {
-                    StickInTile(safeTip, hitTile);
-                    if (Projectile.ai[0] == 0)
-                    {
-                        for (int i = -3; i <= 3; i++)
-                        {
-                            if (i == 0)
-                                continue;
-                            Projectile.NewProjectile(Projectile.GetSource_FromThis(), Projectile.Center + Vector2.UnitX * 96 * i, Vector2.UnitY * -24f, ModContent.ProjectileType<RajahRabbit_Unofficial_GiantCarrot>(), 40, 1f, -1, 16 + MathF.Abs(8 * i), 1.6f);
-                        }
-                    }
-                    else
-                        Projectile.timeLeft = 60;
-                }
+                    break;
             }
 
             if (Projectile.timeLeft <= 60)
@@ -175,22 +197,17 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
             Projectile.velocity = Vector2.Zero;
             Projectile.hostile = false;
             Projectile.timeLeft = 240;
-            stuckInTile = true;
+            myState = BotBState.ImpaledInGround;
+            Time = 0;
 
             if (!Main.dedServ)
                 WorldGen.KillTile(hitTile.X, hitTile.Y, effectOnly: true);
         }
 
-        public override bool CanHitPlayer(Player target) => !haveImpaled;
+        public override bool CanHitPlayer(Player target) => myState == BotBState.Thrown;
 
         public override void OnHitPlayer(Player target, Player.HurtInfo info)
         {
-            if (stuckInTile)
-            {
-                target.AddBuff(BuffID.Bleeding, 60);
-                return;
-            }
-
             Projectile.velocity = Vector2.Zero;
             Projectile.timeLeft = 240;
             impaleTarget = target;
@@ -198,7 +215,8 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
             Vector2 hitPos = target.RotatedRelativePoint(Projectile.Center, reverseRotation: true, addGfxOffY: true);
             impaleOffset = hitPos - target.MountedCenter;
             impaleRotation = HeadingAngle - target.fullRotation;
-            haveImpaled = true;
+            myState = BotBState.ImpaledInTarget;
+            Time = 0;
         }
 
         public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox)
@@ -215,14 +233,28 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
             Texture2D tex = TextureAssets.Projectile[Type].Value;
             Vector2 drawPosition = Projectile.Center - Main.screenPosition;
             Rectangle frame = tex.Frame();
+            Vector2 origin = frame.Size() * 0.5f;
 
-            Main.EntitySpriteDraw(tex, drawPosition, frame, Color.White * Projectile.Opacity, Projectile.rotation, frame.Size() * 0.5f, Projectile.scale, SpriteEffects.None);
+            if (myState == BotBState.ImpaledInGround)
+            {
+                float opacity = MathUtils.SineInEasing(MathHelper.Clamp(Time / 30f, 0f, 1f));
+                if (Projectile.timeLeft <= 60)
+                    opacity *= MathF.Pow(Projectile.timeLeft / 60f, 2f);
+
+                Color first = new Color(90, 70, 255, 50) * opacity;
+                Color second = new Color(140, 120, 255, 77) * opacity;
+
+                DrawingUtils.DrawTreasureBagAura(Main.spriteBatch, tex, drawPosition, frame, Projectile.rotation, Projectile.scale, origin, first, second);
+                //DrawingUtils.DrawAura(Main.spriteBatch, tex, drawPosition, frame, Color.Red * opacity, Projectile.rotation, origin, Projectile.scale, SpriteEffects.None, 0f);// MathF.Sin(Main.GlobalTimeWrappedHourly * 4f) / 2f + 0.5f);
+            }
+
+            Main.EntitySpriteDraw(tex, drawPosition, frame, lightColor * Projectile.Opacity, Projectile.rotation, origin, Projectile.scale, SpriteEffects.None);
             return false;
         }
 
         public override void DrawBehind(int index, List<int> drawCacheProjsBehindNPCsAndTiles, List<int> drawCacheProjsBehindNPCs, List<int> drawCacheProjsBehindProjectiles, List<int> drawCacheProjsOverWiresUI, List<int> overWiresUI)
         {
-            if (Time >= 30)
+            if (Time >= 30 || myState != BotBState.Thrown)
             {
                 Projectile.hide = true;
                 drawCacheProjsBehindNPCsAndTiles.Add(index);

@@ -40,15 +40,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
             Projectile.Opacity = 1f;
         }
 
-        private enum StolenBotBState
-        {
-            Holding,
-            Thrown,
-            ImpaledInEnemy,
-            ImpaledInGround
-        }
-
-        private StolenBotBState myState = StolenBotBState.Holding;
+        private BotBState myState = BotBState.Holding;
         private Player Owner => Main.player[Projectile.owner];
         private NPC impaleTarget = null;
         private int initialTargetDir = 0;
@@ -61,7 +53,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
         {
             switch(myState)
             {
-                case StolenBotBState.Holding:
+                case BotBState.Holding:
                     Projectile.velocity = Vector2.Zero;
 
                     if (Main.myPlayer == Projectile.owner)
@@ -79,7 +71,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                             Projectile.velocity = Projectile.Center.DirectionTo(Main.MouseWorld) * 32f;
                             Projectile.friendly = true;
                             Projectile.tileCollide = true;
-                            myState = StolenBotBState.Thrown;
+                            myState = BotBState.Thrown;
                             Projectile.netUpdate = true;
                         }
                     }
@@ -93,7 +85,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                     Projectile.timeLeft = 240;
                     break;
 
-                case StolenBotBState.Thrown:
+                case BotBState.Thrown:
                     Projectile.friendly = true;
                     Projectile.rotation = Projectile.velocity.ToRotation() + MathHelper.PiOver2;
 
@@ -101,12 +93,12 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                         StickInTile(safeTip, hitTile);
                     break;
                 
-                case StolenBotBState.ImpaledInGround:
+                case BotBState.ImpaledInGround:
                     if (!SolidAt(Tip))
                         Projectile.Kill();
                     break;
 
-                case StolenBotBState.ImpaledInEnemy:
+                case BotBState.ImpaledInTarget:
                     if (impaleTarget != null && impaleTarget.active && impaleTarget.life > 0)
                     {
                         impaleTarget.AddBuff(BuffID.Bleeding, 2);
@@ -115,6 +107,8 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                         Vector2 flippedOffset = new(impaleOffset.X * flip, impaleOffset.Y);
 
                         Projectile.Center = impaleTarget.Center + flippedOffset.RotatedBy(impaleTarget.rotation) + new Vector2(0f, impaleTarget.gfxOffY);
+                        if (impaleTarget.ModNPC is RajahRabbit_Unofficial rajah)
+                            Projectile.position.Y += rajah.DrawData.TorsoYOffset;
 
                         Vector2 impaleDir = impaleRotation.ToRotationVector2();
                         Projectile.rotation = new Vector2(impaleDir.X * flip, impaleDir.Y).ToRotation() + impaleTarget.rotation + MathHelper.PiOver2;
@@ -176,7 +170,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
             Projectile.tileCollide = false;
             Projectile.timeLeft = 60;
             stuckInTile = true;
-            myState = StolenBotBState.ImpaledInGround;
+            myState = BotBState.ImpaledInGround;
 
             if (!Main.dedServ)
                 WorldGen.KillTile(hitTile.X, hitTile.Y, effectOnly: true);
@@ -189,7 +183,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
             if (stuckInTile || haveImpaled)
                 return;
 
-            myState = StolenBotBState.ImpaledInEnemy;
+            myState = BotBState.ImpaledInTarget;
             Projectile.Center += Projectile.velocity;
             Projectile.velocity = Vector2.Zero;
             Projectile.friendly = false;
@@ -198,6 +192,8 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
 
             impaleTarget = target;
             initialTargetDir = target.direction;
+            if(impaleTarget.ModNPC is RajahRabbit_Unofficial rajah)
+                Projectile.position.Y -= rajah.DrawData.TorsoYOffset;
 
             impaleOffset = (Projectile.Center - target.Center).RotatedBy(-target.rotation);
             impaleRotation = HeadingAngle - target.rotation;
@@ -225,7 +221,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
 
         public override void DrawBehind(int index, List<int> drawCacheProjsBehindNPCsAndTiles, List<int> drawCacheProjsBehindNPCs, List<int> drawCacheProjsBehindProjectiles, List<int> drawCacheProjsOverWiresUI, List<int> overWiresUI)
         {
-            if (myState != StolenBotBState.Holding)
+            if (myState != BotBState.Holding)
             {
                 Projectile.hide = true;
                 drawCacheProjsBehindNPCsAndTiles.Add(index);
