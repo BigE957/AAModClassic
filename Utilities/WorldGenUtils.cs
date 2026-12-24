@@ -17,13 +17,18 @@ namespace AAModClassic.Utilities
          */
         public static int GetFirstTileFloor(int x, int startY, bool solid = true, bool checkWater = false, bool noSolidTop = false)
         {
-            if (!WorldGen.InWorld(x, startY)) return startY;
+            if (!WorldGen.InWorld(x, startY))
+                return startY;
+
             for (int y = startY; y < Main.maxTilesY - 10; y++)
             {
                 Tile tile = Framing.GetTileSafely(x, y);
-                if (checkWater && tile.LiquidAmount >= 255)
+                if (checkWater && tile.LiquidAmount >= 128)
+                {
+                    AAMod.instance.Logger.Info("A First Tile Floor Check Hit Water!");
                     return y;
-                if (tile is { HasUnactuatedTile: true } && (!solid || Main.tileSolid[tile.TileType]) && (!noSolidTop || !Main.tileSolidTop[tile.TileType]))
+                }
+                if (tile.HasUnactuatedTile && (!solid || Main.tileSolid[tile.TileType]) && (!noSolidTop || !Main.tileSolidTop[tile.TileType]))
                     return y;
             }
             return Main.maxTilesY - 10;

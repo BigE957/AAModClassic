@@ -949,28 +949,6 @@ namespace AAModClassic
             }
         }
 
-        public static int BlockLining(double x, double y, int repeats, int tileType, bool random, int max, int min = 3)
-        {
-            for (double i = x; i < x + repeats; i++)
-            {
-                if (random)
-                {
-                    for (double k = y; k < y + Main.rand.Next(min, max); k++)
-                    {
-                        WorldGen.PlaceTile((int)i, (int)k, tileType);
-                    }
-                }
-                else
-                {
-                    for (double k = y; k < y + max; k++)
-                    {
-                        WorldGen.PlaceTile((int)i, (int)k, tileType);
-                    }
-                }
-            }
-            return repeats;
-        }
-
         private static void MiniIsland(Point position, int size)
         {
             for (int i = -size / 2; i < size / 2; ++i)
@@ -1733,8 +1711,8 @@ namespace AAModClassic
             bool flip = false;
             bool dungeonRight = GenVars.dungeonX > Main.maxTilesX / 2;
 
-            //Blazing Bastion Dodge
-            if (ModLoader.HasMod("Redemption"))
+            //The Pit should always be opposite the Blazing Bastion
+            if (ModLoader.HasMod("Redemption") && !ModLoader.HasMod("SOTS"))
                 flip = true;
 
             bool azafureDodge = CalamityMod.IsEnabled && ((dungeonRight && !flip) || (!dungeonRight && flip));
@@ -1743,7 +1721,7 @@ namespace AAModClassic
             bool sanctuaryDodge = ModLoader.HasMod("SOTS") && (!flip || ModLoader.HasMod("InfernumMode"));
 
             if (azafureDodge || valleyOfEyesDodge || profanedTempleDodge || sanctuaryDodge)
-                offset = WorldGenUtils.GetWorldSize() == 2 ? 1600 : 2000;
+                offset = WorldGenUtils.GetWorldSize() == 2 ? 1800 : 2200;
 
 
             if (!WorldTypeSystem.IsWorldOptionEnabled(AAWorldOption.Unreleased))
@@ -1753,7 +1731,7 @@ namespace AAModClassic
             }
             else
             {
-                Point origin = new(flip ? offset : Main.maxTilesX - offset, Main.maxTilesY - 200);
+                Point origin = new(flip ? offset : Main.maxTilesX - offset, Main.maxTilesY - 190);
                 new PitGeneration().Place(origin, GenVars.structures);
             }
         }

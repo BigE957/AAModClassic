@@ -100,16 +100,16 @@ namespace AAModClassic._Content.Inferno._PostMoonlord.Items._BossAkuma.Weapons
                 num82 = 0f;
                 vector2.X = Main.mouseX + Main.screenPosition.X;
                 vector2.Y = Main.mouseY + Main.screenPosition.Y;
-                int num187 = Projectile.NewProjectile(Item.GetSource_ReleaseEntity(), vector2.X, vector2.Y, num81, num82, projType, damage, num77, Main.myPlayer, 0f, 0f);
-                num187 = Projectile.NewProjectile(Item.GetSource_ReleaseEntity(), vector2.X, vector2.Y, num81, num82, ModContent.ProjectileType<AncientLungStaff_LungBody>(), damage, num77, Main.myPlayer, num187, 0f);
+                int num187 = Projectile.NewProjectile(source, vector2.X, vector2.Y, num81, num82, projType, damage, num77, Main.myPlayer, 0f, 0f);
+                num187 = Projectile.NewProjectile(source, vector2.X, vector2.Y, num81, num82, ModContent.ProjectileType<AncientLungStaff_LungBody>(), damage, num77, Main.myPlayer, num187, 0f);
                 int num188 = num187;
                 for (int z = 0; z < (int)((player.maxMinions - player.slotsMinions) * 2); z++)
                 {
-                    num187 = Projectile.NewProjectile(Item.GetSource_ReleaseEntity(), vector2.X, vector2.Y, num81, num82, ModContent.ProjectileType<AncientLungStaff_LungBody>(), damage, num77, Main.myPlayer, num187, 0f);
+                    num187 = Projectile.NewProjectile(source, vector2.X, vector2.Y, num81, num82, ModContent.ProjectileType<AncientLungStaff_LungBody>(), damage, num77, Main.myPlayer, num187, 0f);
                     Main.projectile[num188].localAI[1] = num187;
                     num188 = num187;
                 }
-                num187 = Projectile.NewProjectile(Item.GetSource_ReleaseEntity(), vector2.X, vector2.Y, num81, num82, ModContent.ProjectileType<AncientLungStaff_LungTail>(), damage, num77, Main.myPlayer, num187, 0f);
+                num187 = Projectile.NewProjectile(source, vector2.X, vector2.Y, num81, num82, ModContent.ProjectileType<AncientLungStaff_LungTail>(), damage, num77, Main.myPlayer, num187, 0f);
                 Main.projectile[num188].localAI[1] = num187;
             }
             else
@@ -117,7 +117,7 @@ namespace AAModClassic._Content.Inferno._PostMoonlord.Items._BossAkuma.Weapons
                 int previous = (int)Main.projectile[num185].ai[0];
                 int current = 0;
 
-                current = Projectile.NewProjectile(Item.GetSource_ReleaseEntity(), position, velocity, ModContent.ProjectileType<AncientLungStaff_LungBody>(), damage, knockback, player.whoAmI,
+                current = Projectile.NewProjectile(source, position, velocity, ModContent.ProjectileType<AncientLungStaff_LungBody>(), damage, knockback, player.whoAmI,
                 Projectile.GetByUUID(Main.myPlayer, previous), 0f);
 
                 previous = current;

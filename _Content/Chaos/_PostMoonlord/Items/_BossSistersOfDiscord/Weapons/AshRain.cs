@@ -65,7 +65,7 @@ Right click to detonate fireballs"); */
         {
             if (player.altFunctionUse != 2)
             {
-                int P = Projectile.NewProjectile(Item.GetSource_ReleaseEntity(), position.X, position.Y, velocity.X, velocity.Y, ModContent.ProjectileType<AshRain_FireMagic>(), damage, knockback, player.whoAmI, 0f, 0f);
+                int P = Projectile.NewProjectile(source, position.X, position.Y, velocity.X, velocity.Y, ModContent.ProjectileType<AshRain_FireMagic>(), damage, knockback, player.whoAmI, 0f, 0f);
                 AshRainFire.Add(P);
             }
             return false;
