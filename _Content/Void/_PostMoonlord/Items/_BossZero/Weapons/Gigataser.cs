@@ -49,7 +49,7 @@ namespace AAModClassic._Content.Void._PostMoonlord.Items._BossZero.Weapons
                 Vector2 vector82 = velocity;
                 float ai = Main.rand.Next(100);
                 Vector2 vector83 = Vector2.Normalize(vector82.RotatedByRandom(0.6)) * 14f;
-                Projectile.NewProjectile(Item.GetSource_ReleaseEntity(), position.X, position.Y, vector83.X * 2, vector83.Y * 2, ModContent.ProjectileType<Gigataser_Gigatase>(), damage, 0f, Main.myPlayer, vector82.ToRotation(), ai);
+                Projectile.NewProjectile(source, position.X, position.Y, vector83.X * 2, vector83.Y * 2, ModContent.ProjectileType<Gigataser_Gigatase>(), damage, 0f, Main.myPlayer, vector82.ToRotation(), ai);
             }
             return false;
         }

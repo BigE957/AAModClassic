@@ -48,16 +48,13 @@ namespace AAModClassic._Unreleased.Content.SunkenShip.World.Biomes
     {
         public override bool Place(Point origin, StructureMap structures)
         {
-            origin.Y -= 28;
+            AAMod.instance.Logger.Info("Ship Y Origin: " + origin.Y);
             bool unofficial = WorldTypeSystem.IsWorldOptionEnabled(AAWorldOption.Unofficial);
             ResolvedSchematic schem = unofficial ? SunkenShipSchematicAssets.Unofficial : SunkenShipSchematicAssets.Official;
 
-            int newOriginX = origin.X - (schem.Width / 2);
-            int newOriginY = origin.Y - (schem.Height / 2) + 10;
-
             var options = new SchematicPlaceOptions
             {
-                Anchor = SchematicAnchor.Center,
+                Anchor = SchematicAnchor.TopCenter,
                 UnbreakableTiles = TerrariumSchematicAssets.UnbreakableTiles,
                 FlipHorizontal = origin.X < Main.maxTilesX / 2
             };
@@ -79,7 +76,7 @@ namespace AAModClassic._Unreleased.Content.SunkenShip.World.Biomes
             foreach (string warning in placed.Warnings)
                 AAMod.instance.Logger.Warn("Sunken Ship placement: " + warning);
 
-            AAWorld_Unreleased.shipPos = new Point(newOriginX, newOriginY);
+            AAWorld_Unreleased.shipPos = new Point(origin.X, origin.Y + (schem.Height / 2));
 
             if (unofficial)
             {
