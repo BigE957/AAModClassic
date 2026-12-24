@@ -142,7 +142,7 @@ namespace AAModClassic.UI.World
                 texturePath + "Removed",
                 texturePath + "Unreleased",
                 texturePath + "Unofficial",
-                ModContent.GetInstance<ZeroMask>().Texture,
+                "AAModClassic/_Content/Terrarium/World/Biomes/TerrariumBiome_Icon",
             ];
 
             ModGroupOptionButton<AAWorldOption>[] buttons = new ModGroupOptionButton<AAWorldOption>[options.Length];
