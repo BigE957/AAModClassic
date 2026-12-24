@@ -55,15 +55,15 @@ namespace AAModClassic._Content.Void._PostMoonlord.Items._BossZero.Weapons
                 rotationA += Main.rand.NextFloat(0.02f, 0.1f);
                 Vector2 vector = velocity.RotatedBy(rotationA, default);
                 float randomArbitraryOffset = 2.8f;
-                Projectile.NewProjectile(Item.GetSource_ReleaseEntity(), position.X + vector.X * randomArbitraryOffset - 0.2f * vector.Y, position.Y + vector.Y * randomArbitraryOffset + 0.2f * vector.X, vector.X, vector.Y, ModContent.ProjectileType<BlackHoleBlaster_RedBullet>(), damage, knockback, player.whoAmI, 0f, 0f);
+                Projectile.NewProjectile(source, position.X + vector.X * randomArbitraryOffset - 0.2f * vector.Y, position.Y + vector.Y * randomArbitraryOffset + 0.2f * vector.X, vector.X, vector.Y, ModContent.ProjectileType<BlackHoleBlaster_RedBullet>(), damage, knockback, player.whoAmI, 0f, 0f);
             }
             if (cooldown == 10)
             {
-                Projectile.NewProjectile(Item.GetSource_ReleaseEntity(), position, velocity / 2f, ModContent.ProjectileType<BlackHoleBlaster_Rocket>(), damage, knockback, player.whoAmI, 0f, 0f);
+                Projectile.NewProjectile(source, position, velocity / 2f, ModContent.ProjectileType<BlackHoleBlaster_Rocket>(), damage, knockback, player.whoAmI, 0f, 0f);
                 cooldown = 0;
             }
             if (Main.rand.Next(1, 25) == 1)
-                Projectile.NewProjectile(Item.GetSource_ReleaseEntity(), position, velocity / 2f, ModContent.ProjectileType<BlackHoleBlaster_BlackRocket>(), damage, knockback, player.whoAmI, 0f, 0f);
+                Projectile.NewProjectile(source, position, velocity / 2f, ModContent.ProjectileType<BlackHoleBlaster_BlackRocket>(), damage, knockback, player.whoAmI, 0f, 0f);
 
             return false;
         }

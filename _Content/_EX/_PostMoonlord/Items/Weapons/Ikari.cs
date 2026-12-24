@@ -45,10 +45,10 @@ Chaos Slayer EX"); */
 
         public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback)
         {
-            Projectile.NewProjectile(Item.GetSource_ReleaseEntity(), position, velocity, type, damage, knockback, player.whoAmI);
+            Projectile.NewProjectile(source, position, velocity, type, damage, knockback, player.whoAmI);
             for (int m = 0; m < 2; m++)
             {
-                Projectile.NewProjectile(Item.GetSource_ReleaseEntity(), position, velocity, m == 0 ? ModContent.ProjectileType<Ikari_BladeOfAbyssalWrath>() : ModContent.ProjectileType<Ikari_BladeOfBlazingFury>(), damage, knockback, player.whoAmI);
+                Projectile.NewProjectile(source, position, velocity, m == 0 ? ModContent.ProjectileType<Ikari_BladeOfAbyssalWrath>() : ModContent.ProjectileType<Ikari_BladeOfBlazingFury>(), damage, knockback, player.whoAmI);
             }
             return false;
         }

@@ -73,7 +73,7 @@ Tsunami EX"); */
                 {
                     type = arrowtype;
                 }
-                int num125 = Projectile.NewProjectile(Item.GetSource_ReleaseEntity(), vector2.X + vector15.X, vector2.Y + vector15.Y, num82, num83, type, damage, knockback, player.whoAmI);
+                int num125 = Projectile.NewProjectile(source, vector2.X + vector15.X, vector2.Y + vector15.Y, num82, num83, type, damage, knockback, player.whoAmI);
                 Main.projectile[num125].noDropItem = true;
             }
             return false;
