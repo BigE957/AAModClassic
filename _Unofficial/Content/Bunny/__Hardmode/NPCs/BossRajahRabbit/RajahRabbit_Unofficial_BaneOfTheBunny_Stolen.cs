@@ -21,8 +21,9 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
 
         public override void SetStaticDefaults()
         {
-            ProjectileID.Sets.TrailCacheLength[Projectile.type] = 6;
-            ProjectileID.Sets.TrailingMode[Projectile.type] = 2;
+            ProjectileID.Sets.TrailCacheLength[Type] = 6;
+            ProjectileID.Sets.TrailingMode[Type] = 2;
+            ProjectileID.Sets.DontAttachHideToAlpha[Type] = true;
         }
 
         public override void SetDefaults()
@@ -56,6 +57,12 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                 case BotBState.Holding:
                     Projectile.velocity = Vector2.Zero;
 
+                    Owner.heldProj = Projectile.whoAmI;
+                    Owner.GetModPlayer<StolenBaneOfTheBunnyPlayer>().holdingBaneOfTheBunny = true;
+
+                    float armAngle = Owner.MountedCenter.AngleTo(Projectile.Center) - MathHelper.PiOver2;
+                    Owner.SetCompositeArmFront(true, Player.CompositeArmStretchAmount.Full, armAngle);
+
                     if (Main.myPlayer == Projectile.owner)
                     {
                         Owner.ChangeDir(Main.MouseWorld.X >= Owner.MountedCenter.X ? 1 : -1);
@@ -73,14 +80,9 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                             Projectile.tileCollide = true;
                             myState = BotBState.Thrown;
                             Projectile.netUpdate = true;
+                            Owner.heldProj = -1;
                         }
                     }
-
-                    Owner.heldProj = Projectile.whoAmI;
-                    Owner.GetModPlayer<StolenBaneOfTheBunnyPlayer>().holdingBaneOfTheBunny = true;
-
-                    float armAngle = Owner.MountedCenter.AngleTo(Projectile.Center) - MathHelper.PiOver2;
-                    Owner.SetCompositeArmFront(true, Player.CompositeArmStretchAmount.Full, armAngle);
 
                     Projectile.timeLeft = 240;
                     break;
@@ -94,8 +96,8 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                     break;
                 
                 case BotBState.ImpaledInGround:
-                    if (!SolidAt(Tip))
-                        Projectile.Kill();
+                    //if (!SolidAt(Tip))
+                    //    Projectile.Kill();
                     break;
 
                 case BotBState.ImpaledInTarget:
@@ -215,19 +217,26 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
             Vector2 drawPosition = Projectile.Center - Main.screenPosition;
             Rectangle frame = tex.Frame();
 
-            Main.EntitySpriteDraw(tex, drawPosition, frame, Color.White * Projectile.Opacity, Projectile.rotation, frame.Size() * 0.5f, Projectile.scale, SpriteEffects.None);
+            Main.EntitySpriteDraw(tex, drawPosition, frame, lightColor * Projectile.Opacity, Projectile.rotation, frame.Size() * 0.5f, Projectile.scale, SpriteEffects.None);
             return false;
         }
 
         public override void DrawBehind(int index, List<int> drawCacheProjsBehindNPCsAndTiles, List<int> drawCacheProjsBehindNPCs, List<int> drawCacheProjsBehindProjectiles, List<int> drawCacheProjsOverWiresUI, List<int> overWiresUI)
         {
-            if (myState != BotBState.Holding)
+            switch(myState)
             {
-                Projectile.hide = true;
-                drawCacheProjsBehindNPCsAndTiles.Add(index);
+                case BotBState.Holding:
+                    Projectile.hide = false;
+                    break;
+                case BotBState.ImpaledInGround:
+                    Projectile.hide = true;
+                    drawCacheProjsBehindNPCsAndTiles.Add(index);
+                    break;
+                case BotBState.ImpaledInTarget:
+                    Projectile.hide = true;
+                    drawCacheProjsBehindNPCs.Add(index);
+                    break;
             }
-            else
-                Projectile.hide = false;
         }
     }
 

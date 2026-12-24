@@ -33,8 +33,9 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
 
         public override void SetStaticDefaults()
         {
-            ProjectileID.Sets.TrailCacheLength[Projectile.type] = 6;
-            ProjectileID.Sets.TrailingMode[Projectile.type] = 2;
+            ProjectileID.Sets.TrailCacheLength[Type] = 6;
+            ProjectileID.Sets.TrailingMode[Type] = 2;
+            ProjectileID.Sets.DontAttachHideToAlpha[Type] = true;
         }
 
         public override void SetDefaults()
@@ -94,7 +95,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                     //if (!SolidAt(Tip))
                     //    Projectile.Kill();
 
-                    if (Projectile.timeLeft > 60)
+                    if (Projectile.ai[0] == 0 && Projectile.timeLeft > 60)
                     {
                         if(Time % 6 == 0)
                         {
@@ -235,7 +236,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
             Rectangle frame = tex.Frame();
             Vector2 origin = frame.Size() * 0.5f;
 
-            if (myState == BotBState.ImpaledInGround)
+            if (myState == BotBState.ImpaledInGround && Projectile.ai[0] == 0)
             {
                 float opacity = MathUtils.SineInEasing(MathHelper.Clamp(Time / 30f, 0f, 1f));
                 if (Projectile.timeLeft <= 60)
