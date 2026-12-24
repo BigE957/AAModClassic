@@ -413,6 +413,10 @@ namespace AAModClassic.UI.World
 
             if (hovered && !_wasHovered)
                 SoundEngine.PlaySound(SoundID.MenuTick);
+
+            if(_featureTypeIcon.IsMouseHovering)
+                Main.instance.MouseText(Feature.LegacyGroup.ToString() + " Feature");
+
             _wasHovered = hovered;
         }
     }
