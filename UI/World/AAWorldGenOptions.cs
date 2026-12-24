@@ -33,7 +33,7 @@ namespace AAModClassic.UI.World
 
         public override void Load()
         {
-            On_Main.UpdateUIStates += ModifyWorldGenMenu;
+            On_UIWorldCreation.BuildPage += ModifyWorldGenMenu;
         }
 
         public override void SaveWorldData(TagCompound tag)
@@ -56,49 +56,40 @@ namespace AAModClassic.UI.World
 
         private static bool perviousStateWorldCreation = false;
 
-        private void ModifyWorldGenMenu(On_Main.orig_UpdateUIStates orig, GameTime gameTime)
+        private void ModifyWorldGenMenu(On_UIWorldCreation.orig_BuildPage orig, UIWorldCreation self)
         {
-            orig(gameTime);
+            orig(self);
 
-            if (Main.MenuUI.CurrentState is UIWorldCreation worldCreation)
+            UIElement baseElement = self.Children.First();
+            UIElement[] baseChildren = baseElement.Children.ToArray();
+            UIPanel worldGenPanel = (UIPanel)baseChildren[0];
+
+            enabledOptions.Clear();
+            enabledOptions.Add(AAWorldOption.Removed);
+            enabledOptions.Add(AAWorldOption.Unreleased);
+            enabledOptions.Add(AAWorldOption.Unofficial);
+
+            UITextPanel<LocalizedText> backButton = (UITextPanel<LocalizedText>)baseChildren[1];
+            UITextPanel<LocalizedText> createButton = (UITextPanel<LocalizedText>)baseChildren[2];
+            UIElement infoRack = worldGenPanel.Children.First().Children.First();
+            UIText optionDesc = (UIText)infoRack.Children.First(e => e is UISlicedImage).Children.First();
+
+            float defaultPanelHeight = worldGenPanel.Height.Pixels;//298f;
+            float defaultButtonTop = -45;
+            worldGenPanel.Height = worldGenPanel.MaxHeight = StyleDimension.FromPixels(defaultPanelHeight + 48);
+            backButton.Top = StyleDimension.FromPixels(defaultButtonTop + 48);
+            createButton.Top = StyleDimension.FromPixels(defaultButtonTop + 48);
+
+            UIHorizontalSeparator element = new()
             {
-                if (perviousStateWorldCreation)
-                    return;
+                Width = StyleDimension.FromPercent(1f),
+                Top = StyleDimension.FromPixels(worldGenPanel.Height.Pixels - 20f - 48f),
+                Color = Color.Lerp(Color.White, new Color(63, 65, 151, 255), 0.85f) * 0.9f
+            };
 
-                UIElement baseElement = worldCreation.Children.First();
-                UIElement[] baseChildren = baseElement.Children.ToArray();
-                UIPanel worldGenPanel = (UIPanel)baseChildren[0];
+            infoRack.Append(element);
 
-                perviousStateWorldCreation = true;
-                enabledOptions.Clear();
-                enabledOptions.Add(AAWorldOption.Removed);
-                enabledOptions.Add(AAWorldOption.Unreleased);
-                enabledOptions.Add(AAWorldOption.Unofficial);
-
-                UITextPanel<LocalizedText> backButton = (UITextPanel<LocalizedText>)baseChildren[1];
-                UITextPanel<LocalizedText> createButton = (UITextPanel<LocalizedText>)baseChildren[2];
-                UIElement infoRack = worldGenPanel.Children.First().Children.First();
-                UIText optionDesc = (UIText)infoRack.Children.First(e => e is UISlicedImage).Children.First();
-
-                float defaultPanelHeight = worldGenPanel.Height.Pixels;//298f;
-                float defaultButtonTop = -45;
-                worldGenPanel.Height = worldGenPanel.MaxHeight = StyleDimension.FromPixels(defaultPanelHeight + 48);
-                backButton.Top = StyleDimension.FromPixels(defaultButtonTop + 48);
-                createButton.Top = StyleDimension.FromPixels(defaultButtonTop + 48);
-
-                UIHorizontalSeparator element = new()
-                {
-                    Width = StyleDimension.FromPercent(1f),
-                    Top = StyleDimension.FromPixels(worldGenPanel.Height.Pixels - 20f - 48f),
-                    Color = Color.Lerp(Color.White, new Color(63, 65, 151, 255), 0.85f) * 0.9f
-                };
-
-                infoRack.Append(element);
-
-                AddAAWorldOptions(worldCreation, optionDesc, infoRack, worldGenPanel.Height.Pixels - 20f - 48f - 40, ClickAAWorldTypeOption, "AAWorldType", 1f);
-            }
-            else if (Main.MenuUI.CurrentState is UIWorldSelect)
-                perviousStateWorldCreation = false;
+            AddAAWorldOptions(self, optionDesc, infoRack, worldGenPanel.Height.Pixels - 20f - 48f - 40, ClickAAWorldTypeOption, "AAWorldType", 1f);
         }
 
         private static void AddAAWorldOptions(UIWorldCreation worldCreation, UIText desc, UIElement container, float accumualtedHeight, MouseEvent clickEvent, string tagGroup, float usableWidthPercent)

@@ -54,7 +54,7 @@ namespace AAModClassic._Content._Dev.__Hardmode.Items.Weapons
             {
                 position += muzzleOffset;
             }
-            Projectile.NewProjectile(Item.GetSource_ReleaseEntity(), position, velocity, ModContent.ProjectileType<GameRaider_GameRocket>(), damage, knockback, player.whoAmI, 0.0f, 0.0f);
+            Projectile.NewProjectile(source, position, velocity, ModContent.ProjectileType<GameRaider_GameRocket>(), damage, knockback, player.whoAmI, 0.0f, 0.0f);
             return false;
         }
     }
