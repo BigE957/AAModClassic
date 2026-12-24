@@ -240,7 +240,19 @@ namespace AAModClassic._Unofficial.Content.Bunny.___PreHardmode.NPCs
             if (rep.Reputation > RajahReputation.Dubious)
                 return 0f;
 
+            if (AnyRajah())
+                return 0f;
+
             return 0.5f;
+        }
+
+        private static bool AnyRajah()
+        {
+            foreach(NPC n in Main.ActiveNPCs)
+                if (n.type == ModContent.NPCType<AmbientRajahRabbit>() || n.type == ModContent.NPCType<RajahRabbit>() || n.type == ModContent.NPCType<RajahRabbit_Unofficial>())
+                    return true;
+
+            return false;
         }
 
         public override void OnSpawn(IEntitySource source)

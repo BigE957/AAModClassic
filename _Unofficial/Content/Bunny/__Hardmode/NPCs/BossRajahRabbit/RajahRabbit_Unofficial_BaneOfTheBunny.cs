@@ -1,8 +1,10 @@
-﻿using AAModClassic.Utilities;
+﻿using AAModClassic._Content.Bunny.__Hardmode.Items._BossRajahRabbit.Weapons;
+using AAModClassic.Utilities;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Generic;
+using Terraria.DataStructures;
 using Terraria.GameContent;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -14,8 +16,6 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
         public override string Texture => "AAModClassic/_Content/Bunny/__Hardmode/NPCs/__BossRajahRabbit/RajahRabbit_BaneOfTheBunny";
         private const float TipDistance = 50f;
         private const float EmbedDepth = 12f;
-        private const float StickRange = 700f;
-        private const float AimedAtPlayerDot = 0.7071f;
         private const float SweepStep = 4f;
         private float HeadingAngle => Projectile.rotation - MathHelper.PiOver2;
         private Vector2 Heading => HeadingAngle.ToRotationVector2();
@@ -61,11 +61,11 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                         impaleTarget.AddBuff(BuffID.Bleeding, 2);
 
                         float flip = impaleTarget.direction != initialTargetDir ? -1f : 1f;
-                        Vector2 local = impaleTarget.MountedCenter + new Vector2(impaleOffset.X * flip, impaleOffset.Y);
-                        Projectile.Center = impaleTarget.RotatedRelativePoint(local, addGfxOffY: true);
+                        Vector2 impalePos = impaleTarget.MountedCenter + new Vector2(impaleOffset.X * flip, impaleOffset.Y);
+                        Projectile.Center = impaleTarget.RotatedRelativePoint(impalePos, addGfxOffY: true);
 
-                        Vector2 localHeading = impaleRotation.ToRotationVector2();
-                        Projectile.rotation = new Vector2(localHeading.X * flip, localHeading.Y).ToRotation() + impaleTarget.fullRotation + MathHelper.PiOver2;
+                        Vector2 impaleDir = impaleRotation.ToRotationVector2();
+                        Projectile.rotation = new Vector2(impaleDir.X * flip, impaleDir.Y).ToRotation() + impaleTarget.fullRotation + MathHelper.PiOver2;
                     }
                     else
                     {
@@ -83,21 +83,44 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
             {
                 if (!SolidAt(Tip))
                     Projectile.Kill();
+
+                if(!Main.dedServ && Projectile.timeLeft > 60)
+                {
+                    Player player = Main.LocalPlayer;
+                    Point tileCoords = Projectile.Center.ToTileCoordinates();
+
+                    if (Projectile.Hitbox.Contains(Main.MouseWorld.ToPoint()) && player.IsInTileInteractionRange(tileCoords.X, tileCoords.Y, TileReachCheckSettings.Simple))
+                    {
+                        player.noThrow = 2;
+                        player.cursorItemIconEnabled = true;
+                        player.cursorItemIconID = ModContent.ItemType<BaneOfTheBunny>();
+
+                        if (player.heldProj == -1 && !player.ItemAnimationActive && !player.CCed && Main.mouseRight && Main.mouseRightRelease)
+                        {
+                            Projectile.NewProjectile(Projectile.GetSource_FromThis(), Projectile.Center, Vector2.Zero, ModContent.ProjectileType<RajahRabbit_Unofficial_BaneOfTheBunny_Stolen>(), 1000, 1f, Main.myPlayer);
+                            Projectile.Kill();
+                        }
+                    }
+                }
             }
             else
             {
-                // Non-impaled flight behavior goes here!
                 Projectile.rotation = Projectile.velocity.ToRotation() + MathHelper.PiOver2;
 
                 if (!SolidAt(Tip) && SweepTip(out Vector2 safeTip, out Point hitTile))// && ShouldStick())
                 {
                     StickInTile(safeTip, hitTile);
-                    for (int i = -3; i <= 3; i++)
+                    if (Projectile.ai[0] == 0)
                     {
-                        if (i == 0)
-                            continue;
-                        Projectile.NewProjectile(Projectile.GetSource_FromThis(), Projectile.Center + Vector2.UnitX * 96 * i, Vector2.UnitY * -24f, ModContent.ProjectileType<RajahRabbit_Unofficial_GiantCarrot>(), 40, 1f, -1, 16 + MathF.Abs(8 * i), 1.6f);
+                        for (int i = -3; i <= 3; i++)
+                        {
+                            if (i == 0)
+                                continue;
+                            Projectile.NewProjectile(Projectile.GetSource_FromThis(), Projectile.Center + Vector2.UnitX * 96 * i, Vector2.UnitY * -24f, ModContent.ProjectileType<RajahRabbit_Unofficial_GiantCarrot>(), 40, 1f, -1, 16 + MathF.Abs(8 * i), 1.6f);
+                        }
                     }
+                    else
+                        Projectile.timeLeft = 60;
                 }
             }
 
@@ -150,9 +173,8 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
 
             Projectile.Center = safeTip + heading * EmbedDepth - heading * TipDistance;
             Projectile.velocity = Vector2.Zero;
-            //Projectile.damage /= 2;
             Projectile.hostile = false;
-            Projectile.timeLeft = 180;
+            Projectile.timeLeft = 240;
             stuckInTile = true;
 
             if (!Main.dedServ)
@@ -173,8 +195,8 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
             Projectile.timeLeft = 240;
             impaleTarget = target;
             initialTargetDir = target.direction;
-            Vector2 local = target.RotatedRelativePoint(Projectile.Center, reverseRotation: true, addGfxOffY: true);
-            impaleOffset = local - target.MountedCenter;
+            Vector2 hitPos = target.RotatedRelativePoint(Projectile.Center, reverseRotation: true, addGfxOffY: true);
+            impaleOffset = hitPos - target.MountedCenter;
             impaleRotation = HeadingAngle - target.fullRotation;
             haveImpaled = true;
         }
