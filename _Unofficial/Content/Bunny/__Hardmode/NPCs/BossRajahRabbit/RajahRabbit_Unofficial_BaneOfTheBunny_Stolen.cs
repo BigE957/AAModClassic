@@ -12,6 +12,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
     public class RajahRabbit_Unofficial_BaneOfTheBunny_Stolen : ModProjectile
     {
         public override string Texture => "AAModClassic/_Content/Bunny/__Hardmode/NPCs/__BossRajahRabbit/RajahRabbit_BaneOfTheBunny";
+        public static int ImpaleTime => 540;
         private const float TipDistance = 50f;
         private const float EmbedDepth = 12f;
         private const float SweepStep = 4f;
@@ -119,7 +120,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                     {
                         impaleTarget = null;
                         Projectile.rotation = Projectile.velocity.ToRotation() + MathHelper.PiOver2;
-                        Projectile.velocity.Y -= 0.03f;
+                        Projectile.velocity.Y += 0.03f;
                     }
                     break;
             }
@@ -190,7 +191,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
             Projectile.velocity = Vector2.Zero;
             Projectile.friendly = false;
             Projectile.tileCollide = false;
-            Projectile.timeLeft = 480;
+            Projectile.timeLeft = ImpaleTime;
 
             impaleTarget = target;
             initialTargetDir = target.direction;

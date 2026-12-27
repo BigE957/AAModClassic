@@ -240,17 +240,22 @@ namespace AAModClassic._Unofficial.Content.Bunny.___PreHardmode.NPCs
             if (rep.Reputation > RajahReputation.Dubious)
                 return 0f;
 
-            if (AnyRajah())
+            if (AnyRajah(-1))
                 return 0f;
 
             return 0.5f;
         }
 
-        private static bool AnyRajah()
+        private static bool AnyRajah(int self)
         {
-            foreach(NPC n in Main.ActiveNPCs)
+            foreach (NPC n in Main.ActiveNPCs)
+            {
+                if (n.whoAmI == self)
+                    continue;
+
                 if (n.type == ModContent.NPCType<AmbientRajahRabbit>() || n.type == ModContent.NPCType<RajahRabbit>() || n.type == ModContent.NPCType<RajahRabbit_Unofficial>())
                     return true;
+            }
 
             return false;
         }
@@ -270,6 +275,12 @@ namespace AAModClassic._Unofficial.Content.Bunny.___PreHardmode.NPCs
 
         public override void AI()
         {
+            if(AnyRajah(NPC.whoAmI))
+            {
+                NPC.active = false;
+                return;
+            }
+
             switch (MyState)
             {
                 case AmbientRajahState.AtGrave:
