@@ -46,9 +46,16 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
         public int TargetGroundedCounter = 0;
         public enum UnofficialRajahSubState
         {
+            //Grounded
+            Jump_Over,
+            Jump_Targeted,
+            Jump_Spam,
+
             MaceSlam,
             SpearJump,
             GroundSpikes
+
+            //Aerial
         }
         public UnofficialRajahSubState subState = UnofficialRajahSubState.SpearJump;
 
@@ -135,6 +142,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                     else
                     {
                         MyState = UnofficialRajahState.Grounded; //Test;
+                        subState = UnofficialRajahSubState.Jump_Targeted;
                         drawData.Play<RajahAnimation_Idle>();
                         Time = -120;
                         Music = MusicManagementSystem.MusicSlots["Rajah"];
@@ -143,17 +151,14 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                     }
                     break;
                 case UnofficialRajahState.Grounded:
-                    if (AttackCounter > 8)
+                    Vector2 goal;
+                    bool jumpLanded;
+
+                    switch (subState)
                     {
-                        AttackCounter = 0;
-                        SubAttackCounter = 0;
-                    }
-                    switch (AttackCounter)
-                    {
-                        case 0:
-                        case 4:
-                            Vector2 goal = Main.LocalPlayer.Center + Vector2.UnitX * MathF.Sign(Main.LocalPlayer.Center.X - NPC.Center.X) * 48f;
-                            JumpBehavior(goal, 0.6f, 18f, true, out bool jumpLanded);
+                        case UnofficialRajahSubState.Jump_Targeted:
+                            goal = Main.LocalPlayer.Center + Vector2.UnitX * MathF.Sign(Main.LocalPlayer.Center.X - NPC.Center.X) * 48f;
+                            JumpBehavior(goal, 0.6f, 18f, true, out jumpLanded);
 
                             if (!AttackFlag)
                             {
@@ -168,155 +173,12 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
 
                             if (jumpLanded)
                             {
-                                Time = -30;
-                                AttackCounter++;
-                                SubAttackCounter = 0;
+                                ChangeAttackStateTo(GetProximityAttack(NPC), -30);
+                                return;
                             }
                             break;
-                        case 1:
-                        case 5:
-                            if (Time < -1)
-                            {
-                                NPC.velocity.X *= 0.85f;
-                                NPC.noGravity = false;
-                            }
-                            else if (Time == -1)
-                            {
-                                //Main.NewText("X Diff: " + Math.Abs(NPC.Center.X - Main.LocalPlayer.Center.X));
-                                //Main.NewText("Y Diff: " + Main.LocalPlayer.Bottom.Y - NPC.Bottom.Y);
-                                if (Main.LocalPlayer.Bottom.Y - NPC.Bottom.Y < -300)
-                                    subState = UnofficialRajahSubState.SpearJump;
-                                else
-                                {
-                                    float xDist = Math.Abs(NPC.Center.X - Main.LocalPlayer.Center.X);
-                                    subState = xDist switch
-                                    {
-                                        < 240 => UnofficialRajahSubState.MaceSlam,
-                                        < 560 => UnofficialRajahSubState.SpearJump,
-                                        _ => UnofficialRajahSubState.GroundSpikes,
-                                    };
-                                }
-                            }
-                            else
-                            {
-                                switch (subState)
-                                {
-                                    case UnofficialRajahSubState.SpearJump:
-                                        goal = NPC.Center + new Vector2(MathF.Sign(NPC.Center.X - Main.LocalPlayer.Center.X) * 150f, -70f);
-                                        JumpBehavior(goal, 0.6f, 15f, false, out jumpLanded);
-
-                                        if (Time <= 0)
-                                            NPC.spriteDirection = NPC.direction = MathF.Sign(Main.LocalPlayer.Center.X - NPC.Center.X);
-
-                                        drawData.AngledPerspective = true;
-
-                                        if (jumpLanded)
-                                        {
-                                            Time = -45;
-                                            AttackCounter++;
-                                            SubAttackCounter = 0;
-                                        }
-
-                                        float rajahLifeRatio = NPC.life / (float)NPC.lifeMax;
-                                        int spearCount = rajahLifeRatio > 0.75f ? 1 : rajahLifeRatio > 0.5f ? 3 : 6;
-
-                                        bool throwTime = SubAttackCounter == 0 ? NPC.velocity.Y >= 2f && NPC.oldVelocity.Y < 2f : NPC.Center.Y > AttackValue;
-                                        if (SubAttackCounter < spearCount && throwTime)
-                                        {
-                                            float innaccuracy = MathHelper.Lerp(0f, MathHelper.PiOver4 / 3f, SubAttackCounter / 6f);
-                                            Vector2 projVelocity = GetHandPosition().DirectionTo(Main.LocalPlayer.Center).RotatedBy(Main.rand.NextFloat(-innaccuracy, innaccuracy)) * 24f;
-                                            Projectile.NewProjectile(NPC.GetSource_FromThis(), GetHandPosition(), projVelocity, ModContent.ProjectileType<RajahRabbit_Unofficial_BaneOfTheBunny>(), 10, 0.3f, ai0: SubAttackCounter);
-                                            if (SubAttackCounter == 0)
-                                                AttackValue = NPC.Center.Y;
-                                            NPC.velocity.X += MathF.Sign(NPC.velocity.X) / (float)(1 + SubAttackCounter);
-                                            NPC.velocity.Y = -8f / (1 + SubAttackCounter);
-                                            SubAttackCounter++;
-                                        }
-                                        break;
-                                    case UnofficialRajahSubState.GroundSpikes:
-                                        if (Time == 0)
-                                        {
-                                            List<float> offsets = [];
-                                            for (int i = 1; i <= 5; i++)
-                                            {
-                                                offsets.Add(i * 180);
-                                                offsets.Add(i * -180);
-                                            }
-                                            //for (int i = 0; i < 6; i++)
-                                            //    offsets.RemoveAt(Main.rand.Next(offsets.Count));
-                                            offsets.Add(0f);
-                                            //offsets.Add(90);
-                                            //offsets.Add(-90);
-
-                                            foreach (float offset in offsets)
-                                                Projectile.NewProjectile(NPC.GetSource_FromThis(), Main.LocalPlayer.Top + Vector2.UnitX * offset, Vector2.UnitY * -24f, ModContent.ProjectileType<RajahRabbit_Unofficial_GiantCarrot>(), 48, 1f, -1, 48, 1.6f);
-                                        }
-                                        else if (Time > 30)
-                                        {
-                                            Time = -45;
-                                            AttackCounter++;
-                                            SubAttackCounter = 0;
-                                            AttackFlag = false;
-                                        }
-
-                                        NPC.spriteDirection = NPC.direction = MathF.Sign(Main.LocalPlayer.Center.X - NPC.Center.X);
-                                        drawData.AngledPerspective = true;
-
-                                        break;
-                                    case UnofficialRajahSubState.MaceSlam:
-                                        if (!AttackFlag)
-                                        {
-                                            goal = NPC.Center + new Vector2(MathF.Sign(NPC.Center.X - Main.LocalPlayer.Center.X) * 240f, -70f);
-                                            JumpBehavior(goal, 0.4f, 12f, false, out jumpLanded);
-
-                                            if (Time <= 0)
-                                                NPC.spriteDirection = NPC.direction = MathF.Sign(Main.LocalPlayer.Center.X - NPC.Center.X);
-
-                                            drawData.AngledPerspective = true;
-
-                                            if (Time == 0)
-                                                Projectile.NewProjectile(NPC.GetSource_FromThis(), GetHandPosition(), Vector2.Zero, ModContent.ProjectileType<RajahRabbit_Unofficial_ThePunisher>(), 30, 1f, ai0: NPC.whoAmI, ai1: 300f, ai2: 30);
-
-                                            if (jumpLanded)
-                                            {
-                                                AttackFlag = true;
-                                                Time = -1;
-                                            }
-                                        }
-                                        else
-                                        {
-                                            NPC.velocity.X *= 0.85f;
-                                            NPC.noGravity = false;
-
-                                            if (Time == 0)
-                                            {
-                                                RajahRabbit_Unofficial_ThePunisher mace = null;
-                                                foreach(Projectile p in Main.ActiveProjectiles)
-                                                {
-                                                    if (p.type == ModContent.ProjectileType<RajahRabbit_Unofficial_ThePunisher>() && p.ai[0] == NPC.whoAmI)
-                                                    {
-                                                        mace = p.ModProjectile as RajahRabbit_Unofficial_ThePunisher;
-                                                        break;
-                                                    }
-                                                }
-
-                                                mace.MyState = RajahRabbit_Unofficial_ThePunisher.PunisherState.OverheadSwing;
-                                                mace.Time = 0;
-                                            }
-
-                                            if(Time > 60)
-                                            {
-                                                Time = -45;
-                                                AttackCounter++;
-                                                SubAttackCounter = 0;
-                                                AttackFlag = false;
-                                            }
-                                        }
-                                        break;
-                                }
-                            }
-                            break;
-                        default:
+                        
+                        case UnofficialRajahSubState.Jump_Over:
                             NPC.spriteDirection = NPC.direction = MathF.Sign(Main.LocalPlayer.Center.X - NPC.Center.X);
                             drawData.AngledPerspective = MathF.Abs(Main.LocalPlayer.Center.X - NPC.Center.X) > 180;
 
@@ -324,9 +186,14 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                             JumpBehavior(goal, 0.6f, 18f, false, out jumpLanded);
                             if (jumpLanded)
                             {
-                                Time = -60;
-                                AttackCounter++;
-                                SubAttackCounter = 0;
+                                if (SubAttackCounter++ == 1)
+                                {
+                                    UnofficialRajahSubState nextState = AttackCounter % 2 == 0 ? UnofficialRajahSubState.Jump_Spam : UnofficialRajahSubState.Jump_Targeted;
+                                    ChangeAttackStateTo(nextState, -60);
+                                    return;
+                                }
+                                else
+                                    Time = -60;
                             }
                             if (Time > 0 && NPC.velocity.Y != NPC.oldVelocity.Y && Time % 4 == 0)
                             {
@@ -334,7 +201,8 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                                 Projectile.NewProjectile(NPC.GetSource_FromThis(), NPC.Center, projVelocity, ModContent.ProjectileType<RajahRabbit_Unofficial_Carrot>(), 10, 0.3f, ai0: 0.2f);
                             }
                             break;
-                        case 8:
+                        
+                        case UnofficialRajahSubState.Jump_Spam:
                             goal = Main.LocalPlayer.Center + Vector2.UnitX * MathF.Sign(Main.LocalPlayer.Center.X - NPC.Center.X) * 48f;
                             JumpBehavior(goal, 1f, 24f, false, out jumpLanded);
 
@@ -352,13 +220,141 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                                 SubAttackCounter++;
                                 if (SubAttackCounter >= 3)
                                 {
-                                    Time = -30;
-                                    AttackCounter = 1;
-                                    SubAttackCounter = 0;
+                                    ChangeAttackStateTo(GetProximityAttack(NPC), -30);
+                                    return;
+                                }
+                            }
+                            break;
+                        
+                        case UnofficialRajahSubState.SpearJump:
+                            if (Time < 0)
+                            {
+                                NPC.velocity.X *= 0.85f;
+                                NPC.noGravity = false;
+                            }
+                            else
+                            {
+                                goal = NPC.Center + new Vector2(MathF.Sign(NPC.Center.X - Main.LocalPlayer.Center.X) * 150f, -70f);
+                                JumpBehavior(goal, 0.6f, 15f, false, out jumpLanded);
+
+                                if (Time <= 0)
+                                    NPC.spriteDirection = NPC.direction = MathF.Sign(Main.LocalPlayer.Center.X - NPC.Center.X);
+
+                                drawData.AngledPerspective = true;
+
+                                if (jumpLanded)
+                                {
+                                    ChangeAttackStateTo(UnofficialRajahSubState.Jump_Over, -45);
+                                    return;
+                                }
+
+                                float rajahLifeRatio = NPC.life / (float)NPC.lifeMax;
+                                int spearCount = rajahLifeRatio > 0.75f ? 1 : rajahLifeRatio > 0.5f ? 3 : 6;
+
+                                bool throwTime = SubAttackCounter == 0 ? NPC.velocity.Y >= 2f && NPC.oldVelocity.Y < 2f : NPC.Center.Y > AttackValue;
+                                if (SubAttackCounter < spearCount && throwTime)
+                                {
+                                    float innaccuracy = MathHelper.Lerp(0f, MathHelper.PiOver4 / 3f, SubAttackCounter / 6f);
+                                    Vector2 projVelocity = GetHandPosition().DirectionTo(Main.LocalPlayer.Center).RotatedBy(Main.rand.NextFloat(-innaccuracy, innaccuracy)) * 24f;
+                                    Projectile.NewProjectile(NPC.GetSource_FromThis(), GetHandPosition(), projVelocity, ModContent.ProjectileType<RajahRabbit_Unofficial_BaneOfTheBunny>(), 10, 0.3f, ai0: SubAttackCounter);
+                                    if (SubAttackCounter == 0)
+                                        AttackValue = NPC.Center.Y;
+                                    NPC.velocity.X += MathF.Sign(NPC.velocity.X) / (float)(1 + SubAttackCounter);
+                                    NPC.velocity.Y = -8f / (1 + SubAttackCounter);
+                                    SubAttackCounter++;
+                                }
+                            }
+                            break;
+                        
+                        case UnofficialRajahSubState.GroundSpikes:
+                            if (Time < 0)
+                            {
+                                NPC.velocity.X *= 0.85f;
+                                NPC.noGravity = false;
+                            }
+                            else if (Time == 0)
+                            {
+                                List<float> offsets = [];
+                                for (int i = 1; i <= 5; i++)
+                                {
+                                    offsets.Add(i * 180);
+                                    offsets.Add(i * -180);
+                                }
+                                //for (int i = 0; i < 6; i++)
+                                //    offsets.RemoveAt(Main.rand.Next(offsets.Count));
+                                offsets.Add(0f);
+                                //offsets.Add(90);
+                                //offsets.Add(-90);
+
+                                foreach (float offset in offsets)
+                                    Projectile.NewProjectile(NPC.GetSource_FromThis(), Main.LocalPlayer.Top + Vector2.UnitX * offset, Vector2.UnitY * -24f, ModContent.ProjectileType<RajahRabbit_Unofficial_GiantCarrot>(), 48, 1f, -1, 48, 1.6f);
+                            }
+                            else if (Time > 30)
+                            {
+                                ChangeAttackStateTo(UnofficialRajahSubState.Jump_Over, -45);
+                                return;
+                            }
+
+                            NPC.spriteDirection = NPC.direction = MathF.Sign(Main.LocalPlayer.Center.X - NPC.Center.X);
+                            drawData.AngledPerspective = true;
+
+                            break;
+                        
+                        case UnofficialRajahSubState.MaceSlam:
+                            if (Time < 0)
+                            {
+                                NPC.velocity.X *= 0.85f;
+                                NPC.noGravity = false;
+                            }
+                            else if (!AttackFlag)
+                            {
+                                goal = NPC.Center + new Vector2(MathF.Sign(NPC.Center.X - Main.LocalPlayer.Center.X) * 240f, -70f);
+                                JumpBehavior(goal, 0.4f, 12f, false, out jumpLanded);
+
+                                if (Time <= 0)
+                                    NPC.spriteDirection = NPC.direction = MathF.Sign(Main.LocalPlayer.Center.X - NPC.Center.X);
+
+                                drawData.AngledPerspective = true;
+
+                                if (Time == 0)
+                                    Projectile.NewProjectile(NPC.GetSource_FromThis(), GetHandPosition(), Vector2.Zero, ModContent.ProjectileType<RajahRabbit_Unofficial_ThePunisher>(), 30, 1f, ai0: NPC.whoAmI, ai1: 300f, ai2: 30);
+
+                                if (jumpLanded)
+                                {
+                                    AttackFlag = true;
+                                    Time = -1;
+                                }
+                            }
+                            else
+                            {
+                                NPC.velocity.X *= 0.85f;
+                                NPC.noGravity = false;
+
+                                if (Time == 0)
+                                {
+                                    RajahRabbit_Unofficial_ThePunisher mace = null;
+                                    foreach (Projectile p in Main.ActiveProjectiles)
+                                    {
+                                        if (p.type == ModContent.ProjectileType<RajahRabbit_Unofficial_ThePunisher>() && p.ai[0] == NPC.whoAmI)
+                                        {
+                                            mace = p.ModProjectile as RajahRabbit_Unofficial_ThePunisher;
+                                            break;
+                                        }
+                                    }
+
+                                    mace.MyState = RajahRabbit_Unofficial_ThePunisher.PunisherState.OverheadSwing;
+                                    mace.Time = 0;
+                                }
+
+                                if (Time > 60)
+                                {
+                                    ChangeAttackStateTo(UnofficialRajahSubState.Jump_Over, -45);
+                                    return;
                                 }
                             }
                             break;
                     }
+
                     //Main.NewText(Time);
                     //Main.NewText(FrameLoops[FrameX]);
                     //CurrentAnimation = AnimationState.Idle;
@@ -653,6 +649,34 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                 NPC.velocity.Y = MathHelper.Clamp(NPC.velocity.Y, -maxYSpeed, maxYSpeed);
                 if ((SubAttackCounter == -1 && toTarget.X > 600) || SubAttackCounter == 1 && toTarget.X < -600)
                     diveEnded = true;
+            }
+        }
+
+        private void ChangeAttackStateTo(UnofficialRajahSubState newState, int newTime = 0)
+        {
+            subState = newState;
+            Time = newTime;
+            AttackCounter++;
+            SubAttackCounter = 0;
+            AttackFlag = false;
+        }
+
+        private static UnofficialRajahSubState GetProximityAttack(NPC rajah)
+        {
+            //Main.NewText("X Diff: " + Math.Abs(NPC.Center.X - Main.LocalPlayer.Center.X));
+            //Main.NewText("Y Diff: " + Main.LocalPlayer.Bottom.Y - NPC.Bottom.Y);
+
+            if (Main.LocalPlayer.Bottom.Y - rajah.Bottom.Y < -300)
+                return UnofficialRajahSubState.SpearJump;
+            else
+            {
+                float xDist = Math.Abs(rajah.Center.X - Main.LocalPlayer.Center.X);
+                return xDist switch
+                {
+                    < 240 => UnofficialRajahSubState.MaceSlam,
+                    < 560 => UnofficialRajahSubState.SpearJump,
+                    _ => UnofficialRajahSubState.GroundSpikes,
+                };
             }
         }
 
