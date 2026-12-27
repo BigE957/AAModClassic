@@ -110,7 +110,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                             Player player = Main.LocalPlayer;
                             Point tileCoords = Projectile.Center.ToTileCoordinates();
 
-                            if (Projectile.Hitbox.Contains(Main.MouseWorld.ToPoint()) && player.IsInTileInteractionRange(tileCoords.X, tileCoords.Y, TileReachCheckSettings.Simple))
+                            if (Projectile.Colliding(Projectile.Hitbox, new Rectangle((int)Main.MouseWorld.X - 2, (int)Main.MouseWorld.Y - 2, 4, 4)) && player.IsInTileInteractionRange(tileCoords.X, tileCoords.Y, TileReachCheckSettings.Simple))
                             {
                                 player.noThrow = 2;
                                 player.cursorItemIconEnabled = true;
