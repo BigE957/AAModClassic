@@ -422,7 +422,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.RajahRendering
             int perspectiveFrame = rajah.DrawData.AngledPerspective ? 1 : 0;
 
             Vector2 legsCenter = rajah.NPC.Bottom - Vector2.UnitY * ((RajahDrawSystem.Leg.Size().Y / 5f * (1f - legOriginYNorm)) - legOffset);
-            Vector2 torsoPos = rajah.NPC.Center + new Vector2(1, legOffset + rajah.DrawData.TorsoYOffset - 6);
+            Vector2 torsoPos = rajah.NPC.Center + new Vector2(1, legOffset + rajah.DrawData.TorsoYOffset - 16);
             legsCenter = torsoPos + (legsCenter - torsoPos).ModifyOffsetWithNPC(rajah.NPC);
 
             //Texture2D testCircle = ModContent.Request<Texture2D>("AAModClassic/Utilities/Metaballs/BasicCircle").Value;
