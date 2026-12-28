@@ -39,7 +39,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
         public override void OnSpawn(IEntitySource source)
         {
             Vector2 ground = CollisionUtils.FindSurfaceBelow(Projectile.Center.ToTileCoordinates(), true).ToWorldCoordinates();
-            Ground = ground.Y + 16f;
+            Ground = ground.Y;
             Projectile.Center = ground + new Vector2(0, Projectile.height * 0.4375f);
             Speed = Projectile.velocity.Y;
             Projectile.velocity.Y = 0f;
@@ -97,7 +97,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
             if (diff > 0)
                 frame.Height -= (int)(diff / scale.Y);
 
-            frame.Height -= 1;
+            frame.Height -= 2;
 
             if (frame.Height <= 0)
                 return false;

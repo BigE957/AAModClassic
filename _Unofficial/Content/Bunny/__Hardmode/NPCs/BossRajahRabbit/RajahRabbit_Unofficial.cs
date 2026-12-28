@@ -377,7 +377,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                                 if (Time == 0)
                                     NPC.velocity = Vector2.Zero;
 
-                                goal = NPC.Center + Vector2.UnitX * MathF.Sign(Main.LocalPlayer.Center.X - NPC.Center.X) * -180f;
+                                goal = NPC.Center + Vector2.UnitX * MathF.Sign(Main.LocalPlayer.Center.X - NPC.Center.X) * -240f;
 
                                 if ((Time + 60) > RajahRabbit_Unofficial_BaneOfTheBunny_Stolen.ImpaleTime - 60)
                                 {
@@ -387,7 +387,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                                     {
                                         JumpBehavior(goal, 0.6f, 12f, SubAttackCounter++, false, out jumpLanded);
                                         if (jumpLanded)
-                                            SubAttackCounter = -1;
+                                            SubAttackCounter = -10;
                                     }
                                     else
                                     {
@@ -409,6 +409,17 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
 
                                     NPC.spriteDirection = NPC.direction = MathF.Sign(Main.LocalPlayer.Center.X - NPC.Center.X);
                                     drawData.AngledPerspective = true;
+
+                                    if(NPC.velocity.Y > 0 && NPC.oldVelocity.Y <= 0)
+                                    {
+                                        float spread = MathHelper.PiOver4 / 2f;
+                                        Vector2 dir = GetHandPosition().DirectionTo(Main.LocalPlayer.Center);
+                                        for(int i = -2; i <= 2; i++)
+                                        {
+                                            Vector2 velocity = dir.RotatedBy(spread * i) * 6f;
+                                            Projectile.NewProjectile(NPC.GetSource_FromThis(), GetHandPosition(), velocity, ModContent.ProjectileType<RajahRabbit_Unofficial_Carrot>(), 10, 0.3f, ai0: 0f);
+                                        }
+                                    }
                                 }
                             }
                             break;
@@ -587,6 +598,8 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
             }
             else if (jumpTime > 60)
             {
+                if (NPC.velocity.X == 0 && NPC.oldVelocity.X != 0)
+                    NPC.velocity.X = NPC.oldVelocity.X;
                 IdealRotation = NPC.velocity.Y * 0.001f * -NPC.velocity.X;
                 if (NPC.velocity.Y == 0 && NPC.oldVelocity.Y > 0)
                 {

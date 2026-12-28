@@ -30,6 +30,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
         private float HeadingAngle => Projectile.rotation - MathHelper.PiOver2;
         private Vector2 Heading => HeadingAngle.ToRotationVector2();
         private Vector2 Tip => Projectile.Center + Heading * TipDistance;
+        private Vector2 Base => Projectile.Center - Heading * TipDistance;
 
         public override void SetStaticDefaults()
         {
@@ -223,7 +224,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
         public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox)
         {
             float collisionPoint = 0f;
-            return Collision.CheckAABBvLineCollision(targetHitbox.Location.ToVector2(), new Vector2(targetHitbox.Width, targetHitbox.Height), Projectile.Center, Tip, 16f, ref collisionPoint);
+            return Collision.CheckAABBvLineCollision(targetHitbox.Location.ToVector2(), new Vector2(targetHitbox.Width, targetHitbox.Height), Base, Tip, 16f, ref collisionPoint);
         }
 
         public override bool PreDraw(ref Color lightColor)
