@@ -94,8 +94,8 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
             NPC.noTileCollide = drawData.Flying = MyState == UnofficialRajahState.Flying;
             NPC.damage = MyState == UnofficialRajahState.Flying ? 0 : NPC.defDamage;
 
-            //Dust.QuickDust(GetHandPosition(true), Color.Red);
-            //Dust.QuickDust(GetHandPosition(false), Color.Green);
+            //Dust.QuickDust(GetHandPosition(true), Color.Blue);
+            //Dust.QuickDust(GetHandPosition(false), Color.Red);
 
             switch (MyState)
             {
@@ -374,8 +374,8 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                                 }
                                 else
                                 {
-                                    NPC.velocity.X *= 0.99f;
-                                    IdealRotation = 0.06f * NPC.velocity.X;
+                                    NPC.velocity.X *= 0.98f;
+                                    IdealRotation = 0.05f * NPC.velocity.X;
                                 }
                             }
                             else
@@ -657,7 +657,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
             {
                 ChangeAttackStateTo(UnofficialRajahSubState.Wounded, 0);
                 Vector2 projHeading = projectile.oldVelocity.SafeNormalize(Vector2.UnitX * MathF.Sign(projectile.oldVelocity.X));
-                NPC.velocity = new Vector2(projHeading.X * 12f, -6f);
+                NPC.velocity = new Vector2(projHeading.X * 10f, -6f);
                 NPC.noGravity = false;
                 Time = -60;
             }
@@ -891,9 +891,9 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
 
                 Vector2 toHand;
                 if (angled)
-                    toHand = Vector2.UnitX.RotatedBy(-MathHelper.Pi / 7f + sideRot) * 48f;
+                    toHand = Vector2.UnitX.RotatedBy(-MathHelper.Pi / 5f + sideRot) * 48f;
                 else
-                    toHand = Vector2.UnitX.RotatedBy(-MathHelper.Pi / 12f + sideRot) * 68f;
+                    toHand = Vector2.UnitX.RotatedBy(-MathHelper.Pi / 8f + sideRot) * 68f;
 
                 return armOrigin + toHand.ModifyOffsetWithNPC(NPC);
             }
@@ -903,7 +903,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                 if (angled)
                     armOrigin += new Vector2(8, 0).ModifyOffsetWithNPC(NPC);
 
-                Vector2 toHand = (-Vector2.UnitX).RotatedBy(MathHelper.Pi / 12f + sideRot) * 68f;
+                Vector2 toHand = (-Vector2.UnitX).RotatedBy(MathHelper.Pi / 8f + sideRot) * 68f;
 
                 return armOrigin + toHand.ModifyOffsetWithNPC(NPC);
             }
