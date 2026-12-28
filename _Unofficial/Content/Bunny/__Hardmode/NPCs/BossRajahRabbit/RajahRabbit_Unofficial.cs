@@ -1,5 +1,4 @@
 ﻿using AAModClassic._Content.Bunny.__Hardmode.NPCs.__BossRajahRabbit;
-using AAModClassic._Content.Mire.World.Biomes;
 using AAModClassic._CrossMod.Fables;
 using AAModClassic._Unofficial.Content.Bunny.RajahRendering;
 using AAModClassic.Effects;
@@ -51,15 +50,22 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
             Jump_Targeted,
             Jump_Spam,
 
-            MaceSlam,
-            SpearJump,
+            Mace_Slam,
+            Spear_Jump,
             GroundSpikes,
 
             Wounded,
 
             //Aerial
+            Aerial_Idle,
+            CarrotBarrage,
+            DiveBomb,
+            Spear_Throw,
+            Mace_Spin
         }
-        public UnofficialRajahSubState subState = UnofficialRajahSubState.SpearJump;
+        public UnofficialRajahSubState subState = UnofficialRajahSubState.Spear_Jump;
+        private int Exhaustion = 0;
+        private int ExhaustionCap => MyState == UnofficialRajahState.Flying ? 6 : int.MaxValue;
 
         private RajahDrawData drawData = new() { AnimationDuration = 60 };
         public ref RajahDrawData DrawData => ref drawData;
@@ -228,7 +234,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                             }
                             break;
                         
-                        case UnofficialRajahSubState.SpearJump:
+                        case UnofficialRajahSubState.Spear_Jump:
                             if (Time < 0)
                             {
                                 NPC.velocity.X *= 0.85f;
@@ -302,7 +308,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
 
                             break;
                         
-                        case UnofficialRajahSubState.MaceSlam:
+                        case UnofficialRajahSubState.Mace_Slam:
                             if (Time < 0)
                             {
                                 NPC.velocity.X *= 0.85f;
@@ -440,89 +446,152 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                     if (drawData.CurrentAnimation is not RajahAnimation_Idle_Fly)
                         drawData.Play<RajahAnimation_Idle_Fly>();
 
-                    if (Time < 240)
-                    {
+                    if(Time < 0)
                         AerialIdleBehavior(Main.LocalPlayer.Center - Vector2.UnitY * 270f, 16f, 0.4f, true);
-                    }
                     else
-                    {
-                        if (Time == 240)
-                            AttackCounter++;
-
-                        int attack = AttackCounter % 6;
-
-                        if (attack == 0)
+                        switch (subState)
                         {
-                            AerialDiveBehavior(Main.LocalPlayer.Center, (int)Time - 240, out bool diveEnded);
-                            if (diveEnded)
-                                Time = -120;
-                        }
-                        else if(attack == 2)
-                        {
-                            int wrappedTime = ((int)Time - 240) % 150;
-                            if(wrappedTime < 90)
+                            case UnofficialRajahSubState.Aerial_Idle:
                                 AerialIdleBehavior(Main.LocalPlayer.Center - Vector2.UnitY * 270f, 16f, 0.4f, true);
-                            else
-                            {
-                                NPC.velocity *= 0.95f;
-                                IdealRotation = (NPC.position - NPC.oldPosition).X * 0.02f;
-                                if (wrappedTime == 120)
+
+                                if (Time >= 240)
                                 {
-                                    Vector2 projVelocity = GetHandPosition().DirectionTo(Main.LocalPlayer.Center) * 24f;
-                                    Projectile.NewProjectile(NPC.GetSource_FromThis(), GetHandPosition(), projVelocity, ModContent.ProjectileType<RajahRabbit_Unofficial_BaneOfTheBunny>(), 10, 0.3f);
+                                    AttackCounter++;
+                                    subState = Main.rand.NextBool() ? UnofficialRajahSubState.CarrotBarrage : UnofficialRajahSubState.DiveBomb;// AttackCounter % 6;
+                                    Time = 0;
+                                    Exhaustion = 1;
+                                    return;
                                 }
-
-                            }
-
-                            if(Time > 990)
-                                Time = -120;
-                        }
-                        else if(attack == 4)
-                        {
-                            if(Time == 240)
-                                SubAttackCounter = 0;
-
-                            Vector2 fromPlayer = NPC.DirectionFrom(Main.LocalPlayer.Center);
-                            NPC.velocity = ((Main.LocalPlayer.Center - Vector2.UnitX * NPC.width / 2f + fromPlayer * 180f) - NPC.Center) / 30f;
-                            IdealRotation = (NPC.position - NPC.oldPosition).X * 0.02f;
-
-                            if (Time == 310)
-                                Projectile.NewProjectile(NPC.GetSource_FromThis(), GetHandPosition(), Vector2.Zero, ModContent.ProjectileType<RajahRabbit_Unofficial_ThePunisher>(), 30, 1f, -1, NPC.whoAmI, 240);
-
-                            if (Time > 310)
-                            {
-                                bool anyFlail = false;
-                                foreach (Projectile p in Main.ActiveProjectiles)
-                                    if (p.type == ModContent.ProjectileType<RajahRabbit_Unofficial_ThePunisher>())
+                                break;
+                            case UnofficialRajahSubState.DiveBomb:
+                                AerialDiveBehavior(Main.LocalPlayer.Center, (int)Time, 5f, 0.4f, out bool diveEnded);
+                                if (diveEnded)
+                                {
+                                    Time = -48;
+                                    Exhaustion++;
+                                    AttackCounter++;
+                                    if (Exhaustion >= ExhaustionCap)
                                     {
-                                        anyFlail = true;
-                                        break;
-                                    }
-                                if (!anyFlail)
-                                {
-                                    if (++SubAttackCounter >= 3)
+                                        subState = UnofficialRajahSubState.Aerial_Idle;
                                         Time = -120;
+                                    }
+                                    else if (Exhaustion + 1 < ExhaustionCap && Main.rand.NextBool())
+                                        subState = UnofficialRajahSubState.Mace_Spin;
                                     else
-                                        Time = 250;
+                                        subState = UnofficialRajahSubState.Spear_Throw;
+                                    return;
                                 }
-                            }
-                        }
-                        else
-                        {
-                            AerialDiveBehavior(Main.LocalPlayer.Center - Vector2.UnitY * 270f, (int)Time - 240, out bool diveEnded);
-                            if (diveEnded)
-                                Time = -120;
-                            else if (SubAttackCounter == MathF.Sign(NPC.velocity.X) && Time % 4 == 0)
-                            {
-                                Vector2 projVelocity = Vector2.UnitY.RotatedBy(Main.rand.NextFloat(-MathHelper.PiOver2, MathHelper.PiOver2)) * 3f;
-                                Projectile.NewProjectile(NPC.GetSource_FromThis(), NPC.Center, projVelocity, ModContent.ProjectileType<RajahRabbit_Unofficial_Carrot>(), 10, 0.3f, ai0: 0.1f);
+                                break;
+                            case UnofficialRajahSubState.Spear_Throw:
+                                int wrappedTime = (int)Time % 150;
+                                if (wrappedTime == 0)
+                                    SubAttackCounter = MathF.Sign(Main.LocalPlayer.Center.X - NPC.Center.X);
+                                if (wrappedTime < 90)
+                                    AerialIdleBehavior(Main.LocalPlayer.Center - (Vector2.UnitX * 300f * SubAttackCounter), 10f, 0.6f, false);
+                                else
+                                {
+                                    NPC.velocity *= 0.95f;
+                                    IdealRotation = (NPC.position - NPC.oldPosition).X * 0.02f;
+                                    if (wrappedTime == 120)
+                                    {
+                                        Vector2 projVelocity = GetHandPosition().DirectionTo(Main.LocalPlayer.Center) * 24f;
+                                        Projectile.NewProjectile(NPC.GetSource_FromThis(), GetHandPosition(), projVelocity, ModContent.ProjectileType<RajahRabbit_Unofficial_BaneOfTheBunny>(), 10, 0.3f, ai0: 1);
+                                    }
 
-                                projVelocity = Vector2.UnitY.RotatedBy(Main.rand.NextFloat(-MathHelper.PiOver2, MathHelper.PiOver2)) * -3f;
-                                Projectile.NewProjectile(NPC.GetSource_FromThis(), NPC.Center, projVelocity, ModContent.ProjectileType<RajahRabbit_Unofficial_Carrot>(), 10, 0.3f, ai0: 0.1f);
-                            }
-                        }
-                    }
+                                }
 
+                                if (Time > 750)
+                                {
+                                    Time = 0;
+                                    Exhaustion++;
+                                    AttackCounter++;
+                                    if (Exhaustion >= ExhaustionCap)
+                                    {
+                                        subState = UnofficialRajahSubState.Aerial_Idle;
+                                        Time = -120;
+                                    }
+                                    else if (Exhaustion + 1 < ExhaustionCap && Main.rand.NextBool())
+                                    {
+                                        subState = UnofficialRajahSubState.Mace_Spin;
+                                    }
+                                    else
+                                        subState = UnofficialRajahSubState.DiveBomb;
+                                    return;
+                                }
+                                break;
+                            case UnofficialRajahSubState.Mace_Spin:
+                                if (Time == 0)
+                                    SubAttackCounter = 0;
+
+                                Vector2 fromPlayer = NPC.DirectionFrom(Main.LocalPlayer.Center);
+                                NPC.velocity = ((Main.LocalPlayer.Center - Vector2.UnitX * NPC.width / 2f + fromPlayer * 180f) - NPC.Center) / 30f;
+                                IdealRotation = (NPC.position - NPC.oldPosition).X * 0.02f;
+
+                                if (Time == 70)
+                                    Projectile.NewProjectile(NPC.GetSource_FromThis(), GetHandPosition(), Vector2.Zero, ModContent.ProjectileType<RajahRabbit_Unofficial_ThePunisher>(), 30, 1f, -1, NPC.whoAmI, 240);
+
+                                if (Time > 70)
+                                {
+                                    bool anyFlail = false;
+                                    foreach (Projectile p in Main.ActiveProjectiles)
+                                        if (p.type == ModContent.ProjectileType<RajahRabbit_Unofficial_ThePunisher>())
+                                        {
+                                            anyFlail = true;
+                                            break;
+                                        }
+                                    if (!anyFlail)
+                                    {
+                                        Time = 0;
+                                        Exhaustion++;
+                                        AttackCounter++;
+                                        if (Exhaustion >= ExhaustionCap)
+                                        {
+                                            subState = UnofficialRajahSubState.Aerial_Idle;
+                                            Time = -120;
+                                        }
+                                        else if (++SubAttackCounter >= 3 && Main.rand.NextBool())
+                                        {
+                                            subState = UnofficialRajahSubState.Mace_Spin;
+                                            Time = 10;
+                                        }
+                                        else
+                                        {
+                                            bool close = NPC.DistanceSQ(Main.LocalPlayer.Center) < 32400;// 180^2
+                                            subState = close ? UnofficialRajahSubState.DiveBomb : UnofficialRajahSubState.CarrotBarrage;
+                                            Time = 0;
+                                        }
+                                        return;                                    
+                                    }
+                                }
+                                break;
+                            case UnofficialRajahSubState.CarrotBarrage:
+                                AerialDiveBehavior(Main.LocalPlayer.Center - Vector2.UnitY * 270f, (int)Time, 6f, 0.6f, out diveEnded);
+                                if (diveEnded)
+                                {
+                                    Time = -48;
+                                    Exhaustion++;
+                                    AttackCounter++;
+                                    if (Exhaustion >= ExhaustionCap)
+                                    {
+                                        subState = UnofficialRajahSubState.Aerial_Idle;
+                                        Time = -120;
+                                    }
+                                    else if (Exhaustion + 1 < ExhaustionCap && Main.rand.NextBool())
+                                        subState = UnofficialRajahSubState.Mace_Spin;
+                                    else
+                                        subState = UnofficialRajahSubState.Spear_Throw;
+                                    return;
+                                }
+                                else if (SubAttackCounter == MathF.Sign(NPC.velocity.X) && Time % 4 == 0)
+                                {
+                                    Vector2 projVelocity = Vector2.UnitY.RotatedBy(Main.rand.NextFloat(-MathHelper.PiOver2, MathHelper.PiOver2)) * 3f;
+                                    Projectile.NewProjectile(NPC.GetSource_FromThis(), NPC.Center, projVelocity, ModContent.ProjectileType<RajahRabbit_Unofficial_Carrot>(), 10, 0.3f, ai0: 0.1f);
+
+                                    projVelocity = Vector2.UnitY.RotatedBy(Main.rand.NextFloat(-MathHelper.PiOver2, MathHelper.PiOver2)) * -3f;
+                                    Projectile.NewProjectile(NPC.GetSource_FromThis(), NPC.Center, projVelocity, ModContent.ProjectileType<RajahRabbit_Unofficial_Carrot>(), 10, 0.3f, ai0: 0.1f);
+                                }
+                                break;
+                        }
                     break;
                 case UnofficialRajahState.Test:
                     //NPC.Center = Main.LocalPlayer.Center - Vector2.UnitY * 210;
@@ -591,6 +660,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                     NPC.velocity = Vector2.UnitY * -24;
                     Time = 0;
                     MyState = UnofficialRajahState.Flying;
+                    subState = UnofficialRajahSubState.Aerial_Idle;
                     return;
                 }
                 //Main.NewText(NPC.velocity.X);
@@ -701,6 +771,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                 if (TargetGroundedCounter++ >= 60 && inGroundPoundRange)
                 {
                     MyState = UnofficialRajahState.Grounded;
+                    subState = UnofficialRajahSubState.Jump_Targeted;
                     drawData.Play<RajahAnimation_Jump_GroundPound>();
                     NPC.velocity = new Vector2(NPC.velocity.X / 4f, -16f);
                     AttackFlag = true;
@@ -715,7 +786,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                 TargetGroundedCounter = 0;
         }
 
-        private void AerialDiveBehavior(Vector2 target, int diveTime, out bool diveEnded)
+        private void AerialDiveBehavior(Vector2 target, int diveTime, float maxYSpeed, float yAccel, out bool diveEnded)
         {
             diveEnded = false;
             if (diveTime == 0)
@@ -727,9 +798,8 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
             else
             {
                 NPC.velocity.X += SubAttackCounter * 0.5f;
-                float maxYSpeed = 5f;
                 Vector2 toTarget = target - NPC.Center;
-                NPC.velocity.Y += MathF.Sign(toTarget.Y) * 0.4f;
+                NPC.velocity.Y += MathF.Sign(toTarget.Y) * yAccel;
                 NPC.velocity.Y = MathHelper.Clamp(NPC.velocity.Y, -maxYSpeed, maxYSpeed);
                 if ((SubAttackCounter == -1 && toTarget.X > 600) || SubAttackCounter == 1 && toTarget.X < -600)
                     diveEnded = true;
@@ -751,14 +821,14 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
             //Main.NewText("Y Diff: " + Main.LocalPlayer.Bottom.Y - NPC.Bottom.Y);
 
             if (Main.LocalPlayer.Bottom.Y - rajah.Bottom.Y < -300)
-                return UnofficialRajahSubState.SpearJump;
+                return UnofficialRajahSubState.Spear_Jump;
             else
             {
                 float xDist = Math.Abs(rajah.Center.X - Main.LocalPlayer.Center.X);
                 return xDist switch
                 {
-                    < 240 => UnofficialRajahSubState.MaceSlam,
-                    < 560 => UnofficialRajahSubState.SpearJump,
+                    < 240 => UnofficialRajahSubState.Mace_Slam,
+                    < 560 => UnofficialRajahSubState.Spear_Jump,
                     _ => UnofficialRajahSubState.GroundSpikes,
                 };
             }
