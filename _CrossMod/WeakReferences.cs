@@ -1691,11 +1691,11 @@ namespace AAModClassic._CrossMod
                 Oblivion.CrossModDialogue.Add("SpiritClassic", (Language.GetOrRegister(izLocPath + "SpiritClassic"), () => true));
             }
 
-            if (ModLoader.TryGetMod("CalamityHunt", out var hunt) && hunt.TryFind<ModSystem>("BossDownedSystem", out downed))
+            if (ModLoader.TryGetMod("CalamityHunt", out var hunt) && hunt.TryFind("BossDownedSystem", out ModSystem huntDowned))
             {
-                var field = downed.GetType().GetProperty("GoozmaDowned", BindingFlags.Instance | BindingFlags.Public);
-                if (field != null)
-                    ShenDoragonUtils.CrossModDialogue.Add("CalamityHunt", (Language.GetOrRegister(shenLocPath + "CalamityHunt"), () => (bool)field.GetValue(downed)));
+                var prop = huntDowned.GetType().GetProperty("GoozmaDowned", BindingFlags.Instance | BindingFlags.Public);
+                if (prop != null)
+                    ShenDoragonUtils.CrossModDialogue.Add("CalamityHunt", (Language.GetOrRegister(shenLocPath + "CalamityHunt"), () => (bool)prop.GetValue(huntDowned)));
                 Oblivion.CrossModDialogue.Add("CalamityHunt", (Language.GetOrRegister(izLocPath + "CalamityHunt"), () => true));
             }
 
