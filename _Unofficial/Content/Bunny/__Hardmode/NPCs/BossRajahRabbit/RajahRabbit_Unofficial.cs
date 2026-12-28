@@ -73,8 +73,8 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
 
         public override void SetDefaults()
         {
-            NPC.width = 130;
-            NPC.height = 180;
+            NPC.width = 100;
+            NPC.height = 160;
             NPC.aiStyle = -1;
             NPC.damage = 130;
             NPC.defense = 90;
@@ -460,11 +460,13 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                                     subState = Main.rand.NextBool() ? UnofficialRajahSubState.CarrotBarrage : UnofficialRajahSubState.DiveBomb;// AttackCounter % 6;
                                     Time = 0;
                                     Exhaustion = 1;
+                                    NPC.velocity.Y = 0f;
                                     return;
                                 }
                                 break;
                             case UnofficialRajahSubState.DiveBomb:
                                 AerialDiveBehavior(Main.LocalPlayer.Center, (int)Time, 5f, 0.4f, out bool diveEnded);
+                                NPC.damage = NPC.defDamage;
                                 if (diveEnded)
                                 {
                                     Time = -48;
@@ -487,12 +489,22 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                                 if (wrappedTime == 0)
                                     SubAttackCounter = MathF.Sign(Main.LocalPlayer.Center.X - NPC.Center.X);
                                 if (wrappedTime < 90)
-                                    AerialIdleBehavior(Main.LocalPlayer.Center - (Vector2.UnitX * 300f * SubAttackCounter), 10f, 0.6f, false);
+                                    AerialIdleBehavior(Main.LocalPlayer.Center - (Vector2.UnitX * 540f * SubAttackCounter), 10f, 0.6f, false);
                                 else
                                 {
                                     NPC.velocity *= 0.95f;
                                     IdealRotation = (NPC.position - NPC.oldPosition).X * 0.02f;
-                                    if (wrappedTime == 120)
+                                    if(wrappedTime == 90 || wrappedTime == 149)
+                                    {
+                                        float spread = MathHelper.PiOver4 / 2f;
+                                        Vector2 dir = GetHandPosition().DirectionTo(Main.LocalPlayer.Center);
+                                        for (int i = -2; i <= 2; i++)
+                                        {
+                                            Vector2 velocity = dir.RotatedBy(spread * i) * 6f;
+                                            Projectile.NewProjectile(NPC.GetSource_FromThis(), GetHandPosition(), velocity, ModContent.ProjectileType<RajahRabbit_Unofficial_Carrot>(), 10, 0.3f, ai0: 0f);
+                                        }
+                                    }
+                                    else if (wrappedTime == 120)
                                     {
                                         Vector2 projVelocity = GetHandPosition().DirectionTo(Main.LocalPlayer.Center) * 24f;
                                         Projectile.NewProjectile(NPC.GetSource_FromThis(), GetHandPosition(), projVelocity, ModContent.ProjectileType<RajahRabbit_Unofficial_BaneOfTheBunny>(), 10, 0.3f, ai0: 1);
@@ -515,7 +527,10 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                                         subState = UnofficialRajahSubState.Mace_Spin;
                                     }
                                     else
+                                    {
                                         subState = UnofficialRajahSubState.DiveBomb;
+                                        NPC.velocity.Y = 0f;
+                                    }
                                     return;
                                 }
                                 break;
@@ -548,6 +563,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                                         {
                                             subState = UnofficialRajahSubState.Aerial_Idle;
                                             Time = -120;
+                                            SubAttackCounter = 0;
                                         }
                                         else if (++SubAttackCounter >= 3 && Main.rand.NextBool())
                                         {
@@ -556,8 +572,23 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                                         }
                                         else
                                         {
+                                            SubAttackCounter = 0;
                                             bool close = NPC.DistanceSQ(Main.LocalPlayer.Center) < 32400;// 180^2
-                                            subState = close ? UnofficialRajahSubState.DiveBomb : UnofficialRajahSubState.CarrotBarrage;
+                                            if (close)
+                                            {
+                                                subState = UnofficialRajahSubState.DiveBomb;
+                                                NPC.velocity.Y = 0f;
+                                            }
+                                            else
+                                            {
+                                                if (NPC.Center.Y < Main.LocalPlayer.Center.Y - 120)
+                                                {
+                                                    subState = UnofficialRajahSubState.CarrotBarrage;
+                                                    NPC.velocity.Y = -12f;
+                                                }
+                                                else
+                                                    subState = UnofficialRajahSubState.Spear_Throw;
+                                            }
                                             Time = 0;
                                         }
                                         return;                                    
@@ -565,7 +596,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
                                 }
                                 break;
                             case UnofficialRajahSubState.CarrotBarrage:
-                                AerialDiveBehavior(Main.LocalPlayer.Center - Vector2.UnitY * 270f, (int)Time, 6f, 0.6f, out diveEnded);
+                                AerialDiveBehavior(Main.LocalPlayer.Center - Vector2.UnitY * 270f, (int)Time, 8f, 0.4f, out diveEnded);
                                 if (diveEnded)
                                 {
                                     Time = -48;
@@ -792,7 +823,7 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
             if (diveTime == 0)
             {
                 SubAttackCounter = MathF.Sign(target.X - NPC.Center.X);
-                NPC.velocity = new Vector2(-SubAttackCounter * 20f, 0f);//Main.rand.NextFloat(-5f, 0f));
+                NPC.velocity = new Vector2(-SubAttackCounter * 20f, NPC.velocity.Y);//Main.rand.NextFloat(-5f, 0f));
                 IdealRotation = MathHelper.PiOver2 * SubAttackCounter;
             }
             else
