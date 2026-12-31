@@ -1344,3 +1344,8 @@ RabbitTombstone: {
 	// DisplayName: Rabbit Tombstone
 	// Tooltip: ""
 }
+
+BunnyBurrow: {
+	// DisplayName: Bunny Burrow
+	// Tooltip: ""
+}

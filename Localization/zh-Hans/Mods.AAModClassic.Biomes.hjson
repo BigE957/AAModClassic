@@ -72,3 +72,8 @@ UndergroundMireBiome: {
 	DisplayName: 地下潭渊
 	TownNPCDialogueName: 地下潭渊
 }
+
+BunnySanctuaryBiome: {
+	// DisplayName: Bunny Sanctuary Biome
+	// TownNPCDialogueName: the Bunny Sanctuary Biome
+}

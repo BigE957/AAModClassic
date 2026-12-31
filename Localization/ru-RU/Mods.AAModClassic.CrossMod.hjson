@@ -510,6 +510,11 @@ MusicDisplay: {
 		// Author: by Seeksery
 		// DisplayName: Passing the Baton
 	}
+
+	BunnySanctuary: {
+		// Author: by SpectralAves
+		// DisplayName: Tranquility
+	}
 }
 
 CalamityMod: {

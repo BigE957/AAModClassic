@@ -72,3 +72,8 @@ UndergroundMireBiome: {
 	DisplayName: Подземная Трясина
 	TownNPCDialogueName: Подземная Трясина
 }
+
+BunnySanctuaryBiome: {
+	// DisplayName: Bunny Sanctuary Biome
+	// TownNPCDialogueName: the Bunny Sanctuary Biome
+}

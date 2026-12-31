@@ -72,3 +72,8 @@ UndergroundMireBiome: {
 	DisplayName: Lodazal Subterráneo
 	TownNPCDialogueName: el Lodazal Subterráneo
 }
+
+BunnySanctuaryBiome: {
+	// DisplayName: Bunny Sanctuary Biome
+	// TownNPCDialogueName: the Bunny Sanctuary Biome
+}

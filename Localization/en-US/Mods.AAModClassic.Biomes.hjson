@@ -72,3 +72,8 @@ UndergroundMireBiome: {
 	DisplayName: Underground Mire
 	TownNPCDialogueName: the Underground Mire
 }
+
+BunnySanctuaryBiome: {
+	DisplayName: Bunny Sanctuary Biome
+	TownNPCDialogueName: the Bunny Sanctuary Biome
+}
