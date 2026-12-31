@@ -1614,6 +1614,8 @@ namespace AAModClassic._CrossMod
 
             LocalizedText modName = Language.GetOrRegister(displayPath + "ModName");
 
+            AddMusic("BunnySanctuary");
+
             void AddMusic(string name)
             {
                 LocalizedText author = Language.GetOrRegister(displayPath + name.Replace("_", "") + ".Author");

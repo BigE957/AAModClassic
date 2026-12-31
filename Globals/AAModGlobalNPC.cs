@@ -955,6 +955,9 @@ namespace AAModClassic.Globals
                 pool[NPCID.GoldWorm] = 0.001f;
                 pool[NPCID.Worm] = 0.005f;
             }
+
+            if (!anyEvents && spawnInfo.Player.InModBiome<BunnySanctuaryBiome>())
+                pool[NPCID.Bunny] = 1f;
         }
 
         public override void EditSpawnRate(Player player, ref int spawnRate, ref int maxSpawns)
