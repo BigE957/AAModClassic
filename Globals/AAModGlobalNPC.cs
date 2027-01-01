@@ -938,7 +938,8 @@ namespace AAModClassic.Globals
                 spawnInfo.Player.AAPlayer().ZoneTerrarium ||
                 spawnInfo.Player.AAPlayer().ZoneAcropolis ||
                 spawnInfo.Player.AAPlayer().ZoneHoard ||
-                (spawnInfo.Player.AAPlayer().ZoneShip && AAWorld.downedEquinox);
+                (spawnInfo.Player.AAPlayer().ZoneShip && AAWorld.downedEquinox) ||
+                spawnInfo.Player.InModBiome<BunnySanctuaryBiome>();
 
             //Nukes vanilla spawns
             if (aaBiomeZone && !pillarZone)
@@ -956,7 +957,7 @@ namespace AAModClassic.Globals
                 pool[NPCID.Worm] = 0.005f;
             }
 
-            if (!anyEvents && spawnInfo.Player.InModBiome<BunnySanctuaryBiome>())
+            if (!anyEvents && !pillarZone && spawnInfo.Player.InModBiome<BunnySanctuaryBiome>())
                 pool[NPCID.Bunny] = 1f;
         }
 

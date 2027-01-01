@@ -1353,3 +1353,8 @@ BunnyBurrow: {
 	DisplayName: Bunny Burrow
 	Tooltip: ""
 }
+
+CarrotSeeds: {
+	DisplayName: Carrot Seeds
+	Tooltip: ""
+}
