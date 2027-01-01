@@ -332,6 +332,8 @@ namespace AAModClassic._Unofficial.Content.Bunny.__Hardmode.NPCs.BossRajahRabbit
             }
         }
 
+        public override bool? CanHitNPC(NPC target) => target.CountsAsACritter ? false : null;
+
         public override void OnHitPlayer(Player target, Player.HurtInfo info)
         {
             if (MyState == PunisherState.Launching)
