@@ -24,17 +24,20 @@ namespace AAModClassic._Unofficial.Content.Bunny
             ModContent.TileType<BunnyBurrow_Tile>(),
             ModContent.TileType<Carrot_Tile>(),
             ModContent.TileType<CarrotSprout_Tile>(),
+            TileID.WaterFountain
         ];
 
-        public static bool IsEnoughBunnySanctuaryTiles() => bunnySanctuaryTileCount > 16 && bunnySanctuaryTileVariety >= 2;
+        public static bool IsEnoughBunnySanctuaryTiles() => hasBunnyBurrow && bunnySanctuaryTileCount > 16 && bunnySanctuaryTileVariety >= 2;
 
         private static int bunnySanctuaryTileCount = 0;
         private static int bunnySanctuaryTileVariety = 0;
+        private static bool hasBunnyBurrow = false;
 
         public override void TileCountsAvailable(ReadOnlySpan<int> tileCounts)
         {
             bunnySanctuaryTileCount = 0;
             bunnySanctuaryTileVariety = 0;
+            hasBunnyBurrow = tileCounts[ModContent.TileType<BunnyBurrow_Tile>()] > 0;
             foreach (int type in BunnySanctuaryTileIDs)
             {
                 int count = tileCounts[type];
