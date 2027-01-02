@@ -51,15 +51,25 @@ namespace AAModClassic._Unofficial.Content.Bunny.___PreHardmode.Tiles
 
             if (TileEntity.ByPosition.TryGetValue(new(x, y), out TileEntity te) && te is SanctuaryHeart_TileEntity heartTE)
             {
-                if (Main.LocalPlayer.GetModPlayer<RajahReputationPlayer>().Reputation == RajahReputation.Irredeemable)
+                RajahReputationPlayer repPlayer = Main.LocalPlayer.GetModPlayer<RajahReputationPlayer>();
+
+                bool activate = !heartTE.IsSanctuaryActive;
+
+                if (repPlayer.Reputation <= RajahReputation.Evil)
                 {
-                    Main.NewText("The Sanctuary Heart burns to the touch.", Color.Green);
-                    Main.LocalPlayer.Hurt(PlayerDeathReason.ByCustomReason(Language.GetText("Mods.AAModClassic.DeathReasons.SanctuaryHeartRebuke").ToNetworkText(Main.LocalPlayer.name)), 50, MathF.Sign(Main.LocalPlayer.Center.X - heartTE.Center.X), cooldownCounter: 0, dodgeable: false, armorPenetration: 9999);
-                    Main.LocalPlayer.AddBuff(ModContent.BuffType<Terrablaze_Buff>(), 300);
+                    if (!repPlayer.HasActivatedBunnySanctuary && activate && heartTE.CheckRequirements(out _))
+                    {
+                        // Spawn Rajah and have him confront the player on why they're making this. Redemption possible for Evil players but not Irredeemable(?)
+                    }
+                    else
+                    {
+                        Main.NewText("The Sanctuary Heart burns to the touch.", Color.Green);
+                        Main.LocalPlayer.Hurt(PlayerDeathReason.ByCustomReason(Language.GetText("Mods.AAModClassic.DeathReasons.SanctuaryHeartRebuke").ToNetworkText(Main.LocalPlayer.name)), 50, MathF.Sign(Main.LocalPlayer.Center.X - heartTE.Center.X), cooldownCounter: 0, dodgeable: false, armorPenetration: 9999);
+                        Main.LocalPlayer.AddBuff(ModContent.BuffType<Terrablaze_Buff>(), 300);
+                    }
                     return true;
                 }
 
-                bool activate = !heartTE.IsSanctuaryActive;
                 if (activate && !heartTE.CheckRequirements(out string reason))
                 {
                     Main.NewText(reason, Color.Orange);
@@ -73,10 +83,9 @@ namespace AAModClassic._Unofficial.Content.Bunny.___PreHardmode.Tiles
 
                 if(activate)
                 {
-                    RajahReputationPlayer repPlayer = Main.LocalPlayer.GetModPlayer<RajahReputationPlayer>();
                     if (!repPlayer.HasActivatedBunnySanctuary)
                     {
-                        Main.LocalPlayer.ModifyRajahReputation(0.1f);
+                        Main.LocalPlayer.ModifyRajahReputation(0.2f);
                         if(repPlayer.Reputation == RajahReputation.Dubious || repPlayer.Reputation == RajahReputation.Evil)
                         {
                             // Spawn Rajah and have him offer forgiveness to a dubious/evil player
@@ -259,8 +268,20 @@ namespace AAModClassic._Unofficial.Content.Bunny.___PreHardmode.Tiles
 
                 foreach (Player player in Main.ActivePlayers)
                 {
-                    if (!player.dead && Center.Distance(player.Center) <= Radius && Main.LocalPlayer.FindBuffIndex(BuffID.DryadsWard) == -1)
-                        player.AddBuff(BuffID.DryadsWard, 120);
+                    if (!player.dead && Center.Distance(player.Center) <= Radius)
+                    {
+                        if (Main.LocalPlayer.GetModPlayer<RajahReputationPlayer>().Reputation >= RajahReputation.Dubious)
+                        {
+                            if(Main.LocalPlayer.FindBuffIndex(BuffID.DryadsWard) == -1)
+                                player.AddBuff(BuffID.DryadsWard, 120);
+                        }
+                        else
+                        {
+                            int debuff = ModContent.BuffType<Terrablaze_Buff>();
+                            if (Main.LocalPlayer.FindBuffIndex(debuff) == -1)
+                                player.AddBuff(debuff, 120);
+                        }
+                    }
                 }
             }
 
