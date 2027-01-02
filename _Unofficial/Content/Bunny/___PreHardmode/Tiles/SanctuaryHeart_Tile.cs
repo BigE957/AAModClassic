@@ -1,4 +1,5 @@
 ﻿using AAModClassic._Content._Misc.__Hardmode.Items.Consumables;
+using AAModClassic._Content.Terrarium.Buffs;
 using AAModClassic._Unofficial.Content.Bunny.___PreHardmode.Items;
 using AAModClassic.Globals;
 using Microsoft.Xna.Framework;
@@ -8,6 +9,7 @@ using System.IO;
 using Terraria.DataStructures;
 using Terraria.GameContent;
 using Terraria.ID;
+using Terraria.Localization;
 using Terraria.ModLoader;
 using Terraria.ModLoader.IO;
 using Terraria.ObjectData;
@@ -50,16 +52,41 @@ namespace AAModClassic._Unofficial.Content.Bunny.___PreHardmode.Tiles
             if (TileEntity.ByPosition.TryGetValue(new(x, y), out TileEntity te) && te is SanctuaryHeart_TileEntity heartTE)
             {
                 bool activate = !heartTE.IsSanctuaryActive;
-                if (activate && !heartTE.CheckRequirements(out string reason))
+                if (activate)
                 {
-                    Main.NewText(reason, Color.Orange);
-                    return true;
+                    if(Main.LocalPlayer.GetModPlayer<RajahReputationPlayer>().Reputation == RajahReputation.Irredeemable)
+                    {
+                        Main.NewText("The Santuary Heart to the touch.", Color.Green);
+                        Main.LocalPlayer.Hurt(PlayerDeathReason.ByCustomReason(Language.GetText("Mods.AAModClassic.DeathReasons.SanctuaryHeartRebuke").ToNetworkText(Main.LocalPlayer.name)), 10, MathF.Sign(Main.LocalPlayer.Center.X - heartTE.Center.X), dodgeable: false);
+                        Main.LocalPlayer.AddBuff(ModContent.BuffType<Terrablaze_Buff>(), 120);
+                        return true;
+                    }
+
+                    if (!heartTE.CheckRequirements(out string reason))
+                    {
+                        Main.NewText(reason, Color.Orange);
+                        return true;
+                    }
                 }
 
                 if (Main.netMode == NetmodeID.MultiplayerClient)
                     AANet.SendNetMessage<ToggleSanctuaryPacket>(heartTE.ID, activate);
                 else
                     heartTE.SetActive(activate);
+
+                if(activate)
+                {
+                    RajahReputationPlayer repPlayer = Main.LocalPlayer.GetModPlayer<RajahReputationPlayer>();
+                    if (!repPlayer.HasActivatedBunnySanctuary)
+                    {
+                        Main.LocalPlayer.ModifyRajahReputation(0.1f);
+                        if(repPlayer.Reputation == RajahReputation.Dubious || repPlayer.Reputation == RajahReputation.Evil)
+                        {
+                            // Spawn Rajah and have him offer forgiveness to a dubious/evil player
+                        }
+                    }
+                    Main.LocalPlayer.GetModPlayer<RajahReputationPlayer>().HasActivatedBunnySanctuary = true;
+                }
             }
             NetMessage.SendTileSquare(-1, x, y + 1, 3);
             return true;
