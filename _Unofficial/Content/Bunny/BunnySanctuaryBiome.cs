@@ -2,7 +2,9 @@
 using AAModClassic._Unofficial.Content.Bunny.___PreHardmode.Items;
 using AAModClassic._Unofficial.Content.Bunny.___PreHardmode.Tiles;
 using AAModClassic.Music;
+using Microsoft.Xna.Framework;
 using System;
+using Terraria.DataStructures;
 using Terraria.ID;
 using Terraria.ModLoader;
 
@@ -10,43 +12,94 @@ namespace AAModClassic._Unofficial.Content.Bunny
 {
     public class BunnySanctuaryBiome : ModBiome
     {
-        public override bool IsBiomeActive(Player player) => BunnySanctuarySystem.IsEnoughBunnySanctuaryTiles() && !player.ZoneCorrupt && !player.ZoneCrimson;
+        public override bool IsBiomeActive(Player player)
+        {
+            foreach (TileEntity entity in TileEntity.ByPosition.Values)
+            {
+                if (entity is not SanctuaryHeart_TileEntity heartTE || !heartTE.IsSanctuaryActive)
+                    continue;
+
+                if (heartTE.Center.Distance(player.Center) <= heartTE.Radius)
+                    return true;
+            }
+            return false;
+        }
 
         public override int Music => MusicManagementSystem.MusicSlots["BunnySanctuary"];
 
         public override SceneEffectPriority Priority => SceneEffectPriority.BiomeMedium;
     }
 
-    public class BunnySanctuarySystem : ModSystem
+    public class BunnySanctuaryGlobalNPC : GlobalNPC
     {
-        private static readonly int[] BunnySanctuaryTileIDs =
-        [
-            ModContent.TileType<BunnyBurrow_Tile>(),
-            ModContent.TileType<Carrot_Tile>(),
-            ModContent.TileType<CarrotSprout_Tile>(),
-            TileID.WaterFountain
-        ];
-
-        public static bool IsEnoughBunnySanctuaryTiles() => hasBunnyBurrow && bunnySanctuaryTileCount > 16 && bunnySanctuaryTileVariety >= 2;
-
-        private static int bunnySanctuaryTileCount = 0;
-        private static int bunnySanctuaryTileVariety = 0;
-        private static bool hasBunnyBurrow = false;
-
-        public override void TileCountsAvailable(ReadOnlySpan<int> tileCounts)
+        private const float MoveToSanctuaryRange = 1200f;
+        public override void PostAI(NPC npc)
         {
-            bunnySanctuaryTileCount = 0;
-            bunnySanctuaryTileVariety = 0;
-            hasBunnyBurrow = tileCounts[ModContent.TileType<BunnyBurrow_Tile>()] > 0;
-            foreach (int type in BunnySanctuaryTileIDs)
+            if (!npc.CountsAsACritter)
+                return;
+
+            SanctuaryHeart_TileEntity heartTE = null;
+            float best = MoveToSanctuaryRange;
+
+            foreach (TileEntity entity in TileEntity.ByPosition.Values)
             {
-                int count = tileCounts[type];
-                if (count > 0) 
+                if (entity is SanctuaryHeart_TileEntity { IsSanctuaryActive: true } te
+                    && npc.Distance(te.Center) < best)
                 {
-                    bunnySanctuaryTileCount += count;
-                    bunnySanctuaryTileVariety++;
+                    best = npc.Distance(te.Center);
+                    heartTE = te;
                 }
             }
+
+            if (heartTE == null || npc.aiStyle != NPCAIStyleID.Passive || Main.netMode == NetmodeID.MultiplayerClient)
+                return;
+
+            npc.homeTileX = heartTE.Position.X + 1;
+            npc.homeTileY = heartTE.Position.Y + 4;
+
+            float offset = heartTE.Center.X - npc.Center.X;
+            float distanceX = MathF.Abs(offset);
+            float limit = heartTE.Radius * 0.85f;
+
+            if (distanceX <= limit || npc.ai[0] > 1f)
+                return;
+
+            int toward = Math.Sign(offset);
+
+            if (npc.ai[0] == 1f && npc.direction == toward && npc.ai[1] >= 60f)
+                return;
+
+            if (Main.rand.NextBool(30))
+            {
+                npc.direction = toward;
+                npc.ai[0] = 1f;
+                npc.ai[1] = Main.rand.Next(150, 450);
+                npc.netUpdate = true;
+            }
+        }
+
+        public override bool? CanBeHitByItem(NPC npc, Player player, Item item)
+        {
+            if (npc.CountsAsACritter && npc.HasBuff(BuffID.DryadsWard))
+                return false;
+
+            return null;
+        }
+
+        public override bool CanBeHitByNPC(NPC npc, NPC attacker)
+        {
+            if (npc.CountsAsACritter && npc.HasBuff(BuffID.DryadsWard))
+                return false;
+
+            return true;
+        }
+
+        public override bool? CanBeHitByProjectile(NPC npc, Projectile projectile)
+        {
+            if (npc.CountsAsACritter && npc.HasBuff(BuffID.DryadsWard))
+                return false;
+
+            return null;
         }
     }
 }
