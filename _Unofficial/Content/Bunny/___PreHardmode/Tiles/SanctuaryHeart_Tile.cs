@@ -3,7 +3,6 @@ using AAModClassic._Unofficial.Content.Bunny.___PreHardmode.Items;
 using AAModClassic.Globals;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using ReLogic.Content;
 using System;
 using System.IO;
 using Terraria.DataStructures;
@@ -340,14 +339,11 @@ namespace AAModClassic._Unofficial.Content.Bunny.___PreHardmode.Tiles
 
         private void DrawSanctuaryRadius(On_Main.orig_DrawInfernoRings orig, Main self)
         {
-            //Main.spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp, DepthStencilState.Default, Main.Rasterizer, null, Main.Transform);
-
             foreach (TileEntity entity in TileEntity.ByPosition.Values)
             {
                 if (entity is SanctuaryHeart_TileEntity heartTE && heartTE.IsSanctuaryActive)
                     DrawDryadsWard(Main.spriteBatch, heartTE.Center, heartTE.Time, heartTE.Radius);
             }
-            //Main.spriteBatch.End();
 
             orig(self);
         }
@@ -361,10 +357,22 @@ namespace AAModClassic._Unofficial.Content.Bunny.___PreHardmode.Tiles
                 if (entity is SanctuaryHeart_TileEntity heartTE && heartTE.IsSanctuaryActive)
                 {
                     Texture2D tex = ModContent.Request<Texture2D>("AAModClassic/_Unreleased/Content/LostKeep/_Hardmode/NPCs/__BossBiomiteCore/BiomiteCore").Value;
-                    Vector2 center = heartTE.Center - Vector2.UnitY * MathHelper.Lerp(8, 24, MathF.Sin(heartTE.Time / 24f) / 2f * 0.5f);
                     Rectangle frame = tex.Frame(1, 8, 0, (heartTE.Time / 6) % 8);
+                    Vector2 origin = frame.Size() * 0.5f;
+
+                    float sinusoidalOffset = (float)Math.Sin(Main.GlobalTimeWrappedHourly * (Math.PI * 2) / 5);
+                    Vector2 drawingPosition = heartTE.Center + new Vector2(0f, sinusoidalOffset * 4f - 4f);
+
                     Color color = Color.LimeGreen;
-                    Main.spriteBatch.Draw(tex, center - Main.screenPosition, frame, color, 0f, frame.Size() * 0.5f, 1f, 0, 0);
+
+                    Main.spriteBatch.Draw(tex, drawingPosition - Main.screenPosition, frame, color, 0f, origin, 1f, 0, 0);
+
+                    float scale = (float)Math.Sin(Main.GlobalTimeWrappedHourly * ((float)Math.PI * 2f) / 1f) * 0.2f + 0.8f;
+                    Color shadowColor = Color.Lime * 0.1f * scale;
+                    for (float shadowPos = 0f; shadowPos < 1f; shadowPos += 1f / 6f)
+                    {
+                        Main.spriteBatch.Draw(tex, drawingPosition - Main.screenPosition + ((float)Math.PI * 2f * shadowPos).ToRotationVector2() * (6f + sinusoidalOffset * 2f), frame, shadowColor, 0f, origin, 1f, SpriteEffects.None, 0f);
+                    }
                 }
             }
             Main.spriteBatch.End();
