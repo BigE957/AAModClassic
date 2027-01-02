@@ -50,6 +50,7 @@ namespace AAModClassic._Unofficial.Content.Bunny
         public float MyRajahReputation = 0f;
         public bool BeyondSaving = false;
         public bool ThinIce = false;
+        public bool HasActivatedBunnySanctuary = false;
         public RajahReputation Reputation 
         { 
             get  
@@ -127,6 +128,7 @@ namespace AAModClassic._Unofficial.Content.Bunny
             tag.Add("HasMetRajah", HasMetRajah);
             tag.Add("MyRajahReputation", MyRajahReputation);
             tag.Add("BeyondSaving", BeyondSaving);
+            tag.Add("HasEnteredBunnySanctuary", HasActivatedBunnySanctuary);
         }
 
         public override void LoadData(TagCompound tag)
@@ -136,6 +138,7 @@ namespace AAModClassic._Unofficial.Content.Bunny
             tag.TryGet("HasMetRajah", out HasMetRajah);
             tag.TryGet("MyRajahReputation", out MyRajahReputation);
             tag.TryGet("BeyondSaving", out BeyondSaving);
+            tag.TryGet("HasEnteredBunnySanctuary", out HasActivatedBunnySanctuary);
         }
     }
 
