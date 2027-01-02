@@ -51,22 +51,19 @@ namespace AAModClassic._Unofficial.Content.Bunny.___PreHardmode.Tiles
 
             if (TileEntity.ByPosition.TryGetValue(new(x, y), out TileEntity te) && te is SanctuaryHeart_TileEntity heartTE)
             {
-                bool activate = !heartTE.IsSanctuaryActive;
-                if (activate)
+                if (Main.LocalPlayer.GetModPlayer<RajahReputationPlayer>().Reputation == RajahReputation.Irredeemable)
                 {
-                    if(Main.LocalPlayer.GetModPlayer<RajahReputationPlayer>().Reputation == RajahReputation.Irredeemable)
-                    {
-                        Main.NewText("The Santuary Heart to the touch.", Color.Green);
-                        Main.LocalPlayer.Hurt(PlayerDeathReason.ByCustomReason(Language.GetText("Mods.AAModClassic.DeathReasons.SanctuaryHeartRebuke").ToNetworkText(Main.LocalPlayer.name)), 10, MathF.Sign(Main.LocalPlayer.Center.X - heartTE.Center.X), dodgeable: false);
-                        Main.LocalPlayer.AddBuff(ModContent.BuffType<Terrablaze_Buff>(), 120);
-                        return true;
-                    }
+                    Main.NewText("The Santuary Heart to the touch.", Color.Green);
+                    Main.LocalPlayer.Hurt(PlayerDeathReason.ByCustomReason(Language.GetText("Mods.AAModClassic.DeathReasons.SanctuaryHeartRebuke").ToNetworkText(Main.LocalPlayer.name)), 10, MathF.Sign(Main.LocalPlayer.Center.X - heartTE.Center.X), dodgeable: false);
+                    Main.LocalPlayer.AddBuff(ModContent.BuffType<Terrablaze_Buff>(), 120);
+                    return true;
+                }
 
-                    if (!heartTE.CheckRequirements(out string reason))
-                    {
-                        Main.NewText(reason, Color.Orange);
-                        return true;
-                    }
+                bool activate = !heartTE.IsSanctuaryActive;
+                if (activate && !heartTE.CheckRequirements(out string reason))
+                {
+                    Main.NewText(reason, Color.Orange);
+                    return true;
                 }
 
                 if (Main.netMode == NetmodeID.MultiplayerClient)
