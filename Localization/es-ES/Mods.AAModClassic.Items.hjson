@@ -1357,3 +1357,8 @@ CarrotSeeds: {
 	// DisplayName: Carrot Seeds
 	// Tooltip: ""
 }
+
+SanctuaryHeart: {
+	// DisplayName: Sanctuary Heart
+	// Tooltip: ""
+}
