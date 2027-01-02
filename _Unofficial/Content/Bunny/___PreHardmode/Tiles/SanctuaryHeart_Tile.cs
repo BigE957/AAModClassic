@@ -53,9 +53,9 @@ namespace AAModClassic._Unofficial.Content.Bunny.___PreHardmode.Tiles
             {
                 if (Main.LocalPlayer.GetModPlayer<RajahReputationPlayer>().Reputation == RajahReputation.Irredeemable)
                 {
-                    Main.NewText("The Santuary Heart to the touch.", Color.Green);
-                    Main.LocalPlayer.Hurt(PlayerDeathReason.ByCustomReason(Language.GetText("Mods.AAModClassic.DeathReasons.SanctuaryHeartRebuke").ToNetworkText(Main.LocalPlayer.name)), 10, MathF.Sign(Main.LocalPlayer.Center.X - heartTE.Center.X), dodgeable: false);
-                    Main.LocalPlayer.AddBuff(ModContent.BuffType<Terrablaze_Buff>(), 120);
+                    Main.NewText("The Sanctuary Heart burns to the touch.", Color.Green);
+                    Main.LocalPlayer.Hurt(PlayerDeathReason.ByCustomReason(Language.GetText("Mods.AAModClassic.DeathReasons.SanctuaryHeartRebuke").ToNetworkText(Main.LocalPlayer.name)), 50, MathF.Sign(Main.LocalPlayer.Center.X - heartTE.Center.X), cooldownCounter: 0, dodgeable: false, armorPenetration: 9999);
+                    Main.LocalPlayer.AddBuff(ModContent.BuffType<Terrablaze_Buff>(), 300);
                     return true;
                 }
 
